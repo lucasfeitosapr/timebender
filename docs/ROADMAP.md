@@ -10,8 +10,8 @@ The vault is never modified.
 
 | Step | Branch | What | Status |
 |---|---|---|---|
-| 00 | `docs/m1-00-foundation` | README, workflow, architecture, data model, references, this roadmap | review |
-| 01 | `chore/m1-01-scaffold` | backend + frontend skeletons, tooling, dev proxy, "hello" page | review |
+| 00 | `docs/m1-00-foundation` | README, workflow, architecture, data model, references, this roadmap | done |
+| 01 | `chore/m1-01-scaffold` | backend + frontend skeletons, tooling, dev proxy, "hello" page | done |
 | 02 | `feat/m1-02-vault-reader` | scan, frontmatter, normalize (status fallback), example vault, tests | todo |
 | 03 | `feat/m1-03-api-vault` | `GET /api/vault` → projects + tasks | todo |
 | 04 | `feat/m1-04-theme-aero` | design tokens, Aero theme, base UI primitives | todo |
