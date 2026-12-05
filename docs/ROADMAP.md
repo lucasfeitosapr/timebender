@@ -16,12 +16,16 @@ The vault is never modified.
 | 03 | `feat/m1-03-api-vault` | `GET /api/vault` → projects + tasks | done |
 | 04 | `feat/m1-04-theme-aero` | design tokens, Aero theme, base UI primitives | done |
 | 05 | `feat/m1-05-sidebar` | project list: collapse, reorder, tinted background, prefs saved | todo |
-| 06 | `feat/m1-06-calendar` | month view, multi-day bars grouped by project | todo |
+| 06a | `docs/m1-06a-undated-prototype` | prototype: calendar without dates (T4) | done |
+| 06 | `feat/m1-06-calendar` | month view, multi-day bars grouped by project; start-only / end-only fades, soft tail; dev example vault with dates | todo |
+| 06b | `feat/m1-06b-not-planned` | "not planned yet" side list (done hidden, projects collapsible); optional "last edited" markers, off by default | todo |
 | 07 | `feat/m1-07-board` | columns by normalized status | todo |
 | 08 | `docs/m1-08-wrap` | screenshots, docs pass, milestone review | todo |
 
-Data for the calendar in M1: the example vault (with dates) for development.
-How the real vault shows up without dates is an open question (vault inbox).
+Data for the calendar in M1: a dev example vault (with dates) for development.
+The real vault has no dates yet (T4, decided 5 dec): the calendar draws only dated
+tasks; undated ones wait in the "not planned yet" list; `updated` can show as a
+"last edited" marker (toggle). Prototype: `docs/prototypes/undated-calendar.html`.
 
 ## Milestone 2: timers (sketch)
 - Several timers at once, each on a task. Start/stop in one click.
@@ -30,4 +34,4 @@ How the real vault shows up without dates is an open question (vault inbox).
 
 ## Later (unordered)
 Favicon (the browser asks for one; 404 today) · drag start/end (needs write-back decision) · neon theme · week view · unify notes to `status:`
-· estimate vs tracked view · an outer "session" timer next to task timers.
+· drag a card from "not planned yet" onto a day (needs write-back) · estimate vs tracked view · an outer "session" timer next to task timers.
