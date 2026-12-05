@@ -1,5 +1,5 @@
-// Shared view prefs: "not planned yet" list on/off, "last edited" markers, and which
-// projects are collapsed inside the list. The only place that stores them.
+// Shared view prefs: calendar or board, "not planned yet" list on/off, "last edited" markers,
+// what is collapsed in the list and on the board. The only place that stores them.
 import { parseViewPrefs, type ViewPrefs } from "../domain/notplanned";
 
 const STORAGE_KEY = "timebender.view.v1";
@@ -22,14 +22,23 @@ function save(): void {
   }
 }
 
-export function setView(patch: Partial<Pick<ViewPrefs, "notPlanned" | "lastEdited">>): void {
+export function setView(
+  patch: Partial<Pick<ViewPrefs, "mode" | "notPlanned" | "lastEdited" | "boardDoneOpen">>,
+): void {
   Object.assign(view, patch);
   save();
 }
 
+const toggled = (list: string[], key: string): string[] =>
+  list.includes(key) ? list.filter((k) => k !== key) : [...list, key];
+
 export function toggleListProject(key: string): void {
-  view.listCollapsed = view.listCollapsed.includes(key)
-    ? view.listCollapsed.filter((k) => k !== key)
-    : [...view.listCollapsed, key];
+  view.listCollapsed = toggled(view.listCollapsed, key);
+  save();
+}
+
+/** Key from `boardGroupKey` (column/project). */
+export function toggleBoardGroup(key: string): void {
+  view.boardCollapsed = toggled(view.boardCollapsed, key);
   save();
 }

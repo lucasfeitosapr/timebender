@@ -85,22 +85,45 @@ describe("editMarks", () => {
 });
 
 describe("parseViewPrefs", () => {
-  it("defaults: list on, last-edited markers off, nothing collapsed", () => {
-    for (const raw of [null, "", "x", "[]", { notPlanned: "yes" }]) {
+  it("defaults: calendar, list on, last-edited markers off, done closed, nothing collapsed", () => {
+    for (const raw of [null, "", "x", "[]", { notPlanned: "yes", mode: "kanban" }]) {
       expect(parseViewPrefs(raw)).toEqual({
+        mode: "calendar",
         notPlanned: true,
         lastEdited: false,
         listCollapsed: [],
+        boardDoneOpen: false,
+        boardCollapsed: [],
       });
     }
   });
 
   it("keeps valid saved values", () => {
-    const raw = JSON.stringify({ notPlanned: false, lastEdited: true, listCollapsed: ["a", 1] });
+    const raw = JSON.stringify({
+      mode: "board",
+      notPlanned: false,
+      lastEdited: true,
+      listCollapsed: ["a", 1],
+      boardDoneOpen: true,
+      boardCollapsed: ["todo/a", null],
+    });
     expect(parseViewPrefs(raw)).toEqual({
+      mode: "board",
       notPlanned: false,
       lastEdited: true,
       listCollapsed: ["a"],
+      boardDoneOpen: true,
+      boardCollapsed: ["todo/a"],
+    });
+  });
+
+  it("reads prefs saved before the board existed, board fields at their defaults", () => {
+    const old = JSON.stringify({ notPlanned: false, lastEdited: true, listCollapsed: [] });
+    expect(parseViewPrefs(old)).toMatchObject({
+      mode: "calendar",
+      notPlanned: false,
+      boardDoneOpen: false,
+      boardCollapsed: [],
     });
   });
 });
