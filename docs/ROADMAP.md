@@ -12,7 +12,7 @@ The vault is never modified.
 |---|---|---|---|
 | 00 | `docs/m1-00-foundation` | README, workflow, architecture, data model, references, this roadmap | done |
 | 01 | `chore/m1-01-scaffold` | backend + frontend skeletons, tooling, dev proxy, "hello" page | done |
-| 02 | `feat/m1-02-vault-reader` | scan, frontmatter, normalize (status fallback), example vault, tests | todo |
+| 02 | `feat/m1-02-vault-reader` | scan, frontmatter, normalize (status fallback), example vault, tests | review |
 | 03 | `feat/m1-03-api-vault` | `GET /api/vault` → projects + tasks | todo |
 | 04 | `feat/m1-04-theme-aero` | design tokens, Aero theme, base UI primitives | todo |
 | 05 | `feat/m1-05-sidebar` | project list: collapse, reorder, tinted background, prefs saved | todo |
