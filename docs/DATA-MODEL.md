@@ -57,7 +57,7 @@ Rule (decided: `status` is the field):
 | done | done |
 | anything else | kept as-is, shown in an "other" column |
 
-On the board `blocked` is labelled **On hold** (calmer; decided 6 dec). Only the label changes:
+On the board `blocked` is labelled **On hold** (calmer; decided 5 dec). Only the label changes:
 the notes keep their own words. Diagram: `docs/logic/board.md`.
 
 Matching is case-insensitive. The raw value is kept on the task (`status_raw`) for display.

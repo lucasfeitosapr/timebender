@@ -1,6 +1,6 @@
 // Board (step 07): one column per normalized status, cards grouped by project in sidebar
 // order. About status, not time: dated and undated tasks alike. "blocked" reads as
-// "On hold" (Lucas, 6 dec); the notes keep their own words. Pure (board.test.ts).
+// "On hold" (Lucas, 5 dec); the notes keep their own words. Pure (board.test.ts).
 // Diagram: docs/logic/board.md
 import type { Status, Task } from "../api/types";
 

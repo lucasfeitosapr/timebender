@@ -10,7 +10,7 @@ Obsidian vault (read-only)
       ▼
 backend (Python)  ──  GET /api/vault  ──▶  frontend (Svelte 5 + Vite)
       │                                         │
-      └── data/ (TimeBender's own state) ◀──────┘  timers, view prefs (milestone 2)
+      └── data/ (TimeBender's own state) ◀──────┘  timers (milestone 2)
 ```
 
 - One local process serves the API and, in builds, the frontend files.
@@ -27,7 +27,7 @@ backend (Python)  ──  GET /api/vault  ──▶  frontend (Svelte 5 + Vite)
 | Frontend language | TypeScript, strict, everything typed | accepted |
 | Tests | pytest (+ httpx2 for TestClient), Vitest | accepted |
 | Types/lint/format | mypy strict + ruff (Python); svelte-check + Prettier (frontend) | accepted |
-| App state storage | localStorage for view prefs; local file later | direction accepted, details in milestone 2 |
+| App state storage | localStorage for view prefs (sidebar, theme, view); local file for timers later | direction accepted, details in milestone 2 |
 
 Versions (2026-12-05): FastAPI 0.162, uvicorn 0.54, Pydantic 2.14, PyYAML 6.0 · Svelte 5.60,
 Vite 8.4, TypeScript 6.0, Vitest 5.1. Frontend versions are exact in `package.json`; Python
@@ -44,30 +44,38 @@ Version notes:
 - Types between backend and frontend: Pydantic models ↔ `frontend/src/lib/api/types.ts`,
   kept in sync by hand. Generating TS types from the OpenAPI schema is a later option.
 
-## Repo layout (target)
+## Repo layout
+
+As of milestone 1 (5 dec). Marked _later_: planned, not there yet.
 
 ```
 timebender/
   backend/
     pyproject.toml
     timebender/
-      vault/        scan.py · frontmatter.py · normalize.py   (pure core, no web code)
-      api/          app.py · routes.py                        (HTTP shell)
-      store/        TimeBender's own state (milestone 2)
-      config.py     vault path, port, data dir
+      vault/        scan.py · frontmatter.py · normalize.py · models.py  (pure core)
+      api/          app.py · schemas.py                       (HTTP shell)
+      store/        TimeBender's own state                    (later, milestone 2)
+      config.py     vault path, port
+      docs_sync.py  dev tool: repo docs → read-only copies in the vault
     tests/
       fixtures/example-vault/   small vault of edge cases, for parser tests
   examples/
     dev-vault/      invented notes with dates: every calendar case, for development
   frontend/
     src/
-      lib/domain/    pure TS: dates, grouping, bar layout     (unit-tested, no Svelte)
+      lib/domain/    pure TS: dates, grouping, bars, sidebar colours, not-planned,
+                     board columns, view prefs        (unit-tested, no Svelte)
       lib/api/       client.ts: the only place that calls fetch
       lib/state/     *.svelte.ts: shared reactive state (runes)
-      lib/features/  sidebar/ · calendar/ · board/ · timer/
-      lib/ui/        design-system primitives (Panel, Button, GlassSurface, …)
-      styles/        tokens.css · themes/aero.css · themes/neon.css
+      lib/features/  sidebar/ · calendar/ · notplanned/ · board/ · timer/ (later)
+      lib/theme/     theme prefs (validated, saved)
+      lib/ui/        primitives: GlassWindow, Panel, Button, ButtonGroup, Swatch, ProjectBar
+      styles/        primitives.css · base.css · themes/eco.css · themes/neon.css (later)
   docs/
+    logic/         Mermaid diagrams: what the code intends
+    prototypes/    design prototypes (HTML)
+    screenshots/   milestone screenshots, from the dev example vault
 ```
 
 ## Rules that keep it maintainable
@@ -87,7 +95,7 @@ timebender/
 7. **Vault safety.** Only paths inside the vault root are read; YAML uses `safe_load`;
    a file that fails to parse is reported, never fatal.
 
-## Dev loop (target)
+## Dev loop
 - Backend: `uvicorn --reload` on `127.0.0.1:8765`.
 - Frontend: `vite` dev server with a proxy `/api → 127.0.0.1:8765`.
 - Build: `vite build` → backend serves `frontend/dist`.

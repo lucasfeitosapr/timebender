@@ -3,7 +3,7 @@
 Mermaid flowcharts that say **what the code intends**, in plain words, so the logic can be
 read without reading the code. They render on GitHub and in Obsidian.
 
-What they are for (Lucas, 6 dec): coming back when we forget how something works, analysing
+What they are for (Lucas, 5 dec): coming back when we forget how something works, analysing
 the ground before a new feature, and keeping track of what happens under the hood without
 reading only the code.
 
@@ -33,3 +33,4 @@ Not diagrammed: markup, styling, one-line helpers, plain data holders.
 - [calendar bars](calendar-bars.md): `layoutTask`, fades, soft tail, clipping
 - [not planned yet](not-planned.md): undated tasks in the side list, "last edited" markers, saved view
 - [board](board.md): `boardColumns`, "On hold", Done closed by default, collapsible groups
+- [docs sync](docs-sync.md): repo docs → read-only copies in the vault, what it never touches

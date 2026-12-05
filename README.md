@@ -3,8 +3,9 @@
 A personal project and time tool over an Obsidian vault.
 Local only: no accounts, no cloud, no telemetry.
 
-- Calendar with multi-day task bars, grouped by project.
-- Board by status.
+- Calendar with multi-day task bars, grouped by project; tasks without dates wait in a
+  "not planned yet" list instead of leaving empty rows.
+- Board by status (To do, In progress, On hold, Done).
 - Time tracking with several timers running at once (milestone 2).
 - Look: Frutiger Aero. Neon as a second theme later.
 
@@ -16,7 +17,16 @@ Local only: no accounts, no cloud, no telemetry.
 5. [docs/ROADMAP.md](docs/ROADMAP.md): milestones and steps.
 6. [docs/REFERENCES.md](docs/REFERENCES.md): why each choice, with sources.
 
-Status: milestone 1 (read-only calendar + board), step 01 (scaffold).
+Also: [docs/THEMING.md](docs/THEMING.md) (tokens and themes) and [docs/logic/](docs/logic/README.md)
+(Mermaid diagrams of what the code intends).
+
+Status: milestone 1 (read-only calendar + board) complete, in review (5 dec). Next: card details or milestone 2 (timers), see ROADMAP.
+
+![Calendar: projects on the left, multi-day bars, the not-planned list on the right](docs/screenshots/calendar.png)
+
+![Board by status, cards grouped by project, Done closed](docs/screenshots/board.png)
+
+Screenshots use the invented example vault (`examples/dev-vault`). More in `docs/screenshots/`.
 
 ## Run it (Windows, PowerShell)
 First time only:
@@ -41,6 +51,14 @@ Dev example vault (invented data with dates, every calendar case): use
 `--vault ..\examples\dev-vault`. To keep your real-vault backend running, start a second
 one on another port and open it after a build:
 `python -m timebender --vault ..\examples\dev-vault --port 8766` → 127.0.0.1:8766.
+
+## Docs in the vault
+The docs are copied into the vault as read-only notes (`projects/timebender/`), so they can be
+read in Obsidian. Edit them here; refresh the copies after a merge:
+```powershell
+cd backend; .venv\Scripts\Activate.ps1; python -m timebender.docs_sync --vault "C:\path\to\vault" --dry-run
+```
+Drop `--dry-run` to write. It only touches notes it wrote itself.
 
 ## Checks
 - Backend: `pytest`, `ruff check .`, `ruff format --check .`, `mypy`
