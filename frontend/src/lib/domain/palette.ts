@@ -1,7 +1,7 @@
 // Project colors (docs/THEMING.md, "Project palette").
 // Seven hues in a fixed, validated order. Never cycled: an eighth project does not
-// reuse a hue, it gets the neutral "rest" color. Pinning a hue per project (so colors
-// never move when projects are removed or reordered) arrives with the sidebar, step 05.
+// reuse a hue, it gets the neutral "rest" color. Hues are pinned per project (so colors
+// never move when projects are removed or reordered) in domain/sidebar.ts.
 
 export const PROJECT_HUES = [
   "orchid",

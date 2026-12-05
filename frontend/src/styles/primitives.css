@@ -31,6 +31,8 @@
   --space-3: 12px;
   --space-4: 16px;
   --space-6: 24px;
+  --size-row: 32px;
+  --size-sidebar: 260px;
 
   /* Type */
   --font-ui: "Segoe UI", "Frutiger", "Myriad Pro", "Helvetica Neue", system-ui, sans-serif;
