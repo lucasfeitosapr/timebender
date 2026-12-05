@@ -14,7 +14,7 @@ The vault is never modified.
 | 01 | `chore/m1-01-scaffold` | backend + frontend skeletons, tooling, dev proxy, "hello" page | done |
 | 02 | `feat/m1-02-vault-reader` | scan, frontmatter, normalize (status fallback), example vault, tests | done |
 | 03 | `feat/m1-03-api-vault` | `GET /api/vault` → projects + tasks | done |
-| 04 | `feat/m1-04-theme-aero` | design tokens, Aero theme, base UI primitives | review |
+| 04 | `feat/m1-04-theme-aero` | design tokens, Aero theme, base UI primitives | done |
 | 05 | `feat/m1-05-sidebar` | project list: collapse, reorder, tinted background, prefs saved | todo |
 | 06 | `feat/m1-06-calendar` | month view, multi-day bars grouped by project | todo |
 | 07 | `feat/m1-07-board` | columns by normalized status | todo |
