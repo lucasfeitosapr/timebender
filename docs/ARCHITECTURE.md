@@ -1,6 +1,6 @@
 # Architecture
 
-Status: **proposed** (backend framework and TypeScript wait for Lucas's OK).
+Status: **accepted** (Lucas, 5 dec). Tooling details may still change on `chore/` branches.
 
 ## Shape
 
@@ -22,15 +22,27 @@ backend (Python)  ──  GET /api/vault  ──▶  frontend (Svelte 5 + Vite)
 |---|---|---|
 | Backend language | Python | accepted |
 | YAML | PyYAML (`safe_load` only) | accepted |
-| HTTP | FastAPI + uvicorn | proposed |
+| HTTP | FastAPI + uvicorn | accepted |
 | Frontend | Svelte 5 (runes) on Vite | accepted |
-| Frontend language | TypeScript | proposed |
-| Tests | pytest, Vitest | proposed |
-| Lint/format | ruff (Python), svelte-check + Prettier (frontend) | proposed |
+| Frontend language | TypeScript, strict, everything typed | accepted |
+| Tests | pytest (+ httpx2 for TestClient), Vitest | accepted |
+| Types/lint/format | mypy strict + ruff (Python); svelte-check + Prettier (frontend) | accepted |
 | App state storage | localStorage for view prefs; local file later | direction accepted, details in milestone 2 |
 
-Versions checked 2026-12-05: Svelte 5.56, Vite 8.1 (current supported line). Pin exact
-versions in the lockfile; upgrade on purpose, on a `chore/` branch.
+Versions (2026-12-05): FastAPI 0.162, uvicorn 0.54, Pydantic 2.14, PyYAML 6.0 · Svelte 5.60,
+Vite 8.4, TypeScript 6.0, Vitest 5.1. Frontend versions are exact in `package.json`; Python
+pins the minor. Upgrade on purpose, on a `chore/` branch.
+
+Version notes:
+- **TypeScript stays on 6.x.** `latest` on npm is 7.0 (the native port), but `svelte-check`
+  only accepts TS 5 or 6. Re-check its peer range before moving.
+- **No telemetry.** FastAPI 0.16x ships OpenTelemetry hooks. They export nothing unless
+  `OTEL_*` env vars point at a collector, but `create_app` switches every part off anyway
+  (`NO_TELEMETRY`), and a test fails if an upgrade turns it back on.
+- **Static files** are served with Starlette's `StaticFiles` (stable, well known) rather
+  than the newer `app.frontend()`.
+- Types between backend and frontend: Pydantic models ↔ `frontend/src/lib/api/types.ts`,
+  kept in sync by hand. Generating TS types from the OpenAPI schema is a later option.
 
 ## Repo layout (target)
 
