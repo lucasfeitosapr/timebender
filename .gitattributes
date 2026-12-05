@@ -1,0 +1,6 @@
+# One line-ending rule for the whole repo (avoids the CRLF/LF mix seen in CodeCircuit).
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.ico binary
+*.woff2 binary

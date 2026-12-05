@@ -1,0 +1,49 @@
+# References
+
+Why each choice, with a source. Add a line whenever a step leans on something new.
+Format: **Topic** — what we take from it → where it applies here.
+
+## Architecture and process
+- **Architecture Decision Records** — Michael Nygard (2011), summarized by Martin Fowler:
+  short records of one decision each, with context and consequences.
+  https://martinfowler.com/bliki/ArchitectureDecisionRecord.html
+  → our decision notes (vault `decisions/`).
+- **Local-first software** — Ink & Switch (Kleppmann, Wiggins, van Hardenberg, McGranaghan, 2019):
+  seven ideals: fast, multi-device, offline, collaboration, longevity, privacy, user ownership.
+  https://www.inkandswitch.com/local-first/
+  → VISION principle 2; local files, no cloud. (We take speed, offline, longevity, ownership;
+  collaboration and multi-device are out of scope.)
+- **Functional core, imperative shell** — Gary Bernhardt, talk "Boundaries" (2012).
+  https://www.destroyallsoftware.com/talks/boundaries
+  → ARCHITECTURE rule 1: pure `vault/` and `domain/`, I/O at the edges.
+- **Conventional Commits** — a small grammar for commit messages.
+  https://www.conventionalcommits.org/
+  → WORKFLOW step 6.
+
+## Frontend
+- **Svelte 5 runes** — explicit reactive state (`$state`, `$derived`, `$effect`).
+  https://svelte.dev/docs/svelte/v5-migration-guide
+- **Shared state in `.svelte.ts` modules** — Svelte docs: runes work in `.svelte.js/.ts` files,
+  which is how state is shared across components; exported state must be mutated,
+  not reassigned. https://svelte.dev/docs/svelte/svelte-js-files
+  → `lib/state/*.svelte.ts`.
+- **Vite release policy** — majors follow the Node.js end-of-life schedule; pin versions
+  and upgrade deliberately. https://vite.dev/releases
+  → ARCHITECTURE "Stack".
+- **WAI-ARIA Authoring Practices Guide (APG)** — keyboard interaction and visible,
+  predictable focus for custom widgets.
+  https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/
+  → calendar bars and board cards need keyboard paths, not only drag.
+
+## Backend
+- **FastAPI version pinning** — FastAPI is 0.x; breaking changes can land in minor
+  versions, so pin to a minor range. https://fastapi.tiangolo.com/deployment/versions/
+- **FastAPI `app.frontend()`** — serves a built frontend folder (added mid-2026).
+  https://fastapi.tiangolo.com/release-notes/
+  → serving `frontend/dist` in builds (if FastAPI is approved).
+
+## Visual
+- **Frutiger Aero** — named by Sofi Xian (CARI); corporate tech look c. 2005–2013:
+  glossy surfaces, skeuomorphism, humanist sans-serif type, nature motifs.
+  https://cari.institute/aesthetics/frutiger-aero · https://en.wikipedia.org/wiki/Frutiger_Aero
+  → `themes/aero.css`; used with modern UX (clear hierarchy, readable contrast).
