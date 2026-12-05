@@ -1,0 +1,93 @@
+/* Layer 2: SEMANTIC tokens for the Eco theme (Win7 glass + Eco palette).
+   Components read only these names. A new theme (neon) sets the same names. */
+[data-theme="eco"] {
+  /* Aero intensity knobs (overridden per [data-aero] level below) */
+  --glass-blur: 16px;
+  --gloss-top: 0.7;
+  --gloss-mid: 0.25;
+
+  --wallpaper:
+    radial-gradient(
+      circle at 82% 12%,
+      rgb(255 250 220 / 0.95) 0,
+      rgb(255 240 180 / 0.35) 14%,
+      transparent 32%
+    ),
+    radial-gradient(circle at 12% 78%, rgb(255 255 255 / 0.55) 0 1.2%, transparent 1.4%),
+    radial-gradient(circle at 18% 70%, rgb(255 255 255 / 0.45) 0 0.8%, transparent 1%),
+    radial-gradient(circle at 88% 74%, rgb(255 255 255 / 0.5) 0 1.6%, transparent 1.8%),
+    radial-gradient(
+      ellipse 80% 30% at 30% 100%,
+      #2bb8b0 0,
+      rgb(43 184 176 / 0.6) 40%,
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 70% 26% at 85% 100%,
+      #3aa6e0 0,
+      rgb(58 166 224 / 0.5) 45%,
+      transparent 75%
+    ),
+    linear-gradient(
+      180deg,
+      var(--sky-700) 0%,
+      var(--sky-500) 45%,
+      var(--sky-200) 75%,
+      var(--lagoon-200) 100%
+    );
+
+  --surface-glass: rgb(255 255 255 / 0.34);
+  --surface-glass-strong: rgb(255 255 255 / 0.5);
+  --surface-content: rgb(255 255 255 / 0.92);
+  --border-glass: rgb(255 255 255 / 0.75);
+  --border-edge: rgb(20 70 110 / 0.35);
+  --gloss: linear-gradient(
+    180deg,
+    rgb(255 255 255 / var(--gloss-top)) 0%,
+    rgb(255 255 255 / var(--gloss-mid)) 48%,
+    rgb(255 255 255 / 0) 50%
+  );
+  --shadow-window: 0 18px 50px rgb(10 60 100 / 0.35), 0 2px 6px rgb(10 60 100 / 0.2);
+
+  --text-ink: var(--ink-900);
+  --text-muted: var(--ink-500);
+  --text-on-glass: var(--ink-700);
+  --glow-on-glass: 0 0 12px rgb(255 255 255 / 0.9);
+
+  --accent: var(--eco-ocean);
+  --focus-ring: var(--eco-ocean);
+  --today: var(--sun-500);
+  --grid-line: rgb(30 90 130 / 0.1);
+  --weekend: rgb(120 200 240 / 0.1);
+
+  --button-bg: linear-gradient(180deg, #fff 0%, #eaf6fd 48%, #d4ecfa 50%, #e9f6fd 100%);
+  --button-border: #7db4d8;
+  --button-glow: 0 0 0 2px rgb(120 200 255 / 0.45);
+
+  --radius-window: var(--radius-md);
+  --radius-bar: 9px;
+  --tint-alpha: 13%;
+
+  --project-orchid: var(--eco-orchid);
+  --project-lagoon: var(--eco-lagoon);
+  --project-coral: var(--eco-coral);
+  --project-ocean: var(--eco-ocean);
+  --project-sunflower: var(--eco-sunflower);
+  --project-berry: var(--eco-berry);
+  --project-leaf: var(--eco-leaf);
+  --project-rest: var(--eco-mist);
+}
+
+/* Layer 3: VARIANTS. Attributes on <html>, set by lib/state/theme.svelte.ts. */
+[data-theme="eco"][data-aero="1"] {
+  --glass-blur: 6px;
+  --gloss-top: 0.45;
+  --gloss-mid: 0.12;
+}
+[data-theme="eco"][data-aero="3"] {
+  --glass-blur: 24px;
+  --gloss-top: 0.85;
+  --gloss-mid: 0.35;
+}
+/* data-bars ("gloss" | "flat") is read by the bar component itself, because a bar's
+   look depends on its own project color (see lib/ui/ProjectBar.svelte). */

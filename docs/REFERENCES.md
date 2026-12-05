@@ -53,6 +53,18 @@ Format: **Topic** — what we take from it → where it applies here.
   → serving `frontend/dist` in builds (if FastAPI is approved).
 
 ## Visual
+- **Design tokens (DTCG format, 2025.10, first stable version)** — W3C Design Tokens
+  Community Group: a standard JSON format for tokens, with theming support.
+  https://www.designtokens.org/ · https://www.w3.org/community/design-tokens/
+  → our tokens are CSS-only today; the primitive/semantic split keeps an export to DTCG
+  JSON possible later (e.g. for Figma).
+- **Categorical color** — a fixed, validated hue order; never cycle hues; identity never by
+  color alone. Checked with a palette validator (lightness band, chroma, separation for
+  normal and color-blind vision) → `docs/prototypes/README.md`, `lib/domain/palette.ts`.
+- **`prefers-reduced-motion`** — MDN: https://developer.mozilla.org/docs/Web/CSS/@media/prefers-reduced-motion
+  → durations drop to 0.
+- **`backdrop-filter`** — MDN: https://developer.mozilla.org/docs/Web/CSS/backdrop-filter
+  → the glass blur (`--glass-blur`).
 - **Frutiger Aero** — named by Sofi Xian (CARI); corporate tech look c. 2005–2013:
   glossy surfaces, skeuomorphism, humanist sans-serif type, nature motifs.
   https://cari.institute/aesthetics/frutiger-aero · https://en.wikipedia.org/wiki/Frutiger_Aero
