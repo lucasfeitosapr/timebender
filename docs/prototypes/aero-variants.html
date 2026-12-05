@@ -19,7 +19,7 @@
 }
 
 /* ---------- Variant 1: Win7 glass + Eco palette ---------- */
-[data-theme="eco"] {
+[data-theme="eco"], [data-theme="ecoflat"] {
   --wallpaper:
     radial-gradient(circle at 82% 12%, rgba(255, 250, 220, 0.95) 0, rgba(255, 240, 180, 0.35) 14%, transparent 32%),
     radial-gradient(circle at 12% 78%, rgba(255, 255, 255, 0.55) 0 1.2%, transparent 1.4%),
@@ -49,14 +49,18 @@
   --bar-radius: 9px;
   --shadow: 0 18px 50px rgba(10, 60, 100, 0.35), 0 2px 6px rgba(10, 60, 100, 0.2);
   --tint-alpha: 0.13;
-  /* Eco palette: one hue family per "thing in nature", all at similar
-     lightness/saturation so they read as one set. Only one green. */
-  --p1: #b267d6; /* orchid   */
-  --p2: #22b8ae; /* lagoon   */
-  --p3: #f2a91e; /* sunflower*/
-  --p4: #f06b5a; /* coral    */
-  --p5: #1e9bd7; /* ocean    */
-  --p6: #7cbf3a; /* leaf (use sparingly) */
+  /* Eco palette: one hue per "thing in nature", similar lightness/chroma.
+     Fixed assignment order, validated (dataviz validator: lightness band,
+     chroma, adjacent CVD + normal-vision separation all PASS). Sunflower was
+     darkened from #f2a91e, which fell outside the lightness band. */
+  --p1: #a95fd0; /* orchid    */
+  --p2: #1fb0a6; /* lagoon    */
+  --p3: #ef6552; /* coral     */
+  --p4: #1e95d4; /* ocean     */
+  --p5: #e0960f; /* sunflower */
+  --p6: #d64d8f; /* berry     */
+  --p7: #74b83a; /* leaf, last on purpose: never "verdão" */
+  --pastel: 32%;
 }
 
 /* ---------- Variant 2: Win7 classic (blue), for reference ---------- */
@@ -92,6 +96,7 @@
   --p4: #2bb0a6;
   --p5: #4a8fc4;
   --p6: #6aa8d8;
+  --p7: #7f9fbf;
 }
 
 /* ---------- Variant 3: Aero "limpo" (clean) ---------- */
@@ -124,7 +129,8 @@
   --p3: #e39a12;
   --p4: #e2604f;
   --p5: #1f8fd6;
-  --p6: #6fae33;
+  --p6: #c94a85;
+  --p7: #6fae33;
 }
 
 /* ============================================================ layout */
@@ -148,6 +154,10 @@ body {
 .switcher .label { color: var(--title-ink); font-weight: 600; margin-right: 6px; text-shadow: 0 1px 0 rgba(255,255,255,.4); }
 [data-theme="classic"] .switcher .label { text-shadow: 0 1px 2px rgba(0,0,0,.5); }
 .switcher button { font: inherit; }
+.ctl { display: inline-flex; align-items: center; gap: 6px; color: var(--title-ink); background: var(--glass-strong);
+  border: 1px solid var(--glass-border); border-radius: 6px; padding: 3px 8px; }
+[data-theme="classic"] .ctl { color: #fff; }
+.ctl output { font-variant-numeric: tabular-nums; min-width: 3ch; }
 .note {
   margin-left: auto; color: var(--title-ink); opacity: .85; font-size: 12px;
 }
@@ -177,7 +187,7 @@ body {
 .logo {
   width: 22px; height: 22px; border-radius: 50%;
   background: radial-gradient(circle at 35% 30%, #fff 0 18%, transparent 19%),
-              radial-gradient(circle at 50% 50%, var(--p2), var(--p5));
+              radial-gradient(circle at 50% 50%, var(--p2), var(--p4));
   box-shadow: inset 0 -2px 4px rgba(0,0,0,.2), 0 1px 2px rgba(0,0,0,.2);
 }
 .titlebar .name { font-weight: 600; letter-spacing: .2px; }
@@ -340,7 +350,19 @@ body {
   border-left: 3px solid var(--c);
   box-shadow: inset 0 1px 0 rgba(255,255,255,.9);
 }
+[data-theme="ecoflat"] .bar {
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.55) 0, rgba(255,255,255,0) 45%),
+    color-mix(in srgb, var(--c) var(--pastel), white);
+  color: color-mix(in srgb, var(--c) 62%, black);
+  border-left: 3px solid var(--c);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 28%, transparent);
+  font-weight: 600;
+}
+[data-theme="ecoflat"] .bar .grip { background: color-mix(in srgb, var(--c) 60%, white); }
+[data-theme="ecoflat"] .mini { background: var(--c); box-shadow: none; }
 .bar.done { opacity: .55; }
+[data-theme="ecoflat"] .bar.done { opacity: .72; }
 .bar .ic { font-size: 10px; opacity: .95; }
 .bar .grip {
   position: absolute; top: 3px; bottom: 3px; width: 4px; border-radius: 2px;
@@ -400,7 +422,10 @@ body {
     <button class="btn active" data-set="eco">1 · Win7 + Eco</button>
     <button class="btn" data-set="classic">2 · Win7 classic</button>
     <button class="btn" data-set="clean">3 · Aero limpo</button>
+    <button class="btn" data-set="ecoflat">4 · Eco + flat bars</button>
   </div>
+  <label class="ctl" id="pastelCtl">fill <input type="range" id="pastel" min="15" max="55" value="32" aria-label="Bar fill strength"><output id="pastelOut">32%</output></label>
+  <label class="ctl"><input type="checkbox" id="family"> alignerr as one family</label>
   <span class="note">Prototype · project names from the vault, dates invented</span>
 </div>
 
@@ -450,21 +475,22 @@ const projects = [
     { t: "Shortcuts", s: 8, e: 12, st: "in-progress" },
     { t: "Index overlay", s: 15, e: 19, st: "todo" },
   ]},
-  { key: "alignerr-code-behaviors", title: "alignerr · code behaviors", c: "--p2", open: true, tasks: [
+  { key: "alignerr-code-behaviors", title: "alignerr · code behaviors", c: "--p2", fam: 0, open: true, tasks: [
     { t: "C1 import codebase", s: 1, e: 3, st: "done" },
     { t: "N2 settings pass", s: 3, e: 5, tail: 8, st: "in-progress" },
     { t: "N3 survivors map", s: 10, e: 16, st: "todo" },
   ]},
-  { key: "alignerr-rcs", title: "alignerr · rcs", c: "--p3", open: false, tasks: [
+  { key: "alignerr-rcs", title: "alignerr · rcs", c: "--p3", fam: 1, open: true, tasks: [
     { t: "Meridian check", s: 2, e: 4, st: "done" },
     { t: "Submit idea", s: 9, e: 11, st: "todo" },
   ]},
-  { key: "alignerr-coat2-dc", title: "alignerr · coat2", c: "--p4", open: false, tasks: [
+  { key: "alignerr-coat2-dc", title: "alignerr · coat2", c: "--p4", fam: 2, open: false, tasks: [
     { t: "Check verdicts", s: 7, e: 9, st: "todo" },
   ]},
 ];
 
 const TODAY = 5;
+let familyOn = false;
 const days = Array.from({ length: 31 }, (_, i) => i + 1);
 const dow = d => new Date(2026, 11, d).getDay(); // Dec 2026
 const names = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
@@ -484,7 +510,9 @@ function render() {
   const w = dayW();
   grid.style.setProperty("--col", w + "px");
   projects.forEach((p, pi) => {
-    const color = `var(${p.c})`;
+    // Family mode: projects sharing a prefix share one hue, told apart by shade (+ their name).
+    const famShades = ["#1fb0a6", "#0f8a83", "#5ccfc5"]; // lagoon: base, deep, light
+    const color = (familyOn && p.fam !== undefined) ? famShades[p.fam] : `var(${p.c})`;
     const wrapCls = "group" + (p.open ? " tinted" : " collapsed") + (pi > 0 ? " row-sep" : "");
     // project row
     const side = el("div", "side project", `<span class="chev">▾</span><span class="swatch"></span>${p.title}<span class="count">${p.tasks.length}</span>`);
@@ -530,10 +558,12 @@ function render() {
 const about = {
   eco: "<b>Win7 + Eco.</b> Glass frame with the Win7 top gloss and glossy bars, over a sky/lagoon wallpaper. The palette is colorful but held together by one rule: every hue comes from a thing in nature (orchid, lagoon, sunflower, coral, ocean, one leaf green), all at similar lightness and saturation, so they read as one set instead of a random mix. Green is kept to a single swatch so it never turns \"verdão\".",
   classic: "<b>Win7 classic.</b> Reference point: the blue Win7 glass, gray glossy buttons, blue-family project colors. Compare with 1 to see what the Eco palette adds: warmth (sunflower, coral, orchid) and more separation between projects.",
+  ecoflat: "<b>Eco + flat bars.</b> Everything from variant 1 (glass frame, gloss, wallpaper, palette), but the task bars use the Aero limpo shape: a solid colored edge and a flat fill, with only a faint Win7 sheen on top. The fill is stronger than in limpo so the Eco tones stay alive; tune it with the <i>fill</i> slider. Try <i>alignerr as one family</i> to see how projects can share a hue.",
   clean: "<b>Aero limpo.</b> Nostalgia only in the frame: soft glass titlebar, a light sky behind. Inside, content is flat and quiet: pastel bars with a colored edge, no gloss, more white, rounder corners. Easier to read for long sessions; less of the 2009 feeling.",
 };
 const palette = document.getElementById("palette");
-const pNames = { eco: ["orchid","lagoon","sunflower","coral","ocean","leaf"], classic: ["blue","sky","indigo","teal","steel","ice"], clean: ["orchid","lagoon","sunflower","coral","ocean","leaf"] };
+const ECO = ["orchid","lagoon","coral","ocean","sunflower","berry","leaf"];
+const pNames = { eco: ECO, ecoflat: ECO, classic: ["blue","sky","indigo","teal","steel","ice","slate"], clean: ECO };
 function setTheme(t) {
   document.body.dataset.theme = t;
   document.querySelectorAll("[data-set]").forEach(b => b.classList.toggle("active", b.dataset.set === t));
@@ -543,10 +573,16 @@ function setTheme(t) {
     const c = el("span", "chip"); c.style.setProperty("--c", `var(--p${i + 1})`); c.title = n;
     palette.append(c, el("span", "pn", n));
   });
+  document.getElementById("pastelCtl").style.display = t === "ecoflat" ? "" : "none";
   render();
 }
 document.querySelectorAll("[data-set]").forEach(b => b.onclick = () => setTheme(b.dataset.set));
-setTheme("eco");
+document.getElementById("pastel").oninput = e => {
+  document.body.style.setProperty("--pastel", e.target.value + "%");
+  document.getElementById("pastelOut").textContent = e.target.value + "%";
+};
+document.getElementById("family").onchange = e => { familyOn = e.target.checked; render(); };
+setTheme("ecoflat");
 window.addEventListener("resize", render);
 </script>
 </body>
