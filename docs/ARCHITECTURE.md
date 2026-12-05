@@ -46,7 +46,7 @@ Version notes:
 
 ## Repo layout
 
-As of milestone 1 (6 dec). Marked _later_: planned, not there yet.
+As of milestone 1 (5 dec). Marked _later_: planned, not there yet.
 
 ```
 timebender/

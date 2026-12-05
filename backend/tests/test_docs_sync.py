@@ -1,4 +1,4 @@
-"""Docs sync: repo docs → read-only copies in the vault (decided 6 dec, "synced copy")."""
+"""Docs sync: repo docs → read-only copies in the vault (decided 5 dec, "synced copy")."""
 
 from __future__ import annotations
 

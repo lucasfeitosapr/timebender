@@ -1,7 +1,7 @@
 # Docs sync (repo → vault)
 
 Source: `backend/timebender/docs_sync.py` (tests: `backend/tests/test_docs_sync.py`).
-Why: Lucas reads the docs in Obsidian, and later cards will link to them (decided 6 dec:
+Why: Lucas reads the docs in Obsidian, and later cards will link to them (decided 5 dec:
 "synced copy"; the repo stays the source because GitHub needs the docs there).
 
 ## `sync`: one run

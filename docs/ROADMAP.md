@@ -28,7 +28,7 @@ The real vault has no dates yet (T4, decided 5 dec): the calendar draws only dat
 tasks; undated ones wait in the "not planned yet" list; `updated` can show as a
 "last edited" marker (toggle). Prototype: `docs/prototypes/undated-calendar.html`.
 
-## Card details (sketch; Lucas, 6 dec; order vs milestone 2 not decided)
+## Card details (sketch; Lucas, 5 dec; order vs milestone 2 not decided)
 - Click a card (board, list, calendar bar) to see its details: a **pop-up** over the board
   so you don't leave it, and a separate **detail view** (its own page) for a longer look.
 - Both show the notes and docs the card references (for example these docs, now synced

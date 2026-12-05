@@ -3,7 +3,7 @@
 Mermaid flowcharts that say **what the code intends**, in plain words, so the logic can be
 read without reading the code. They render on GitHub and in Obsidian.
 
-What they are for (Lucas, 6 dec): coming back when we forget how something works, analysing
+What they are for (Lucas, 5 dec): coming back when we forget how something works, analysing
 the ground before a new feature, and keeping track of what happens under the hood without
 reading only the code.
 

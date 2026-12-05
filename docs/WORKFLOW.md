@@ -37,7 +37,7 @@ If something here conflicts with a habit, this file wins. Change it on a `docs/`
   Exception: the empty root commit that created the repo.
 - The vault is read-only for the app until Lucas approves a write-back design. Approved
   writes so far (by hand or by tool, never by the server): session handoffs and project notes
-  (5 dec), docs copies via `docs_sync` (6 dec).
+  and docs copies via `docs_sync` (both 5 dec).
 - New dependency = a line in ARCHITECTURE (what, why) and Lucas's OK.
 - Real choices: give options, recommend one, let Lucas pick. "I like this" from Lucas = accepted.
 - Wording in the UI follows VISION principle 1 (no deadline language).

@@ -20,7 +20,7 @@ Local only: no accounts, no cloud, no telemetry.
 Also: [docs/THEMING.md](docs/THEMING.md) (tokens and themes) and [docs/logic/](docs/logic/README.md)
 (Mermaid diagrams of what the code intends).
 
-Status: milestone 1 (read-only calendar + board) complete, in review (6 dec). Next: milestone 2, timers.
+Status: milestone 1 (read-only calendar + board) complete, in review (5 dec). Next: card details or milestone 2 (timers), see ROADMAP.
 
 ![Calendar: projects on the left, multi-day bars, the not-planned list on the right](docs/screenshots/calendar.png)
 

@@ -1,4 +1,4 @@
-"""Copy the repo's docs into the vault as read-only notes (decided 6 dec: "synced copy").
+"""Copy the repo's docs into the vault as read-only notes (decided 5 dec: "synced copy").
 
     python -m timebender.docs_sync --vault <path>
 
