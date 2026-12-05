@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>TimeBender · Aero variants (prototype)</title>
+<style>
+/* ============================================================
+   TimeBender theme prototypes. Same markup, three token sets.
+   Everything visual comes from the custom properties below,
+   so a chosen variant maps straight onto tokens.css later.
+   ============================================================ */
+
+:root {
+  --font: "Segoe UI", "Frutiger", "Myriad Pro", "Helvetica Neue", system-ui, sans-serif;
+  --day-w: 34px;
+  --side-w: 250px;
+  --row-h: 34px;
+}
+
+/* ---------- Variant 1: Win7 glass + Eco palette ---------- */
+[data-theme="eco"] {
+  --wallpaper:
+    radial-gradient(circle at 82% 12%, rgba(255, 250, 220, 0.95) 0, rgba(255, 240, 180, 0.35) 14%, transparent 32%),
+    radial-gradient(circle at 12% 78%, rgba(255, 255, 255, 0.55) 0 1.2%, transparent 1.4%),
+    radial-gradient(circle at 18% 70%, rgba(255, 255, 255, 0.45) 0 0.8%, transparent 1%),
+    radial-gradient(circle at 88% 74%, rgba(255, 255, 255, 0.5) 0 1.6%, transparent 1.8%),
+    radial-gradient(ellipse 80% 30% at 30% 100%, #2bb8b0 0, rgba(43, 184, 176, 0.6) 40%, transparent 70%),
+    radial-gradient(ellipse 70% 26% at 85% 100%, #3aa6e0 0, rgba(58, 166, 224, 0.5) 45%, transparent 75%),
+    linear-gradient(180deg, #5fb6ec 0%, #9fd8f7 45%, #d9f3ff 75%, #bdeee6 100%);
+  --glass: rgba(255, 255, 255, 0.34);
+  --glass-strong: rgba(255, 255, 255, 0.5);
+  --glass-border: rgba(255, 255, 255, 0.75);
+  --glass-edge: rgba(20, 70, 110, 0.35);
+  --gloss: linear-gradient(180deg, rgba(255,255,255,.7) 0%, rgba(255,255,255,.25) 48%, rgba(255,255,255,0) 50%);
+  --title-ink: #0e3550;
+  --content: rgba(255, 255, 255, 0.9);
+  --ink: #18324a;
+  --ink-soft: #5a7489;
+  --grid: rgba(30, 90, 130, 0.1);
+  --weekend: rgba(120, 200, 240, 0.1);
+  --today: #ff9a3c;
+  --accent: #1e9bd7;
+  --btn: linear-gradient(180deg, #ffffff 0%, #eaf6fd 48%, #d4ecfa 50%, #e9f6fd 100%);
+  --btn-border: #7db4d8;
+  --btn-hover-glow: 0 0 0 2px rgba(120, 200, 255, 0.45);
+  --bar-style: gloss;
+  --radius: 8px;
+  --bar-radius: 9px;
+  --shadow: 0 18px 50px rgba(10, 60, 100, 0.35), 0 2px 6px rgba(10, 60, 100, 0.2);
+  --tint-alpha: 0.13;
+  /* Eco palette: one hue family per "thing in nature", all at similar
+     lightness/saturation so they read as one set. Only one green. */
+  --p1: #b267d6; /* orchid   */
+  --p2: #22b8ae; /* lagoon   */
+  --p3: #f2a91e; /* sunflower*/
+  --p4: #f06b5a; /* coral    */
+  --p5: #1e9bd7; /* ocean    */
+  --p6: #7cbf3a; /* leaf (use sparingly) */
+}
+
+/* ---------- Variant 2: Win7 classic (blue), for reference ---------- */
+[data-theme="classic"] {
+  --wallpaper:
+    radial-gradient(ellipse 60% 40% at 70% 30%, rgba(120, 200, 255, 0.45), transparent 70%),
+    linear-gradient(160deg, transparent 40%, rgba(255,255,255,.08) 41%, transparent 46%),
+    linear-gradient(150deg, transparent 52%, rgba(255,255,255,.06) 53%, transparent 60%),
+    linear-gradient(180deg, #0b3a73 0%, #14549b 45%, #1d77c2 100%);
+  --glass: rgba(110, 160, 215, 0.32);
+  --glass-strong: rgba(140, 185, 235, 0.45);
+  --glass-border: rgba(255, 255, 255, 0.55);
+  --glass-edge: rgba(0, 20, 50, 0.6);
+  --gloss: linear-gradient(180deg, rgba(255,255,255,.55) 0%, rgba(255,255,255,.18) 48%, rgba(255,255,255,0) 50%);
+  --title-ink: #ffffff;
+  --content: rgba(255, 255, 255, 0.95);
+  --ink: #1b2a3a;
+  --ink-soft: #5c6b7a;
+  --grid: rgba(30, 60, 100, 0.1);
+  --weekend: rgba(60, 120, 200, 0.06);
+  --today: #2a7ad5;
+  --accent: #2a7ad5;
+  --btn: linear-gradient(180deg, #f2f2f2 0%, #ebebeb 48%, #dddddd 50%, #cfcfcf 100%);
+  --btn-border: #707070;
+  --btn-hover-glow: 0 0 0 2px rgba(60, 160, 240, 0.5);
+  --radius: 7px;
+  --bar-radius: 6px;
+  --shadow: 0 18px 50px rgba(0, 10, 30, 0.55), 0 2px 6px rgba(0, 10, 30, 0.3);
+  --tint-alpha: 0.1;
+  --p1: #2a7ad5;
+  --p2: #3aa0e0;
+  --p3: #5b6fd6;
+  --p4: #2bb0a6;
+  --p5: #4a8fc4;
+  --p6: #6aa8d8;
+}
+
+/* ---------- Variant 3: Aero "limpo" (clean) ---------- */
+[data-theme="clean"] {
+  --wallpaper:
+    radial-gradient(circle at 85% 10%, rgba(255, 245, 215, 0.9), transparent 35%),
+    linear-gradient(180deg, #cfe9fa 0%, #e9f6fd 55%, #f4fbff 100%);
+  --glass: rgba(255, 255, 255, 0.55);
+  --glass-strong: rgba(255, 255, 255, 0.7);
+  --glass-border: rgba(255, 255, 255, 0.9);
+  --glass-edge: rgba(40, 90, 130, 0.18);
+  --gloss: linear-gradient(180deg, rgba(255,255,255,.6) 0%, rgba(255,255,255,0) 60%);
+  --title-ink: #1d3d55;
+  --content: #ffffff;
+  --ink: #1f2d3a;
+  --ink-soft: #6b7b8a;
+  --grid: rgba(30, 60, 90, 0.07);
+  --weekend: rgba(30, 60, 90, 0.025);
+  --today: #ff8a3d;
+  --accent: #1f8fd6;
+  --btn: #ffffff;
+  --btn-border: #cfdbe5;
+  --btn-hover-glow: 0 0 0 3px rgba(31, 143, 214, 0.18);
+  --radius: 12px;
+  --bar-radius: 6px;
+  --shadow: 0 20px 60px rgba(40, 90, 130, 0.18), 0 1px 3px rgba(40, 90, 130, 0.12);
+  --tint-alpha: 0.07;
+  --p1: #a463cc;
+  --p2: #1fa89f;
+  --p3: #e39a12;
+  --p4: #e2604f;
+  --p5: #1f8fd6;
+  --p6: #6fae33;
+}
+
+/* ============================================================ layout */
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body {
+  font-family: var(--font);
+  color: var(--ink);
+  background: var(--wallpaper);
+  background-attachment: fixed;
+  min-height: 100vh;
+  padding: 18px 24px 40px;
+  transition: background 0.4s;
+}
+
+.switcher {
+  display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+  margin: 0 auto 14px; max-width: 1420px;
+  font-size: 13px;
+}
+.switcher .label { color: var(--title-ink); font-weight: 600; margin-right: 6px; text-shadow: 0 1px 0 rgba(255,255,255,.4); }
+[data-theme="classic"] .switcher .label { text-shadow: 0 1px 2px rgba(0,0,0,.5); }
+.switcher button { font: inherit; }
+.note {
+  margin-left: auto; color: var(--title-ink); opacity: .85; font-size: 12px;
+}
+
+/* window */
+.window {
+  max-width: 1420px; margin: 0 auto;
+  border-radius: var(--radius);
+  background: var(--glass);
+  backdrop-filter: blur(16px) saturate(150%);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--shadow), inset 0 0 0 1px var(--glass-border);
+  padding: 0 8px 8px;
+  position: relative;
+}
+.titlebar {
+  height: 40px; display: flex; align-items: center; gap: 10px; padding: 0 6px;
+  color: var(--title-ink); font-size: 14px; position: relative;
+}
+.titlebar::before { /* the Win7 top gloss */
+  content: ""; position: absolute; inset: 0 -8px; border-radius: var(--radius) var(--radius) 0 0;
+  background: var(--gloss); pointer-events: none;
+}
+[data-theme="classic"] .titlebar { text-shadow: 0 0 10px rgba(255,255,255,.6), 0 1px 1px rgba(0,0,0,.4); }
+[data-theme="eco"] .titlebar { text-shadow: 0 0 12px rgba(255,255,255,.9); }
+.logo {
+  width: 22px; height: 22px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff 0 18%, transparent 19%),
+              radial-gradient(circle at 50% 50%, var(--p2), var(--p5));
+  box-shadow: inset 0 -2px 4px rgba(0,0,0,.2), 0 1px 2px rgba(0,0,0,.2);
+}
+.titlebar .name { font-weight: 600; letter-spacing: .2px; }
+.titlebar .controls { margin-left: auto; display: flex; gap: 2px; position: relative; }
+.titlebar .controls span {
+  width: 28px; height: 18px; border-radius: 4px; border: 1px solid var(--glass-edge);
+  background: var(--gloss), var(--glass-strong);
+}
+.titlebar .controls span:last-child { width: 44px; background: var(--gloss), linear-gradient(#e9867a, #c3412e); }
+[data-theme="clean"] .titlebar .controls span { border-color: transparent; background: rgba(0,0,0,.06); border-radius: 50%; width: 14px; height: 14px; }
+[data-theme="clean"] .titlebar .controls span:last-child { width: 14px; background: #f0a196; }
+
+/* toolbar */
+.toolbar {
+  display: flex; align-items: center; gap: 8px; padding: 6px 6px 8px; flex-wrap: wrap;
+}
+.btn {
+  font: inherit; font-size: 13px; color: var(--ink);
+  padding: 5px 14px; border-radius: 4px;
+  background: var(--btn); border: 1px solid var(--btn-border);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.8);
+  cursor: pointer; transition: box-shadow .15s, transform .05s;
+}
+[data-theme="clean"] .btn { border-radius: 8px; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+.btn:hover { box-shadow: inset 0 1px 0 rgba(255,255,255,.8), var(--btn-hover-glow); }
+.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.btn.active { font-weight: 600; background: var(--gloss), color-mix(in srgb, var(--accent) 22%, white); border-color: var(--accent); }
+[data-theme="clean"] .btn.active { background: color-mix(in srgb, var(--accent) 12%, white); }
+.seg { display: inline-flex; }
+.seg .btn { border-radius: 0; margin-left: -1px; }
+.seg .btn:first-child { border-radius: 4px 0 0 4px; margin-left: 0; }
+.seg .btn:last-child { border-radius: 0 4px 4px 0; }
+[data-theme="clean"] .seg .btn:first-child { border-radius: 8px 0 0 8px; }
+[data-theme="clean"] .seg .btn:last-child { border-radius: 0 8px 8px 0; }
+.month { font-size: 16px; font-weight: 600; color: var(--title-ink); margin: 0 8px; }
+[data-theme="classic"] .month { text-shadow: 0 1px 2px rgba(0,0,0,.4); }
+.spacer { flex: 1; }
+
+/* timers: several at once, calm */
+.timer {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 4px 10px 4px 6px; border-radius: 999px; font-size: 12.5px;
+  background: var(--gloss), var(--content);
+  border: 1px solid color-mix(in srgb, var(--c) 45%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.9);
+}
+[data-theme="clean"] .timer { background: var(--content); }
+.timer .dot {
+  width: 18px; height: 18px; border-radius: 50%;
+  background: linear-gradient(180deg, rgba(255,255,255,.5) 0%, rgba(255,255,255,.1) 50%, rgba(255,255,255,0) 52%), var(--c);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 70%, black);
+  display: grid; place-items: center; color: #fff; font-size: 9px;
+}
+[data-theme="clean"] .timer .dot { background: var(--c); }
+.timer .pause { width: 7px; height: 8px; border-left: 2px solid #fff; border-right: 2px solid #fff; }
+.timer .rec { width: 6px; height: 6px; border-radius: 50%; background: #fff; }
+.timer .t { font-variant-numeric: tabular-nums; font-weight: 600; }
+.timer .lbl { color: var(--ink-soft); max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.timer.outer { --c: var(--ink-soft); }
+
+/* main panel */
+.panel {
+  background: var(--content);
+  border: 1px solid var(--glass-edge);
+  border-radius: calc(var(--radius) - 3px);
+  overflow: auto;
+  box-shadow: inset 0 1px 2px rgba(0,0,0,.05);
+}
+[data-theme="clean"] .panel { border-color: rgba(30,60,90,.08); box-shadow: none; }
+
+.grid {
+  display: grid;
+  grid-template-columns: var(--side-w) repeat(31, minmax(var(--day-w), 1fr));
+  min-width: calc(var(--side-w) + 31 * var(--day-w));
+  position: relative;
+}
+.cell-h {
+  position: sticky; top: 0; z-index: 3;
+  height: 46px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  font-size: 11px; color: var(--ink-soft);
+  background: var(--gloss), color-mix(in srgb, var(--content) 92%, var(--accent));
+  border-bottom: 1px solid var(--grid);
+}
+[data-theme="clean"] .cell-h { background: var(--content); }
+.cell-h b { font-size: 13px; color: var(--ink); font-weight: 600; }
+.cell-h.we { color: color-mix(in srgb, var(--ink-soft) 70%, transparent); }
+.cell-h.today b {
+  color: #fff; background: var(--today); border-radius: 999px; padding: 0 6px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.5);
+}
+.corner {
+  position: sticky; left: 0; top: 0; z-index: 5;
+  height: 46px; display: flex; align-items: center; padding: 0 12px;
+  font-size: 12px; color: var(--ink-soft); font-weight: 600; letter-spacing: .3px; text-transform: uppercase;
+  background: var(--gloss), color-mix(in srgb, var(--content) 92%, var(--accent));
+  border-bottom: 1px solid var(--grid); border-right: 1px solid var(--grid);
+}
+[data-theme="clean"] .corner { background: var(--content); }
+
+/* project group: whole row band, tinted when expanded */
+.group { display: contents; }
+.side {
+  position: sticky; left: 0; z-index: 2;
+  display: flex; align-items: center; gap: 8px;
+  height: var(--row-h); padding: 0 10px 0 12px;
+  background: var(--content);
+  border-right: 1px solid var(--grid);
+  font-size: 13px; white-space: nowrap; overflow: hidden;
+}
+.side.project { font-weight: 600; cursor: pointer; user-select: none; }
+.side.project:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.side.task { padding-left: 38px; color: var(--ink); font-weight: 400; }
+.side .count { margin-left: auto; font-size: 11px; color: var(--ink-soft); font-weight: 400; }
+.chev { width: 14px; text-align: center; color: var(--ink-soft); transition: transform .15s; }
+.collapsed .chev { transform: rotate(-90deg); }
+.swatch {
+  width: 12px; height: 12px; border-radius: 50%; flex: none;
+  background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.85) 0 22%, transparent 24%), var(--c);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--c) 60%, black 10%);
+}
+[data-theme="clean"] .swatch { background: var(--c); box-shadow: none; border-radius: 4px; }
+
+.lane {
+  grid-column: 2 / -1; height: var(--row-h); position: relative;
+  background-image: repeating-linear-gradient(90deg, transparent 0 calc(var(--col) - 1px), var(--grid) calc(var(--col) - 1px) var(--col));
+}
+/* expanded project: darker, low-alpha tint of the project color across its rows */
+.tinted .side, .tinted .lane {
+  background-color: color-mix(in srgb, var(--c) calc(var(--tint-alpha) * 100%), var(--content));
+}
+.tinted .side.project { box-shadow: inset 3px 0 0 var(--c); }
+.row-sep .side, .row-sep .lane { border-top: 1px solid var(--grid); }
+
+.weekend-col, .today-col {
+  position: absolute; top: 46px; bottom: 0; width: var(--col); pointer-events: none; z-index: 1;
+}
+.weekend-col { background: var(--weekend); }
+.today-col { border-left: 2px solid var(--today); opacity: .55; width: 0; margin-left: calc(var(--col) / 2); }
+
+/* bars */
+.bar {
+  position: absolute; top: 6px; height: calc(var(--row-h) - 12px);
+  border-radius: var(--bar-radius);
+  display: flex; align-items: center; padding: 0 8px; gap: 6px;
+  font-size: 11.5px; color: #fff; white-space: nowrap; overflow: hidden;
+  cursor: grab; z-index: 2;
+}
+.bar:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+[data-theme="eco"] .bar, [data-theme="classic"] .bar {
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.55) 0%, rgba(255,255,255,.12) 50%, rgba(255,255,255,0) 52%),
+    linear-gradient(180deg, color-mix(in srgb, var(--c) 80%, white), var(--c) 60%, color-mix(in srgb, var(--c) 85%, black));
+  border: 1px solid color-mix(in srgb, var(--c) 70%, black);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 1px 3px rgba(0,0,0,.18);
+  text-shadow: 0 1px 1px rgba(0,0,0,.35);
+}
+[data-theme="clean"] .bar {
+  background: color-mix(in srgb, var(--c) 16%, white);
+  color: color-mix(in srgb, var(--c) 70%, black);
+  border-left: 3px solid var(--c);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.9);
+}
+.bar.done { opacity: .55; }
+.bar .ic { font-size: 10px; opacity: .95; }
+.bar .grip {
+  position: absolute; top: 3px; bottom: 3px; width: 4px; border-radius: 2px;
+  background: rgba(255,255,255,.55); opacity: 0; transition: opacity .15s;
+}
+[data-theme="clean"] .bar .grip { background: color-mix(in srgb, var(--c) 50%, white); }
+.bar .grip.l { left: 2px; } .bar .grip.r { right: 2px; }
+.bar:hover .grip { opacity: 1; }
+/* PDA principle: work past the planned end is a soft tail, not an alarm */
+.tail {
+  position: absolute; top: 9px; height: calc(var(--row-h) - 18px);
+  border-radius: 0 var(--bar-radius) var(--bar-radius) 0;
+  background: repeating-linear-gradient(135deg,
+    color-mix(in srgb, var(--c) 30%, transparent) 0 5px,
+    color-mix(in srgb, var(--c) 14%, transparent) 5px 10px);
+  border: 1px dashed color-mix(in srgb, var(--c) 55%, transparent);
+  border-left: none; z-index: 1;
+}
+/* collapsed project: thin stacked ribbons */
+.mini { position: absolute; height: 6px; border-radius: 3px; background: var(--c); opacity: .85; }
+[data-theme="eco"] .mini, [data-theme="classic"] .mini {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--c) 70%, white), var(--c));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--c) 70%, black) inset;
+}
+
+.legend {
+  display: flex; gap: 18px; flex-wrap: wrap; padding: 10px 6px 2px; font-size: 12px; color: var(--title-ink);
+}
+[data-theme="classic"] .legend { color: #e8f2ff; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { display: inline-block; width: 26px; height: 10px; border-radius: 4px; }
+
+.palette {
+  max-width: 1420px; margin: 14px auto 0; display: flex; gap: 10px; flex-wrap: wrap; align-items: center;
+  font-size: 12px; color: var(--title-ink);
+}
+[data-theme="classic"] .palette { color: #e8f2ff; }
+.palette .chip {
+  width: 34px; height: 34px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.85) 0 18%, transparent 20%), var(--c);
+  box-shadow: 0 2px 6px rgba(0,0,0,.2), inset 0 -3px 6px rgba(0,0,0,.15);
+}
+[data-theme="clean"] .palette .chip { background: var(--c); box-shadow: none; border-radius: 10px; }
+.about {
+  max-width: 1420px; margin: 10px auto 0; font-size: 12.5px; line-height: 1.5;
+  background: var(--glass-strong); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--glass-border); border-radius: var(--radius); padding: 10px 14px; color: var(--ink);
+}
+.about b { color: var(--ink); }
+</style>
+</head>
+<body data-theme="eco">
+
+<div class="switcher" role="group" aria-label="Theme variant">
+  <span class="label">Variant:</span>
+  <div class="seg">
+    <button class="btn active" data-set="eco">1 · Win7 + Eco</button>
+    <button class="btn" data-set="classic">2 · Win7 classic</button>
+    <button class="btn" data-set="clean">3 · Aero limpo</button>
+  </div>
+  <span class="note">Prototype · project names from the vault, dates invented</span>
+</div>
+
+<div class="window">
+  <div class="titlebar">
+    <div class="logo"></div>
+    <span class="name">TimeBender</span>
+    <span style="opacity:.7">— claude-vault</span>
+    <div class="controls"><span></span><span></span><span></span></div>
+  </div>
+
+  <div class="toolbar">
+    <div class="seg">
+      <button class="btn active">Calendar</button>
+      <button class="btn">Board</button>
+    </div>
+    <button class="btn" aria-label="Previous month">‹</button>
+    <span class="month">December 2026</span>
+    <button class="btn" aria-label="Next month">›</button>
+    <button class="btn">Today</button>
+    <span class="spacer"></span>
+    <span class="timer" style="--c: var(--p2)"><span class="dot"><i class="pause"></i></span><span class="lbl">CB · settings pass</span><span class="t">0:42:10</span></span>
+    <span class="timer" style="--c: var(--p1)"><span class="dot"><i class="pause"></i></span><span class="lbl">Shortcuts</span><span class="t">0:18:03</span></span>
+    <span class="timer outer"><span class="dot"><i class="rec"></i></span><span class="lbl">Session (Hubstaff)</span><span class="t">3:10:44</span></span>
+  </div>
+
+  <div class="panel">
+    <div class="grid" id="grid"></div>
+  </div>
+
+  <div class="legend">
+    <span><i style="background:var(--p2)"></i>planned span (drag the ends)</span>
+    <span><i style="background:repeating-linear-gradient(135deg, color-mix(in srgb, var(--p2) 35%, transparent) 0 4px, transparent 4px 8px); border:1px dashed var(--p2)"></i>ran past the horizon (soft tail, no alarm)</span>
+    <span><i style="background:var(--p3); opacity:.55"></i>done</span>
+  </div>
+</div>
+
+<div class="palette" id="palette"><span>Project palette:</span></div>
+<div class="about" id="about"></div>
+
+<script>
+// Illustrative data: real project names, invented dates (notes have no dates yet).
+const projects = [
+  { key: "codecircuit", title: "codecircuit", c: "--p1", open: true, tasks: [
+    { t: "Base renderer for parts", s: 1, e: 6, st: "done" },
+    { t: "Grouping (a)", s: 4, e: 10, st: "in-progress" },
+    { t: "Shortcuts", s: 8, e: 12, st: "in-progress" },
+    { t: "Index overlay", s: 15, e: 19, st: "todo" },
+  ]},
+  { key: "alignerr-code-behaviors", title: "alignerr · code behaviors", c: "--p2", open: true, tasks: [
+    { t: "C1 import codebase", s: 1, e: 3, st: "done" },
+    { t: "N2 settings pass", s: 3, e: 5, tail: 8, st: "in-progress" },
+    { t: "N3 survivors map", s: 10, e: 16, st: "todo" },
+  ]},
+  { key: "alignerr-rcs", title: "alignerr · rcs", c: "--p3", open: false, tasks: [
+    { t: "Meridian check", s: 2, e: 4, st: "done" },
+    { t: "Submit idea", s: 9, e: 11, st: "todo" },
+  ]},
+  { key: "alignerr-coat2-dc", title: "alignerr · coat2", c: "--p4", open: false, tasks: [
+    { t: "Check verdicts", s: 7, e: 9, st: "todo" },
+  ]},
+];
+
+const TODAY = 5;
+const days = Array.from({ length: 31 }, (_, i) => i + 1);
+const dow = d => new Date(2026, 11, d).getDay(); // Dec 2026
+const names = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const grid = document.getElementById("grid");
+const dayW = () => { const h = grid.querySelector('.cell-h'); return h ? h.getBoundingClientRect().width : 34; };
+
+function el(tag, cls, html) { const n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; }
+
+function render() {
+  grid.innerHTML = "";
+  grid.append(el("div", "corner", "Projects"));
+  for (const d of days) {
+    const h = el("div", "cell-h" + ([0,6].includes(dow(d)) ? " we" : "") + (d === TODAY ? " today" : ""),
+      `<span>${names[dow(d)].slice(0,2)}</span><b>${d}</b>`);
+    grid.append(h);
+  }
+  const w = dayW();
+  grid.style.setProperty("--col", w + "px");
+  projects.forEach((p, pi) => {
+    const color = `var(${p.c})`;
+    const wrapCls = "group" + (p.open ? " tinted" : " collapsed") + (pi > 0 ? " row-sep" : "");
+    // project row
+    const side = el("div", "side project", `<span class="chev">▾</span><span class="swatch"></span>${p.title}<span class="count">${p.tasks.length}</span>`);
+    side.tabIndex = 0; side.setAttribute("role", "button"); side.setAttribute("aria-expanded", String(p.open));
+    side.onclick = side.onkeydown = ev => { if (ev.type === "keydown" && !["Enter"," "].includes(ev.key)) return; ev.preventDefault(); p.open = !p.open; render(); };
+    const lane = el("div", "lane");
+    if (!p.open) {
+      p.tasks.forEach((t, i) => {
+        const m = el("div", "mini"); m.style.left = ((t.s - 1) * w + 3) + "px";
+        m.style.width = ((t.e - t.s + 1) * w - 6) + "px"; m.style.top = (8 + i * 8) + "px";
+        if (t.st === "done") m.style.opacity = .4; lane.append(m);
+      });
+    }
+    const g = el("div", wrapCls); g.style.setProperty("--c", color);
+    g.append(side, lane);
+    // task rows
+    if (p.open) for (const t of p.tasks) {
+      const s = el("div", "side task", t.t);
+      const l = el("div", "lane");
+      if (t.tail) {
+        const tail = el("div", "tail");
+        tail.style.left = (t.e * w - 2) + "px";
+        tail.style.width = ((t.tail - t.e) * w - 2) + "px";
+        l.append(tail);
+      }
+      const b = el("div", "bar" + (t.st === "done" ? " done" : ""),
+        `<span class="grip l"></span><span class="ic">${t.st === "done" ? "✓" : t.st === "in-progress" ? "▸" : ""}</span>${t.t}<span class="grip r"></span>`);
+      b.tabIndex = 0; b.setAttribute("aria-label", `${t.t}, December ${t.s} to ${t.e}`);
+      b.style.left = ((t.s - 1) * w + 3) + "px";
+      b.style.width = ((t.e - t.s + 1) * w - 6) + "px";
+      l.append(b);
+      g.append(s, l);
+    }
+    grid.append(g);
+  });
+  // weekend + today overlays
+  for (const d of days) if ([0,6].includes(dow(d))) {
+    const c = el("div", "weekend-col"); c.style.left = `calc(var(--side-w) + ${(d - 1)} * var(--col))`; grid.append(c);
+  }
+  const tc = el("div", "today-col"); tc.style.left = `calc(var(--side-w) + ${(TODAY - 1)} * var(--col))`; grid.append(tc);
+}
+
+const about = {
+  eco: "<b>Win7 + Eco.</b> Glass frame with the Win7 top gloss and glossy bars, over a sky/lagoon wallpaper. The palette is colorful but held together by one rule: every hue comes from a thing in nature (orchid, lagoon, sunflower, coral, ocean, one leaf green), all at similar lightness and saturation, so they read as one set instead of a random mix. Green is kept to a single swatch so it never turns \"verdão\".",
+  classic: "<b>Win7 classic.</b> Reference point: the blue Win7 glass, gray glossy buttons, blue-family project colors. Compare with 1 to see what the Eco palette adds: warmth (sunflower, coral, orchid) and more separation between projects.",
+  clean: "<b>Aero limpo.</b> Nostalgia only in the frame: soft glass titlebar, a light sky behind. Inside, content is flat and quiet: pastel bars with a colored edge, no gloss, more white, rounder corners. Easier to read for long sessions; less of the 2009 feeling.",
+};
+const palette = document.getElementById("palette");
+const pNames = { eco: ["orchid","lagoon","sunflower","coral","ocean","leaf"], classic: ["blue","sky","indigo","teal","steel","ice"], clean: ["orchid","lagoon","sunflower","coral","ocean","leaf"] };
+function setTheme(t) {
+  document.body.dataset.theme = t;
+  document.querySelectorAll("[data-set]").forEach(b => b.classList.toggle("active", b.dataset.set === t));
+  document.getElementById("about").innerHTML = about[t];
+  palette.querySelectorAll(".chip,.pn").forEach(n => n.remove());
+  pNames[t].forEach((n, i) => {
+    const c = el("span", "chip"); c.style.setProperty("--c", `var(--p${i + 1})`); c.title = n;
+    palette.append(c, el("span", "pn", n));
+  });
+  render();
+}
+document.querySelectorAll("[data-set]").forEach(b => b.onclick = () => setTheme(b.dataset.set));
+setTheme("eco");
+window.addEventListener("resize", render);
+</script>
+</body>
+</html>
