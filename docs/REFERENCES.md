@@ -35,7 +35,17 @@ Format: **Topic** — what we take from it → where it applies here.
   https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/
   → calendar bars and board cards need keyboard paths, not only drag.
 
+- **TypeScript `strict` and friends** — TSConfig reference: `strict`, `noUncheckedIndexedAccess`,
+  `exactOptionalPropertyTypes` catch undefined/optional mistakes at compile time.
+  https://www.typescriptlang.org/tsconfig/
+  → `frontend/tsconfig.json` ("we type everything", Lucas).
+
 ## Backend
+- **App factory, no globals** — build the app from explicit settings so tests can make
+  their own instance. FastAPI testing guide: https://fastapi.tiangolo.com/tutorial/testing/
+  → `create_app(settings)`.
+- **mypy strict** — https://mypy.readthedocs.io/en/stable/command_line.html#cmdoption-mypy-strict
+  → the Python side is fully typed too.
 - **FastAPI version pinning** — FastAPI is 0.x; breaking changes can land in minor
   versions, so pin to a minor range. https://fastapi.tiangolo.com/deployment/versions/
 - **FastAPI `app.frontend()`** — serves a built frontend folder (added mid-2026).

@@ -1,0 +1,11 @@
+/* Minimal reset. Design tokens and the Aero theme arrive in step 04. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+}
