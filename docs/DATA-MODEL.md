@@ -97,5 +97,20 @@ Response (`VaultOut`, `backend/timebender/api/schemas.py`; mirrored in
 ```
 `id` is the path relative to the vault root, with `/` separators on every OS.
 
+## How the calendar draws dates (`frontend/src/lib/domain/bars.ts`)
+Days are integers (days since 1970-01-01, UTC; `lib/domain/dates.ts`), so no time zone
+or daylight-saving shift can move a bar. "Today" is the local calendar date.
+
+| Dates | Drawn as |
+|---|---|
+| `start` + `end` | a bar from start to end, both inclusive |
+| `start` only | a bar to today (at least 4 days) that fades out: no horizon yet |
+| `end` only | 4 days leading in to `end`, fading in |
+| neither | nothing on the calendar (the "not planned yet" list, step 06b) |
+| not `done` and `end` before today | the bar plus a **soft tail** from `end` to today |
+
+A bar that crosses the month edge runs under it (no rounded corner on that side).
+A collapsed project shows its tasks as thin ribbons on the project row.
+
 ## Write-back (later, needs Lucas)
 Open: dates in each note's frontmatter, or a sidecar file. Not decided.

@@ -56,7 +56,9 @@ timebender/
       store/        TimeBender's own state (milestone 2)
       config.py     vault path, port, data dir
     tests/
-      fixtures/example-vault/   small vault with dates, for tests and demos
+      fixtures/example-vault/   small vault of edge cases, for parser tests
+  examples/
+    dev-vault/      invented notes with dates: every calendar case, for development
   frontend/
     src/
       lib/domain/    pure TS: dates, grouping, bar layout     (unit-tested, no Svelte)

@@ -1,8 +1,10 @@
 <script lang="ts">
-  // Step 05: the project sidebar. The calendar (06) fills the area on its right,
-  // and the board (07) gets its own view.
+  // Step 06: sidebar + month calendar side by side, in one scroll area so their rows
+  // line up. The board (07) gets its own view.
   import { onMount } from "svelte";
+  import Calendar from "./lib/features/calendar/Calendar.svelte";
   import Sidebar from "./lib/features/sidebar/Sidebar.svelte";
+  import { calendar, showMonth, showToday } from "./lib/state/calendar.svelte";
   import { theme, setTheme } from "./lib/state/theme.svelte";
   import { vault, loadVault } from "./lib/state/vault.svelte";
   import { AERO_LEVELS } from "./lib/theme/prefs";
@@ -12,16 +14,29 @@
   import Panel from "./lib/ui/Panel.svelte";
 
   onMount(loadVault);
+
+  const monthName = $derived(
+    new Date(Date.UTC(calendar.month.year, calendar.month.month, 1)).toLocaleDateString("en-GB", {
+      month: "long",
+      year: "numeric",
+      timeZone: "UTC",
+    }),
+  );
 </script>
 
 <GlassWindow title="TimeBender" subtitle={vault.data?.vault_name ?? "…"}>
   {#snippet toolbar()}
+    <Button aria-label="Previous month" onclick={() => showMonth(-1)}>‹</Button>
+    <span class="month" aria-live="polite">{monthName}</span>
+    <Button aria-label="Next month" onclick={() => showMonth(1)}>›</Button>
+    <Button onclick={showToday}>Today</Button>
+    <span class="spacer"></span>
     <ButtonGroup label="Bar style">
       <Button pressed={theme.bars === "gloss"} onclick={() => setTheme({ bars: "gloss" })}>
-        Glossy bars
+        Glossy
       </Button>
       <Button pressed={theme.bars === "flat"} onclick={() => setTheme({ bars: "flat" })}>
-        Flat bars
+        Flat
       </Button>
     </ButtonGroup>
     <ButtonGroup label="Aero intensity">
@@ -31,7 +46,6 @@
         </Button>
       {/each}
     </ButtonGroup>
-    <span class="spacer"></span>
     <Button onclick={loadVault} disabled={vault.loading}>Reload vault</Button>
   {/snippet}
 
@@ -45,13 +59,7 @@
     {:else}
       <div class="layout">
         <Sidebar projects={vault.data.projects} tasks={vault.data.tasks} />
-        <div class="placeholder">
-          <p>The calendar arrives here in step 06.</p>
-          <p class="note">
-            {vault.data.tasks.length} tasks · {vault.data.projects.length} projects ·
-            {vault.data.issues.length} issues
-          </p>
-        </div>
+        <Calendar projects={vault.data.projects} tasks={vault.data.tasks} />
       </div>
     {/if}
   </Panel>
@@ -61,28 +69,22 @@
   .spacer {
     flex: 1;
   }
+  .month {
+    min-width: 9.5em;
+    text-align: center;
+    font-size: var(--text-lg);
+    font-weight: 600;
+    color: var(--text-on-glass);
+  }
   .layout {
     display: flex;
     align-items: stretch;
+    max-height: calc(100vh - 150px);
     min-height: 420px;
+    overflow-y: auto; /* one scroll area: sidebar rows and calendar lanes move together */
   }
   .layout :global(.sidebar) {
     border-right: 1px solid var(--grid-line);
-  }
-  .placeholder {
-    flex: 1;
-    display: grid;
-    place-content: center;
-    text-align: center;
-    color: var(--text-muted);
-    background-image: repeating-linear-gradient(
-      90deg,
-      transparent 0 31px,
-      var(--grid-line) 31px 32px
-    );
-  }
-  .placeholder p {
-    margin: 0;
   }
   .note {
     margin: 0;

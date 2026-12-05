@@ -37,6 +37,11 @@ cd frontend; npm run dev
 ```
 Single process: `npm run build` in `frontend`, then run only the backend and open 127.0.0.1:8765.
 
+Dev example vault (invented data with dates, every calendar case): use
+`--vault ..\examples\dev-vault`. To keep your real-vault backend running, start a second
+one on another port and open it after a build:
+`python -m timebender --vault ..\examples\dev-vault --port 8766` → 127.0.0.1:8766.
+
 ## Checks
 - Backend: `pytest`, `ruff check .`, `ruff format --check .`, `mypy`
 - Frontend: `npm run check`, `npm test`, `npm run format:check`

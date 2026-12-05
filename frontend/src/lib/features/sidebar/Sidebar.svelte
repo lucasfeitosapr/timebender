@@ -181,6 +181,9 @@
     font-size: var(--text-sm);
   }
   .head {
+    position: sticky;
+    top: 0;
+    z-index: 3;
     display: flex;
     align-items: center;
     justify-content: space-between;
