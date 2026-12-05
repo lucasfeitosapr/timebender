@@ -22,6 +22,19 @@ How TimeBender reads the vault. Read-only in milestone 1.
 | `estimate` | planned effort | e.g. `3h`, `90m`, proposed |
 | `updated` | last edit (existing) | not a plan date |
 
+### Parsing rules (implemented in `backend/timebender/vault/`)
+- **Title:** `title:` → first `# heading` → file name.
+- **Dates:** unquoted (`2026-12-01`) or quoted (`"2026-12-01"`) ISO dates. A task may have
+  only `start` or only `end`; the calendar decides how to draw it.
+- **`end` before `start`:** `end` is dropped and an issue is reported.
+- **Estimate:** `3h`, `90m`, `1h30m`, `1.5h` (spaces and case ignored). A bare number is
+  rejected as ambiguous (hours or minutes?).
+- **Ignored folders:** every dot-folder (`.obsidian`, `.git`, …), `archive/`, `node_modules/`.
+  Symlinks are not followed; a link pointing outside the vault is skipped.
+- **Issues, not crashes:** a bad file or value becomes an `Issue(path, field, message)`;
+  the rest of the note (and the vault) still loads.
+- First run on the real vault (5 dec): 27 tasks, 4 projects, 0 issues, 0 `other` statuses.
+
 `tracked` (real time spent) is computed from the timer log (milestone 2). Whether it is also
 copied into frontmatter is an open question (vault inbox).
 
