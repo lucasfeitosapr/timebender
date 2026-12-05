@@ -15,9 +15,9 @@ The vault is never modified.
 | 02 | `feat/m1-02-vault-reader` | scan, frontmatter, normalize (status fallback), example vault, tests | done |
 | 03 | `feat/m1-03-api-vault` | `GET /api/vault` → projects + tasks | done |
 | 04 | `feat/m1-04-theme-aero` | design tokens, Aero theme, base UI primitives | done |
-| 05 | `feat/m1-05-sidebar` | project list: collapse, reorder, tinted background, prefs saved; pinned hues, families, resting neutral | review |
+| 05 | `feat/m1-05-sidebar` | project list: collapse, reorder, tinted background, prefs saved; pinned hues, families, resting neutral | done |
 | 06a | `docs/m1-06a-undated-prototype` | prototype: calendar without dates (T4) | done |
-| 06 | `feat/m1-06-calendar` | month view, multi-day bars grouped by project; start-only / end-only fades, soft tail; dev example vault with dates | todo |
+| 06 | `feat/m1-06-calendar` | month view, multi-day bars grouped by project; start-only / end-only fades, soft tail; dev example vault with dates | review |
 | 06b | `feat/m1-06b-not-planned` | "not planned yet" side list (done hidden, projects collapsible); optional "last edited" markers, off by default | todo |
 | 07 | `feat/m1-07-board` | columns by normalized status | todo |
 | 08 | `docs/m1-08-wrap` | screenshots, docs pass, milestone review | todo |
