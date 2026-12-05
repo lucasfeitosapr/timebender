@@ -1,0 +1,69 @@
+# Data model
+
+How TimeBender reads the vault. Read-only in milestone 1.
+
+## Which notes
+- **Tasks**: notes with `type: card`.
+- **Projects**: the distinct `project:` values of tasks. Notes with `type: project` add
+  a title and description when their `project:` matches.
+- Ignored: `.obsidian/`, `archive/`, and every other `type` (sessions, decisions, …).
+- Alignerr (`alignerr/`) is included. Its tasks are the main reason for parallel timers.
+
+## Fields read (milestone 1)
+
+| Field | Meaning | Notes |
+|---|---|---|
+| `type` | note kind | only `card` becomes a task |
+| `project` | grouping key | e.g. `codecircuit`, `alignerr-rcs` |
+| `status` | board column | see "Status" below |
+| `title` | display name | fallback: first `# heading`, then file name |
+| `start` | first planned day | `YYYY-MM-DD`, proposed, not in notes yet |
+| `end` | last planned day, inclusive | `YYYY-MM-DD`, proposed, not in notes yet |
+| `estimate` | planned effort | e.g. `3h`, `90m`, proposed |
+| `updated` | last edit (existing) | not a plan date |
+
+`tracked` (real time spent) is computed from the timer log (milestone 2). Whether it is also
+copied into frontmatter is an open question (vault inbox).
+
+No date field is added to any note until Lucas says where.
+
+## Status
+
+Found on 2026-12-05: **no card has `status:`**. Cards use `state:` plus a `status/` tag,
+with mixed values (`Backlog`, `idea`, `ready`, `in-taiga`, `In Progress`, `Done`, `blocked`).
+
+Rule (decided: `status` is the field):
+1. Read `status:`; if missing, read `state:`; if missing, read the `status/…` tag.
+2. Normalize to one of: `todo`, `in-progress`, `blocked`, `done`.
+
+| Raw values | Normalized |
+|---|---|
+| backlog, idea, todo, ready | todo |
+| in progress, in-progress, in-taiga | in-progress |
+| blocked | blocked |
+| done | done |
+| anything else | kept as-is, shown in an "other" column |
+
+Matching is case-insensitive. The raw value is kept on the task (`status_raw`) for display.
+Unifying the notes to `status:` is a write-back step and waits for Lucas.
+
+## Normalized task (API shape)
+
+```json
+{
+  "id": "linear/codecircuit/COD-275.md",
+  "title": "…",
+  "project": "codecircuit",
+  "status": "todo",
+  "status_raw": "Backlog",
+  "start": null,
+  "end": null,
+  "estimate_minutes": null,
+  "updated": "2026-11-19",
+  "path": "linear/codecircuit/COD-275.md"
+}
+```
+`id` is the path relative to the vault root, with `/` separators on every OS.
+
+## Write-back (later, needs Lucas)
+Open: dates in each note's frontmatter, or a sidecar file. Not decided.
