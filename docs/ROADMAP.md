@@ -21,12 +21,20 @@ The vault is never modified.
 | 06c | `docs/m1-06c-logic-diagrams` | logic diagrams (Mermaid) in `docs/logic/`, rule in WORKFLOW | done |
 | 06b | `feat/m1-06b-not-planned` | "not planned yet" side list (done hidden, projects collapsible); optional "last edited" markers, off by default | done |
 | 07 | `feat/m1-07-board` | columns by normalized status ("blocked" shown as "On hold"), cards grouped by project, Done closed by default; Calendar/Board switch | review |
-| 08 | `docs/m1-08-wrap` | screenshots, docs pass, milestone review | todo |
+| 08 | `docs/m1-08-wrap` | screenshots, docs pass, milestone review (`docs/reviews/m1.md`); docs copied to the vault (`docs_sync`) | review |
 
 Data for the calendar in M1: a dev example vault (with dates) for development.
 The real vault has no dates yet (T4, decided 5 dec): the calendar draws only dated
 tasks; undated ones wait in the "not planned yet" list; `updated` can show as a
 "last edited" marker (toggle). Prototype: `docs/prototypes/undated-calendar.html`.
+
+## Card details (sketch; Lucas, 6 dec; order vs milestone 2 not decided)
+- Click a card (board, list, calendar bar) to see its details: a **pop-up** over the board
+  so you don't leave it, and a separate **detail view** (its own page) for a longer look.
+- Both show the notes and docs the card references (for example these docs, now synced
+  into the vault as notes).
+- Needs a decision first: how a card names its docs (e.g. a `docs:` frontmatter list of
+  wikilinks, or the wikilinks already in the note body). Options go to Lucas.
 
 ## Milestone 2: timers (sketch)
 - Several timers at once, each on a task. Start/stop in one click.
@@ -36,3 +44,4 @@ tasks; undated ones wait in the "not planned yet" list; `updated` can show as a
 ## Later (unordered)
 Favicon (the browser asks for one; 404 today) · drag start/end (needs write-back decision) · neon theme · week view · unify notes to `status:`
 · drag a card from "not planned yet" onto a day (needs write-back) · estimate vs tracked view · an outer "session" timer next to task timers.
+· milestone 1 review follow-ups: `docs/reviews/m1.md`.

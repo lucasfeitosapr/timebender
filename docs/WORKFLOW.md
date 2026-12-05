@@ -9,6 +9,7 @@ If something here conflicts with a habit, this file wins. Change it on a `docs/`
 | How the code works | this repo, `docs/` |
 | Project state, decisions, open questions, session handoffs | vault: `projects/timeline-tool.md`, `decisions/`, `inbox.md`, `sessions/` |
 | Questions for Lucas | vault `inbox.md` only |
+| Read-only copies of these docs, for Obsidian (and later for cards to link to) | vault `projects/timebender/`, written by `python -m timebender.docs_sync` |
 
 ## 2. A step, start to end
 1. **Pick** the next step in `ROADMAP.md`. One step = one branch.
@@ -27,11 +28,16 @@ If something here conflicts with a habit, this file wins. Change it on a `docs/`
 8. **Hand off**: a short vault session note (done / next / gotchas). Mark the step in ROADMAP.
 9. **Lucas reviews.** After his OK: `git switch main && git merge --no-ff <branch>`.
    Lucas pushes.
+   Then, if the step touched `docs/` or `README.md`, refresh the vault copies from `main`:
+   `python -m timebender.docs_sync --vault <vault>` (in `backend/`, `--dry-run` first to see
+   what changes). Edit docs in the repo only: the sync overwrites the copies.
 
 ## 3. Rules
 - Never commit on `main` (a local pre-commit hook blocks it).
   Exception: the empty root commit that created the repo.
-- The vault is read-only until Lucas approves a write-back design.
+- The vault is read-only for the app until Lucas approves a write-back design. Approved
+  writes so far (by hand or by tool, never by the server): session handoffs and project notes
+  (5 dec), docs copies via `docs_sync` (6 dec).
 - New dependency = a line in ARCHITECTURE (what, why) and Lucas's OK.
 - Real choices: give options, recommend one, let Lucas pick. "I like this" from Lucas = accepted.
 - Wording in the UI follows VISION principle 1 (no deadline language).
@@ -47,5 +53,6 @@ If something here conflicts with a habit, this file wins. Change it on a `docs/`
 ## 5. Definition of done (per step)
 - Tests green (pytest / Vitest), lint clean.
 - Docs touched by the step are updated, logic diagrams included.
+- After merge: vault docs copies refreshed (`docs_sync`) when docs changed.
 - Vault handoff written; ROADMAP updated.
 - Lucas has seen it working (or a screenshot) and said OK.
