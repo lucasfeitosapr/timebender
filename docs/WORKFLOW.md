@@ -21,6 +21,9 @@ If something here conflicts with a habit, this file wins. Change it on a `docs/`
 6. **Commit** small, in Conventional Commits form: `feat(vault): parse card frontmatter`.
 7. **Document as you go**: update the doc the step touched (DATA-MODEL, ARCHITECTURE, …)
    in the same branch. Add any new source to REFERENCES with one line on why.
+   **Logic diagrams:** a step that adds or changes logic adds or updates its Mermaid
+   diagram in `docs/logic/` (what the code intends, in plain words; rules and granularity
+   in `docs/logic/README.md`).
 8. **Hand off**: a short vault session note (done / next / gotchas). Mark the step in ROADMAP.
 9. **Lucas reviews.** After his OK: `git switch main && git merge --no-ff <branch>`.
    Lucas pushes.
@@ -43,6 +46,6 @@ If something here conflicts with a habit, this file wins. Change it on a `docs/`
 
 ## 5. Definition of done (per step)
 - Tests green (pytest / Vitest), lint clean.
-- Docs touched by the step are updated.
+- Docs touched by the step are updated, logic diagrams included.
 - Vault handoff written; ROADMAP updated.
 - Lucas has seen it working (or a screenshot) and said OK.

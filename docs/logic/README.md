@@ -1,0 +1,29 @@
+# Logic diagrams
+
+Mermaid flowcharts that say **what the code intends**, in plain words, so the logic can be
+read without reading the code. They render on GitHub and in Obsidian.
+
+## Granularity
+| Level | One diagram for | Example |
+|---|---|---|
+| 1. Overview | the whole app: where data comes from and where it goes | [overview](overview.md) |
+| 2. Module | each module with real decisions (`vault/`, `domain/*`, `state/*`) | [sidebar colors](sidebar-colors.md) |
+| 3. Function | only a function with several branches worth seeing on their own | `pinColors` inside sidebar colors |
+
+Not diagrammed: markup, styling, one-line helpers, plain data holders.
+
+## Rules
+1. **Intention, not code.** Decision nodes are questions in plain words ("Has a start and an
+   end?"), not expressions. A reader should be able to check the code against the diagram.
+2. **Name the real functions** in the boxes where it helps (`layoutTask`), so `grep` finds them.
+3. **Each file starts with `Source:`**, listing the files it describes.
+4. **Updated in the same branch as the code** (WORKFLOW step 7). A logic change without a
+   diagram update is not done.
+5. Keep each diagram small enough to read on one screen; split rather than shrink.
+6. `flowchart TD` for decisions, `sequenceDiagram` for who-calls-whom over time.
+
+## Index
+- [overview](overview.md): vault → backend → API → frontend state → views
+- [vault reader](vault-reader.md): `scan_vault`, status fallback, dates and issues
+- [sidebar colors](sidebar-colors.md): order, pinned hues, families, resting
+- [calendar bars](calendar-bars.md): `layoutTask`, fades, soft tail, clipping

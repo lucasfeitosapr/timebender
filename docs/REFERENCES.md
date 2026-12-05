@@ -80,3 +80,7 @@ Format: **Topic** — what we take from it → where it applies here.
   formalized by Amber Case, *Calm Technology* (O'Reilly). https://calmtech.com/ ·
   https://en.wikipedia.org/wiki/Calm_technology
   → VISION principle 1: soft tails, fades, no alarms; extra information layers off by default.
+
+## Documentation
+- **Mermaid** — diagrams as text in Markdown; rendered by GitHub and Obsidian, diffable in git.
+  https://mermaid.js.org/ → `docs/logic/` (intent diagrams per module, WORKFLOW step 7).
