@@ -2,13 +2,17 @@
 
 from __future__ import annotations
 
+import datetime as dt
+
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from fastapi.telemetry import TelemetryConfig
 from pydantic import BaseModel
 
 from timebender import __version__
+from timebender.api.schemas import VaultOut
 from timebender.config import Settings
+from timebender.vault import scan_vault
 
 
 class Health(BaseModel):
@@ -35,6 +39,13 @@ def create_app(settings: Settings) -> FastAPI:
     def health() -> Health:
         # Only the folder name, never the full path, leaves the process.
         return Health(status="ok", version=__version__, vault_name=settings.vault.name)
+
+    @app.get("/api/vault")
+    def vault() -> VaultOut:
+        # Sync route: FastAPI runs it in a worker thread, so file I/O doesn't block the loop.
+        # Scans on every request; fine at this size. Caching/watching is a later step.
+        snapshot = scan_vault(settings.vault)
+        return VaultOut.of(settings.vault.name, snapshot, dt.datetime.now(dt.timezone.utc))
 
     # Built frontend (vite build). In dev, Vite serves the UI and proxies /api here.
     if settings.frontend_dist and settings.frontend_dist.is_dir():

@@ -79,7 +79,10 @@ timebender/
    `--accent`, …). A theme is a file that sets tokens. Neon later = one new file.
 5. **Accessible by default.** Every drag has a keyboard path; focus is visible
    (WAI-ARIA APG).
-6. **Vault safety.** Only paths inside the vault root are read; YAML uses `safe_load`;
+6. **Core types ≠ API types.** `vault/models.py` (frozen dataclasses) is the core;
+   `api/schemas.py` (Pydantic) is the contract. Conversion is explicit (`TaskOut.of`), so
+   either side can change without dragging the other.
+7. **Vault safety.** Only paths inside the vault root are read; YAML uses `safe_load`;
    a file that fails to parse is reported, never fatal.
 
 ## Dev loop (target)
