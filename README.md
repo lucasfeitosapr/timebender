@@ -22,7 +22,7 @@ Status: milestone 1 (read-only calendar + board), step 01 (scaffold).
 First time only:
 ```powershell
 cd backend
-py -m venv .venv
+python -m venv .venv   # `py -m venv` only if the Python launcher is installed
 .venv\Scripts\Activate.ps1
 pip install -e ".[dev]"
 cd ..\frontend
