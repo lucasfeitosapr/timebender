@@ -75,8 +75,8 @@ timebender/
 2. **One way in for data.** Components never call `fetch`; they read from `lib/state`,
    which loads through `lib/api`.
 3. **Features don't import each other.** Shared things move to `domain`, `state` or `ui`.
-4. **Themes are tokens.** Components use CSS custom properties only (`--surface-glass`,
-   `--accent`, …). A theme is a file that sets tokens. Neon later = one new file.
+4. **Themes are tokens.** Three layers (primitives → semantic → variants); components
+   read semantic tokens only. A theme is one file. Details: `docs/THEMING.md`.
 5. **Accessible by default.** Every drag has a keyboard path; focus is visible
    (WAI-ARIA APG).
 6. **Core types ≠ API types.** `vault/models.py` (frozen dataclasses) is the core;

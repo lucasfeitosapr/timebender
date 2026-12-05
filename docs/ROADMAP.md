@@ -13,8 +13,8 @@ The vault is never modified.
 | 00 | `docs/m1-00-foundation` | README, workflow, architecture, data model, references, this roadmap | done |
 | 01 | `chore/m1-01-scaffold` | backend + frontend skeletons, tooling, dev proxy, "hello" page | done |
 | 02 | `feat/m1-02-vault-reader` | scan, frontmatter, normalize (status fallback), example vault, tests | done |
-| 03 | `feat/m1-03-api-vault` | `GET /api/vault` → projects + tasks | review |
-| 04 | `feat/m1-04-theme-aero` | design tokens, Aero theme, base UI primitives | todo |
+| 03 | `feat/m1-03-api-vault` | `GET /api/vault` → projects + tasks | done |
+| 04 | `feat/m1-04-theme-aero` | design tokens, Aero theme, base UI primitives | review |
 | 05 | `feat/m1-05-sidebar` | project list: collapse, reorder, tinted background, prefs saved | todo |
 | 06 | `feat/m1-06-calendar` | month view, multi-day bars grouped by project | todo |
 | 07 | `feat/m1-07-board` | columns by normalized status | todo |
@@ -29,5 +29,5 @@ How the real vault shows up without dates is an open question (vault inbox).
 - Storage design decided before coding (vault inbox).
 
 ## Later (unordered)
-Drag start/end (needs write-back decision) · neon theme · week view · unify notes to `status:`
+Favicon (the browser asks for one; 404 today) · drag start/end (needs write-back decision) · neon theme · week view · unify notes to `status:`
 · estimate vs tracked view · an outer "session" timer next to task timers.

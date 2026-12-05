@@ -1,11 +1,31 @@
-/* Minimal reset. Design tokens and the Aero theme arrive in step 04. */
+/* Base element styles. Semantic tokens only. */
+@import "./primitives.css";
+@import "./themes/eco.css";
+
 *,
 *::before,
 *::after {
   box-sizing: border-box;
 }
+
+html,
 body {
   margin: 0;
-  font-family: system-ui, sans-serif;
-  line-height: 1.5;
+  min-height: 100%;
+}
+
+body {
+  min-height: 100vh;
+  padding: var(--space-4) var(--space-6) 40px;
+  font-family: var(--font-ui);
+  font-size: var(--text-md);
+  line-height: 1.45;
+  color: var(--text-ink);
+  background: var(--wallpaper);
+  background-attachment: fixed;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
 }
