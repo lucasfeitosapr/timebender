@@ -27,3 +27,4 @@ Not diagrammed: markup, styling, one-line helpers, plain data holders.
 - [vault reader](vault-reader.md): `scan_vault`, status fallback, dates and issues
 - [sidebar colors](sidebar-colors.md): order, pinned hues, families, resting
 - [calendar bars](calendar-bars.md): `layoutTask`, fades, soft tail, clipping
+- [not planned yet](not-planned.md): undated tasks in the side list, "last edited" markers, saved view

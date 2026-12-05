@@ -106,11 +106,24 @@ or daylight-saving shift can move a bar. "Today" is the local calendar date.
 | `start` + `end` | a bar from start to end, both inclusive |
 | `start` only | a bar to today (at least 4 days) that fades out: no horizon yet |
 | `end` only | 4 days leading in to `end`, fading in |
-| neither | nothing on the calendar (the "not planned yet" list, step 06b) |
+| neither | no bar: a card in the "not planned yet" list (or an empty row when the list is off) |
 | not `done` and `end` before today | the bar plus a **soft tail** from `end` to today |
 
 A bar that crosses the month edge runs under it (no rounded corner on that side).
 A collapsed project shows its tasks as thin ribbons on the project row.
+
+## Not planned yet (`frontend/src/lib/domain/notplanned.ts`)
+A task with neither `start` nor `end` is **undated**. With the "Not planned yet" list on
+(default), undated tasks leave the sidebar and calendar rows and wait in the side list,
+grouped by project in sidebar order (tasks without a project last). Done undated tasks are
+hidden there, only counted. Each project collapses inside the list on its own.
+
+"Last edited" (off by default) marks an undated task's `updated` day: a hollow dot on its
+row, or a count on the project row when the task has no row (list on or project collapsed).
+It shows activity, never a plan or a deadline.
+
+View choices are browser-local (`localStorage`, key `timebender.view.v1`), never written to
+the vault. Diagram: `docs/logic/not-planned.md`.
 
 ## Write-back (later, needs Lucas)
 Open: dates in each note's frontmatter, or a sidecar file. Not decided.

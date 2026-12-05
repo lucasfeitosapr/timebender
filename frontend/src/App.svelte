@@ -1,12 +1,14 @@
 <script lang="ts">
-  // Step 06: sidebar + month calendar side by side, in one scroll area so their rows
-  // line up. The board (07) gets its own view.
+  // Sidebar + month calendar side by side, in one scroll area so their rows line up;
+  // the "not planned yet" list on the right (06b). The board (07) gets its own view.
   import { onMount } from "svelte";
   import Calendar from "./lib/features/calendar/Calendar.svelte";
+  import NotPlanned from "./lib/features/notplanned/NotPlanned.svelte";
   import Sidebar from "./lib/features/sidebar/Sidebar.svelte";
   import { calendar, showMonth, showToday } from "./lib/state/calendar.svelte";
   import { theme, setTheme } from "./lib/state/theme.svelte";
   import { vault, loadVault } from "./lib/state/vault.svelte";
+  import { setView, view } from "./lib/state/view.svelte";
   import { AERO_LEVELS } from "./lib/theme/prefs";
   import Button from "./lib/ui/Button.svelte";
   import ButtonGroup from "./lib/ui/ButtonGroup.svelte";
@@ -31,6 +33,12 @@
     <Button aria-label="Next month" onclick={() => showMonth(1)}>›</Button>
     <Button onclick={showToday}>Today</Button>
     <span class="spacer"></span>
+    <Button pressed={view.notPlanned} onclick={() => setView({ notPlanned: !view.notPlanned })}>
+      Not planned yet
+    </Button>
+    <Button pressed={view.lastEdited} onclick={() => setView({ lastEdited: !view.lastEdited })}>
+      Last edited
+    </Button>
     <ButtonGroup label="Bar style">
       <Button pressed={theme.bars === "gloss"} onclick={() => setTheme({ bars: "gloss" })}>
         Glossy
@@ -49,20 +57,27 @@
     <Button onclick={loadVault} disabled={vault.loading}>Reload vault</Button>
   {/snippet}
 
-  <Panel>
-    {#if vault.error}
-      <p class="note">
-        Backend not reachable ({vault.error}). Is <code>python -m timebender</code> running?
-      </p>
-    {:else if !vault.data}
-      <p class="note">Reading the vault…</p>
-    {:else}
-      <div class="layout">
-        <Sidebar projects={vault.data.projects} tasks={vault.data.tasks} />
-        <Calendar projects={vault.data.projects} tasks={vault.data.tasks} />
-      </div>
+  <div class="workspace">
+    <div class="main">
+      <Panel>
+        {#if vault.error}
+          <p class="note">
+            Backend not reachable ({vault.error}). Is <code>python -m timebender</code> running?
+          </p>
+        {:else if !vault.data}
+          <p class="note">Reading the vault…</p>
+        {:else}
+          <div class="layout">
+            <Sidebar projects={vault.data.projects} tasks={vault.data.tasks} />
+            <Calendar projects={vault.data.projects} tasks={vault.data.tasks} />
+          </div>
+        {/if}
+      </Panel>
+    </div>
+    {#if vault.data && view.notPlanned}
+      <NotPlanned projects={vault.data.projects} tasks={vault.data.tasks} />
     {/if}
-  </Panel>
+  </div>
 </GlassWindow>
 
 <style>
@@ -75,6 +90,16 @@
     font-size: var(--text-lg);
     font-weight: 600;
     color: var(--text-on-glass);
+  }
+  .workspace {
+    display: flex;
+    gap: var(--space-2);
+    align-items: stretch;
+    max-height: calc(100vh - 150px);
+  }
+  .main {
+    flex: 1;
+    min-width: 0;
   }
   .layout {
     display: flex;
