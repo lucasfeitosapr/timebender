@@ -60,6 +60,25 @@ Rule (decided: `status` is the field):
 Matching is case-insensitive. The raw value is kept on the task (`status_raw`) for display.
 Unifying the notes to `status:` is a write-back step and waits for Lucas.
 
+## API: `GET /api/vault`
+
+Response (`VaultOut`, `backend/timebender/api/schemas.py`; mirrored in
+`frontend/src/lib/api/types.ts`):
+
+```json
+{
+  "vault_name": "claude-vault",
+  "scanned_at": "2026-12-05T07:40:00Z",
+  "tasks": [ /* Task, below */ ],
+  "projects": [ { "key": "codecircuit", "title": "codecircuit", "task_count": 16 } ],
+  "issues": [ { "path": "cards/x.md", "field": "estimate", "message": "…" } ]
+}
+```
+- Only the vault **folder name** leaves the process, never absolute paths.
+- Dates are `YYYY-MM-DD` strings; the frontend parses them in `lib/domain`.
+- The vault is scanned on every request (cheap at this size). Caching or a file watcher is
+  a later step, when it's measured to matter.
+
 ## Normalized task (API shape)
 
 ```json

@@ -1,5 +1,5 @@
 // The only module that talks HTTP (docs/ARCHITECTURE.md, rule 2).
-import type { Health } from "./types";
+import type { Health, VaultPayload } from "./types";
 
 export class ApiError extends Error {
   constructor(
@@ -21,4 +21,8 @@ async function getJson<T>(path: string, fetchFn: Fetch): Promise<T> {
 
 export function getHealth(fetchFn: Fetch = fetch): Promise<Health> {
   return getJson<Health>("/api/health", fetchFn);
+}
+
+export function getVault(fetchFn: Fetch = fetch): Promise<VaultPayload> {
+  return getJson<VaultPayload>("/api/vault", fetchFn);
 }
