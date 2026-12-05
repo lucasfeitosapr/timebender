@@ -67,6 +67,8 @@
   --radius-window: var(--radius-md);
   --radius-bar: 9px;
   --tint-alpha: 13%;
+  --row-height: var(--size-row); /* sidebar rows and calendar lanes line up */
+  --sidebar-width: var(--size-sidebar);
 
   --project-orchid: var(--eco-orchid);
   --project-lagoon: var(--eco-lagoon);

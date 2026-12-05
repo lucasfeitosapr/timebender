@@ -39,8 +39,19 @@ declared, so it can't live on `:root`.
 Seven hues, fixed order, validated: orchid, lagoon, coral, ocean, sunflower, berry, leaf
 (`src/lib/domain/palette.ts`, values in `docs/prototypes/README.md`).
 - Never cycled: past seven, a project gets `--project-rest` (neutral).
-- Planned (step 05): a hue pinned per project; families (shared prefix) in up to 3 shade
-  tiers; resting projects neutral. See vault decision `2026-12-05-timebender-look`.
+- **Pinned** (`lib/domain/sidebar.ts`, `pinColors`): a project gets its hue the first
+  time it is seen, saved in `localStorage` (`timebender.sidebar.v1`). Reordering,
+  removing or adding projects never repaints one that already has a color.
+- **Families:** keys that share the prefix before the first `-` (two or more, e.g.
+  `alignerr-*`) share one hue in up to 3 shade tiers: deep (`color-mix` 78% with black),
+  base, light (70% with white). A sibling that appears later joins the existing hue.
+- **Resting:** a project with no open task shows `--project-rest`; its pin is kept, so
+  it gets its own color back when work returns.
+- Source: vault decision `2026-12-05-timebender-look`.
+
+## Layout tokens
+- `--row-height` (32px): sidebar rows and calendar lanes share it so they line up.
+- `--sidebar-width` (260px).
 
 ## Motion and accessibility
 - `prefers-reduced-motion: reduce` sets `--dur-*` to `0ms`.
