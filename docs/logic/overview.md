@@ -12,11 +12,20 @@ flowchart LR
 
   LS[("localStorage<br/>view prefs")] <--> SB["sidebar state<br/>order · collapsed · pins"]
   LS <--> TH["theme state"]
+  LS <--> VW["view state<br/>calendar or board · list · markers"]
 
   VS --> SIDE["Sidebar"]
   VS --> CAL["Calendar"]
   SB --> SIDE
   SB --> CAL
+  VS --> NP["Not planned yet list"]
+  VS --> BO["Board"]
+  SB --> NP
+  SB --> BO
+  VW -->|calendar view| SIDE
+  VW -->|calendar view| CAL
+  VW -->|calendar view| NP
+  VW -->|board view| BO
   CS["calendar state<br/>month · today"] --> CAL
   TH --> HTML["html data-theme / data-bars / data-aero"]
 ```
@@ -24,3 +33,4 @@ flowchart LR
 - The vault is never written (milestone 1).
 - Components never fetch: they read state, and only `lib/state` loads through `lib/api`.
 - Sidebar and Calendar compute the same rows from the same state, which is why they line up.
+- Every view orders projects the same way (sidebar order, project colours from the same pins).

@@ -1,7 +1,8 @@
 <script lang="ts">
-  // Sidebar + month calendar side by side, in one scroll area so their rows line up;
-  // the "not planned yet" list on the right (06b). The board (07) gets its own view.
+  // Calendar view: sidebar + month calendar in one scroll area so their rows line up, the
+  // "not planned yet" list on the right (06b). Board view (07) swaps the main area.
   import { onMount } from "svelte";
+  import Board from "./lib/features/board/Board.svelte";
   import Calendar from "./lib/features/calendar/Calendar.svelte";
   import NotPlanned from "./lib/features/notplanned/NotPlanned.svelte";
   import Sidebar from "./lib/features/sidebar/Sidebar.svelte";
@@ -28,17 +29,29 @@
 
 <GlassWindow title="TimeBender" subtitle={vault.data?.vault_name ?? "…"}>
   {#snippet toolbar()}
-    <Button aria-label="Previous month" onclick={() => showMonth(-1)}>‹</Button>
-    <span class="month" aria-live="polite">{monthName}</span>
-    <Button aria-label="Next month" onclick={() => showMonth(1)}>›</Button>
-    <Button onclick={showToday}>Today</Button>
+    <ButtonGroup label="View">
+      <Button pressed={view.mode === "calendar"} onclick={() => setView({ mode: "calendar" })}>
+        Calendar
+      </Button>
+      <Button pressed={view.mode === "board"} onclick={() => setView({ mode: "board" })}>
+        Board
+      </Button>
+    </ButtonGroup>
+    {#if view.mode === "calendar"}
+      <Button aria-label="Previous month" onclick={() => showMonth(-1)}>‹</Button>
+      <span class="month" aria-live="polite">{monthName}</span>
+      <Button aria-label="Next month" onclick={() => showMonth(1)}>›</Button>
+      <Button onclick={showToday}>Today</Button>
+    {/if}
     <span class="spacer"></span>
-    <Button pressed={view.notPlanned} onclick={() => setView({ notPlanned: !view.notPlanned })}>
-      Not planned yet
-    </Button>
-    <Button pressed={view.lastEdited} onclick={() => setView({ lastEdited: !view.lastEdited })}>
-      Last edited
-    </Button>
+    {#if view.mode === "calendar"}
+      <Button pressed={view.notPlanned} onclick={() => setView({ notPlanned: !view.notPlanned })}>
+        Not planned yet
+      </Button>
+      <Button pressed={view.lastEdited} onclick={() => setView({ lastEdited: !view.lastEdited })}>
+        Last edited
+      </Button>
+    {/if}
     <ButtonGroup label="Bar style">
       <Button pressed={theme.bars === "gloss"} onclick={() => setTheme({ bars: "gloss" })}>
         Glossy
@@ -66,6 +79,8 @@
           </p>
         {:else if !vault.data}
           <p class="note">Reading the vault…</p>
+        {:else if view.mode === "board"}
+          <Board projects={vault.data.projects} tasks={vault.data.tasks} />
         {:else}
           <div class="layout">
             <Sidebar projects={vault.data.projects} tasks={vault.data.tasks} />
@@ -74,7 +89,7 @@
         {/if}
       </Panel>
     </div>
-    {#if vault.data && view.notPlanned}
+    {#if vault.data && view.mode === "calendar" && view.notPlanned}
       <NotPlanned projects={vault.data.projects} tasks={vault.data.tasks} />
     {/if}
   </div>

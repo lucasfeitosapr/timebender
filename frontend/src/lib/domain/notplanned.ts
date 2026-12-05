@@ -54,20 +54,34 @@ export function editMarks(tasks: readonly Task[], w: DayWindow): EditMark[] {
   return [...counts].sort(([a], [b]) => a - b).map(([col, count]) => ({ col, count }));
 }
 
+export type ViewMode = "calendar" | "board";
+
 export interface ViewPrefs {
+  /** Main area: sidebar + calendar, or the board. */
+  mode: ViewMode;
   /** Show the "not planned yet" list (and take undated tasks out of the rows). */
   notPlanned: boolean;
   /** Show "last edited" markers. Off by default: activity, not plans. */
   lastEdited: boolean;
   /** Projects collapsed inside the list (separate from the sidebar). */
   listCollapsed: string[];
+  /** Board "Done" column open. Closed by default: a count, kept light. */
+  boardDoneOpen: boolean;
+  /** Project groups collapsed on the board, as `boardGroupKey` (column/project). */
+  boardCollapsed: string[];
 }
 
 export const DEFAULT_VIEW: Readonly<ViewPrefs> = Object.freeze({
+  mode: "calendar",
   notPlanned: true,
   lastEdited: false,
   listCollapsed: [],
+  boardDoneOpen: false,
+  boardCollapsed: [],
 });
+
+const strings = (v: unknown): string[] =>
+  Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : [];
 
 /** Accepts anything (stored JSON, objects, garbage) and always returns valid prefs. */
 export function parseViewPrefs(raw: unknown): ViewPrefs {
@@ -84,10 +98,12 @@ export function parseViewPrefs(raw: unknown): ViewPrefs {
       ? (data as Record<string, unknown>)
       : {};
   return {
+    mode: obj.mode === "board" || obj.mode === "calendar" ? obj.mode : DEFAULT_VIEW.mode,
     notPlanned: typeof obj.notPlanned === "boolean" ? obj.notPlanned : DEFAULT_VIEW.notPlanned,
     lastEdited: typeof obj.lastEdited === "boolean" ? obj.lastEdited : DEFAULT_VIEW.lastEdited,
-    listCollapsed: Array.isArray(obj.listCollapsed)
-      ? obj.listCollapsed.filter((v): v is string => typeof v === "string")
-      : [],
+    listCollapsed: strings(obj.listCollapsed),
+    boardDoneOpen:
+      typeof obj.boardDoneOpen === "boolean" ? obj.boardDoneOpen : DEFAULT_VIEW.boardDoneOpen,
+    boardCollapsed: strings(obj.boardCollapsed),
   };
 }
