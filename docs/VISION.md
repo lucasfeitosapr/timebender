@@ -6,6 +6,7 @@ calendar, board and timers. The vault stays the source of the work; TimeBender i
 
 ## For whom
 One person: Lucas, on his personal notebook. No multi-user, no sync, no accounts.
+It serves every project in the vault; Alignerr is one of them, not the shape of the tool.
 
 ## Why
 - Several tasks run in parallel (e.g. Alignerr tasks), each needs its own timer,
@@ -14,12 +15,14 @@ One person: Lucas, on his personal notebook. No multi-user, no sync, no accounts
 
 ## Design principles
 
-### 1. PDA-friendly time (proposed, Lucas shapes it)
+### 1. PDA-friendly time (accepted, Lucas, 5 dec)
 Dates are a map, not a contract. Tracking is information, never pressure.
 - No "overdue", "late", "due" or "deadline" wording. Planned dates are a **horizon**.
 - No red alarms, countdowns, streaks, badges or notifications.
 - When work runs past its planned end, the bar keeps growing as a soft, lighter tail.
   It shows what happened; it does not judge it.
+- A task with only a start fades out to the right; one with only an end fades in.
+  Tasks with no dates wait in a "not planned yet" list: a pool, not a backlog.
 - Estimate vs tracked time is a neutral comparison, shown only when asked for.
 - Dates can be hidden entirely (a view toggle).
 - Starting a timer is one click and asks for nothing.
