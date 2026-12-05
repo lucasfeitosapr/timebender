@@ -33,3 +33,4 @@ Not diagrammed: markup, styling, one-line helpers, plain data holders.
 - [calendar bars](calendar-bars.md): `layoutTask`, fades, soft tail, clipping
 - [not planned yet](not-planned.md): undated tasks in the side list, "last edited" markers, saved view
 - [board](board.md): `boardColumns`, "On hold", Done closed by default, collapsible groups
+- [docs sync](docs-sync.md): repo docs → read-only copies in the vault, what it never touches
