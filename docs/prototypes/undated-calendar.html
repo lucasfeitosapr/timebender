@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>TimeBender · Calendar without dates (prototype)</title>
+<style>
+/* ============================================================
+   T4 prototype: how the calendar shows a vault whose notes have
+   no start/end yet. Look = Win7 + Eco, glossy bars (decided 5 dec).
+   Options (mix freely):
+     a. example vault with dates (development data)
+     b. `updated` as a one-day "last edited" marker
+     c. a side list "not planned yet"
+   ============================================================ */
+:root {
+  --font: "Segoe UI", "Frutiger", "Myriad Pro", "Helvetica Neue", system-ui, sans-serif;
+  --day-w: 32px;
+  --side-w: 240px;
+  --row-h: 32px;
+  --wallpaper:
+    radial-gradient(circle at 82% 12%, rgba(255, 250, 220, 0.95) 0, rgba(255, 240, 180, 0.35) 14%, transparent 32%),
+    radial-gradient(circle at 12% 78%, rgba(255, 255, 255, 0.55) 0 1.2%, transparent 1.4%),
+    radial-gradient(circle at 88% 74%, rgba(255, 255, 255, 0.5) 0 1.6%, transparent 1.8%),
+    radial-gradient(ellipse 80% 30% at 30% 100%, #2bb8b0 0, rgba(43, 184, 176, 0.6) 40%, transparent 70%),
+    radial-gradient(ellipse 70% 26% at 85% 100%, #3aa6e0 0, rgba(58, 166, 224, 0.5) 45%, transparent 75%),
+    linear-gradient(180deg, #5fb6ec 0%, #9fd8f7 45%, #d9f3ff 75%, #bdeee6 100%);
+  --glass: rgba(255, 255, 255, 0.34);
+  --glass-strong: rgba(255, 255, 255, 0.5);
+  --glass-border: rgba(255, 255, 255, 0.75);
+  --glass-edge: rgba(20, 70, 110, 0.35);
+  --gloss: linear-gradient(180deg, rgba(255,255,255,.7) 0%, rgba(255,255,255,.25) 48%, rgba(255,255,255,0) 50%);
+  --title-ink: #0e3550;
+  --content: rgba(255, 255, 255, 0.92);
+  --ink: #18324a;
+  --ink-soft: #5a7489;
+  --grid: rgba(30, 90, 130, 0.1);
+  --weekend: rgba(120, 200, 240, 0.1);
+  --today: #ff9a3c;
+  --accent: #1e9bd7;
+  --btn: linear-gradient(180deg, #ffffff 0%, #eaf6fd 48%, #d4ecfa 50%, #e9f6fd 100%);
+  --btn-border: #7db4d8;
+  --radius: 8px;
+  --bar-radius: 9px;
+  --shadow: 0 18px 50px rgba(10, 60, 100, 0.35), 0 2px 6px rgba(10, 60, 100, 0.2);
+  --tint-alpha: 0.13;
+  --p1: #a95fd0; --p2: #1fb0a6; --p3: #ef6552; --p4: #1e95d4;
+  --p5: #e0960f; --p6: #d64d8f; --p7: #74b83a;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  font-family: var(--font); color: var(--ink);
+  background: var(--wallpaper); background-attachment: fixed;
+  min-height: 100vh; padding: 18px 24px 40px;
+}
+
+/* ---------- controls above the window ---------- */
+.controls-bar {
+  max-width: 1500px; margin: 0 auto 12px;
+  display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; font-size: 13px;
+}
+.controls-bar .label { color: var(--title-ink); font-weight: 600; text-shadow: 0 1px 0 rgba(255,255,255,.4); }
+.group-ctl { display: inline-flex; align-items: center; gap: 8px; }
+.ctl {
+  display: inline-flex; align-items: center; gap: 6px; color: var(--title-ink);
+  background: var(--glass-strong); border: 1px solid var(--glass-border);
+  border-radius: 6px; padding: 4px 9px; cursor: pointer; user-select: none;
+}
+.ctl input { margin: 0; }
+.presets { margin-left: auto; }
+
+.btn {
+  font: inherit; font-size: 13px; color: var(--ink);
+  padding: 5px 13px; border-radius: 4px;
+  background: var(--btn); border: 1px solid var(--btn-border);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.8); cursor: pointer;
+}
+.btn:hover { box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 0 0 0 2px rgba(120, 200, 255, 0.45); }
+.btn:focus-visible, .ctl:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.btn.active { font-weight: 600; background: var(--gloss), color-mix(in srgb, var(--accent) 22%, white); border-color: var(--accent); }
+.seg { display: inline-flex; }
+.seg .btn { border-radius: 0; margin-left: -1px; }
+.seg .btn:first-child { border-radius: 4px 0 0 4px; margin-left: 0; }
+.seg .btn:last-child { border-radius: 0 4px 4px 0; }
+
+/* ---------- window ---------- */
+.window {
+  max-width: 1500px; margin: 0 auto; border-radius: var(--radius);
+  background: var(--glass); backdrop-filter: blur(16px) saturate(150%); -webkit-backdrop-filter: blur(16px) saturate(150%);
+  border: 1px solid var(--glass-edge); box-shadow: var(--shadow), inset 0 0 0 1px var(--glass-border);
+  padding: 0 8px 8px;
+}
+.titlebar { height: 38px; display: flex; align-items: center; gap: 10px; padding: 0 6px; color: var(--title-ink); font-size: 14px; position: relative; text-shadow: 0 0 12px rgba(255,255,255,.9); }
+.titlebar::before { content: ""; position: absolute; inset: 0 -8px; border-radius: var(--radius) var(--radius) 0 0; background: var(--gloss); pointer-events: none; }
+.logo { width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff 0 18%, transparent 19%), radial-gradient(circle at 50% 50%, var(--p2), var(--p4)); box-shadow: inset 0 -2px 4px rgba(0,0,0,.2); }
+.titlebar .name { font-weight: 600; }
+.titlebar .src { opacity: .75; }
+.toolbar { display: flex; align-items: center; gap: 8px; padding: 6px 6px 8px; }
+.range { font-size: 16px; font-weight: 600; color: var(--title-ink); margin: 0 8px; }
+.spacer { flex: 1; }
+
+.body { display: flex; gap: 8px; align-items: stretch; }
+.panel {
+  background: var(--content); border: 1px solid var(--glass-edge);
+  border-radius: calc(var(--radius) - 3px); box-shadow: inset 0 1px 2px rgba(0,0,0,.05);
+}
+.cal { flex: 1; min-width: 0; overflow: auto; position: relative; }
+
+/* ---------- calendar grid ---------- */
+.grid {
+  display: grid; position: relative;
+  grid-template-columns: var(--side-w) repeat(31, minmax(var(--day-w), 1fr));
+  min-width: calc(var(--side-w) + 31 * var(--day-w));
+}
+.cell-h, .corner {
+  position: sticky; top: 0; z-index: 3; height: 46px;
+  background: var(--gloss), color-mix(in srgb, var(--content) 92%, var(--accent));
+  border-bottom: 1px solid var(--grid);
+}
+.cell-h { display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 11px; color: var(--ink-soft); }
+.cell-h b { font-size: 13px; color: var(--ink); font-weight: 600; }
+.cell-h .mo { font-size: 9px; text-transform: uppercase; letter-spacing: .5px; color: var(--accent); font-weight: 700; }
+.cell-h.we { color: color-mix(in srgb, var(--ink-soft) 70%, transparent); }
+.cell-h.today b { color: #fff; background: var(--today); border-radius: 999px; padding: 0 6px; }
+.corner { left: 0; z-index: 5; display: flex; align-items: center; padding: 0 12px; font-size: 12px; color: var(--ink-soft); font-weight: 600; letter-spacing: .3px; text-transform: uppercase; border-right: 1px solid var(--grid); }
+
+.group { display: contents; }
+.side {
+  position: sticky; left: 0; z-index: 2; display: flex; align-items: center; gap: 8px;
+  height: var(--row-h); padding: 0 10px 0 12px; background: var(--content);
+  border-right: 1px solid var(--grid); font-size: 12.5px; white-space: nowrap; overflow: hidden;
+}
+.side .txt { overflow: hidden; text-overflow: ellipsis; }
+.side.project { font-weight: 600; cursor: pointer; user-select: none; }
+.side.project:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.side.task { padding-left: 36px; }
+.side.task.undated .txt { color: var(--ink-soft); }
+.side .count { margin-left: auto; font-size: 11px; color: var(--ink-soft); font-weight: 400; }
+.chev { width: 14px; text-align: center; color: var(--ink-soft); transition: transform .15s; }
+.collapsed .chev { transform: rotate(-90deg); }
+.swatch { width: 12px; height: 12px; border-radius: 50%; flex: none; background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.85) 0 22%, transparent 24%), var(--c); box-shadow: 0 0 0 1px color-mix(in srgb, var(--c) 60%, black 10%); }
+.lane { grid-column: 2 / -1; height: var(--row-h); position: relative;
+  background-image: repeating-linear-gradient(90deg, transparent 0 calc(var(--col) - 1px), var(--grid) calc(var(--col) - 1px) var(--col)); }
+.tinted .side, .tinted .lane { background-color: color-mix(in srgb, var(--c) calc(var(--tint-alpha) * 100%), var(--content)); }
+.tinted .side.project { box-shadow: inset 3px 0 0 var(--c); }
+.row-sep .side, .row-sep .lane { border-top: 1px solid var(--grid); }
+.weekend-col, .today-col { position: absolute; top: 46px; bottom: 0; width: var(--col); pointer-events: none; z-index: 1; }
+.weekend-col { background: var(--weekend); }
+.today-col { border-left: 2px solid var(--today); opacity: .55; width: 0; margin-left: calc(var(--col) / 2); }
+
+/* glossy bars (decided) */
+.bar {
+  position: absolute; top: 5px; height: calc(var(--row-h) - 10px); border-radius: var(--bar-radius);
+  display: flex; align-items: center; padding: 0 8px; gap: 6px; font-size: 11.5px; color: #fff;
+  white-space: nowrap; overflow: hidden; z-index: 2;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.55) 0%, rgba(255,255,255,.12) 50%, rgba(255,255,255,0) 52%),
+    linear-gradient(180deg, color-mix(in srgb, var(--c) 80%, white), var(--c) 60%, color-mix(in srgb, var(--c) 85%, black));
+  border: 1px solid color-mix(in srgb, var(--c) 70%, black);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 1px 3px rgba(0,0,0,.18);
+  text-shadow: 0 1px 1px rgba(0,0,0,.35);
+}
+.bar.done { opacity: .55; }
+/* start only: no horizon yet, the bar fades out to the right */
+.bar.open-end {
+  border-right: none; border-radius: var(--bar-radius) 0 0 var(--bar-radius);
+  -webkit-mask-image: linear-gradient(90deg, #000 55%, transparent);
+          mask-image: linear-gradient(90deg, #000 55%, transparent);
+}
+/* end only: a horizon without a start, the bar fades in from the left */
+.bar.open-start {
+  border-left: none; border-radius: 0 var(--bar-radius) var(--bar-radius) 0; justify-content: flex-end;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 45%);
+          mask-image: linear-gradient(90deg, transparent, #000 45%);
+}
+/* soft tail: work that ran past its horizon, no alarm */
+.tail {
+  position: absolute; top: 8px; height: calc(var(--row-h) - 16px);
+  border-radius: 0 var(--bar-radius) var(--bar-radius) 0;
+  background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--c) 30%, transparent) 0 5px, color-mix(in srgb, var(--c) 14%, transparent) 5px 10px);
+  border: 1px dashed color-mix(in srgb, var(--c) 55%, transparent); border-left: none; z-index: 1;
+}
+.mini { position: absolute; height: 6px; border-radius: 3px; background: linear-gradient(180deg, color-mix(in srgb, var(--c) 70%, white), var(--c)); box-shadow: 0 0 0 1px color-mix(in srgb, var(--c) 70%, black) inset; }
+
+/* option b: "last edited" marker, deliberately quieter than a bar */
+.mark {
+  position: absolute; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; z-index: 2;
+  border-radius: 50%; background: var(--content);
+  border: 2px solid color-mix(in srgb, var(--c) 80%, white);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 16%, transparent);
+}
+.mark.done { opacity: .5; }
+.mark-count {
+  position: absolute; top: 50%; transform: translate(-50%, -50%); z-index: 2;
+  min-width: 20px; height: 18px; padding: 0 5px; border-radius: 999px;
+  font-size: 10.5px; font-weight: 700; line-height: 14px; text-align: center;
+  color: color-mix(in srgb, var(--c) 70%, black); background: var(--content);
+  border: 2px solid color-mix(in srgb, var(--c) 70%, white);
+}
+
+.empty {
+  position: absolute; left: var(--side-w); right: 0; top: 46px; bottom: 0; z-index: 4;
+  display: grid; place-items: center; pointer-events: none;
+}
+.empty div {
+  max-width: 420px; text-align: center; font-size: 13px; line-height: 1.5; color: var(--ink-soft);
+  background: var(--glass-strong); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  border: 1px solid var(--glass-border); border-radius: var(--radius); padding: 12px 16px;
+}
+.empty b { color: var(--ink); }
+
+/* ---------- option c: side list ---------- */
+.later { width: 290px; flex: none; display: flex; flex-direction: column; overflow: hidden; }
+.later[hidden] { display: none; }
+.later header {
+  padding: 10px 12px 8px; border-bottom: 1px solid var(--grid);
+  background: var(--gloss), color-mix(in srgb, var(--content) 92%, var(--accent));
+  border-radius: calc(var(--radius) - 3px) calc(var(--radius) - 3px) 0 0;
+}
+.later h2 { margin: 0; font-size: 13px; font-weight: 700; color: var(--title-ink); }
+.later header p { margin: 3px 0 0; font-size: 11.5px; color: var(--ink-soft); }
+.later .scroll { overflow: auto; flex: 1; padding: 4px 0 8px; max-height: 640px; }
+.later .proj { display: flex; align-items: center; gap: 8px; padding: 8px 12px 4px; font-size: 12px; font-weight: 700; color: var(--ink); }
+.later .proj .count { margin-left: auto; font-weight: 400; color: var(--ink-soft); font-size: 11px; }
+.card {
+  margin: 3px 10px 3px 12px; padding: 6px 8px 6px 10px; border-radius: 6px;
+  font-size: 12px; line-height: 1.3; background: var(--content);
+  border: 1px solid color-mix(in srgb, var(--c) 30%, transparent);
+  border-left: 3px solid var(--c); cursor: grab;
+  display: flex; align-items: flex-start; gap: 6px;
+}
+.card:hover { box-shadow: 0 0 0 2px color-mix(in srgb, var(--c) 25%, transparent); }
+.card .st { margin-left: auto; flex: none; font-size: 10px; padding: 1px 6px; border-radius: 999px; color: var(--ink-soft); background: rgba(30, 90, 130, .07); white-space: nowrap; }
+.card .ed { display: block; font-size: 10.5px; color: var(--ink-soft); margin-top: 2px; }
+.later .hidden-done { padding: 2px 12px 0 36px; font-size: 11px; color: var(--ink-soft); }
+.later footer { padding: 8px 12px; font-size: 11px; color: var(--ink-soft); border-top: 1px solid var(--grid); }
+
+.legend { display: flex; gap: 18px; flex-wrap: wrap; padding: 10px 6px 2px; font-size: 12px; color: var(--title-ink); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { display: inline-block; width: 26px; height: 10px; border-radius: 4px; }
+.legend i.dot { width: 12px; height: 12px; border-radius: 50%; background: #fff; border: 2px solid var(--p2); }
+
+.about {
+  max-width: 1500px; margin: 12px auto 0; font-size: 13px; line-height: 1.55;
+  background: var(--glass-strong); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--glass-border); border-radius: var(--radius); padding: 10px 16px; color: var(--ink);
+}
+.about h3 { margin: 4px 0 6px; font-size: 13.5px; }
+.about ul { margin: 4px 0; padding-left: 20px; }
+.about .pc { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 24px; }
+.about .pc > div > b:first-child { display: block; margin-top: 4px; }
+</style>
+</head>
+<body>
+
+<div class="controls-bar">
+  <span class="group-ctl">
+    <span class="label">Data:</span>
+    <span class="seg" role="group" aria-label="Data source">
+      <button class="btn" data-src="example">a · Example vault (with dates)</button>
+      <button class="btn active" data-src="real">Real vault (no dates)</button>
+    </span>
+  </span>
+  <span class="group-ctl">
+    <span class="label">Show:</span>
+    <label class="ctl"><input type="checkbox" id="optB"> b · last-edited markers</label>
+    <label class="ctl"><input type="checkbox" id="optC"> c · "not planned yet" list</label>
+  </span>
+  <span class="group-ctl presets">
+    <span class="label">Presets:</span>
+    <span class="seg" role="group" aria-label="Presets">
+      <button class="btn" data-preset="none">Nothing</button>
+      <button class="btn" data-preset="a">a</button>
+      <button class="btn" data-preset="b">b</button>
+      <button class="btn" data-preset="c">c</button>
+      <button class="btn" data-preset="mix">Mix (suggested)</button>
+    </span>
+  </span>
+</div>
+
+<div class="window">
+  <div class="titlebar">
+    <div class="logo"></div>
+    <span class="name">TimeBender</span>
+    <span class="src" id="srcName">— claude-vault</span>
+  </div>
+  <div class="toolbar">
+    <div class="seg"><button class="btn active">Calendar</button><button class="btn">Board</button></div>
+    <button class="btn" aria-label="Earlier">‹</button>
+    <span class="range">15 Nov – 15 Dec 2026</span>
+    <button class="btn" aria-label="Later">›</button>
+    <button class="btn">Today</button>
+    <span class="spacer"></span>
+  </div>
+  <div class="body">
+    <div class="panel cal"><div class="grid" id="grid"></div></div>
+    <aside class="panel later" id="later" hidden></aside>
+  </div>
+  <div class="legend" id="legend"></div>
+</div>
+
+<div class="about" id="about"></div>
+
+<script>
+// ------------------------------------------------------------------ data
+// Real vault: titles, projects, states and `updated` copied from the cards (5 dec).
+// No card has start/end, so nothing here is invented except shortened titles.
+const REAL = [
+  { key: "codecircuit", title: "codecircuit", c: "--p1", tasks: [
+    { t: "Keyboard shortcuts", st: "In Progress", u: "2026-11-19" },
+    { t: "Multi-select, snap-to-grid", st: "Backlog", u: "2026-11-18" },
+    { t: "Debug overlay, spatial index", st: "Backlog", u: "2026-11-17" },
+    { t: "Single owner for board state", st: "Backlog", u: "2026-11-17" },
+    { t: "Review component types", st: "Backlog", u: "2026-11-17" },
+    { t: "Configure Pins does nothing", st: "Backlog", u: "2026-11-17" },
+    { t: "Editable TRUE/FALSE labels", st: "Backlog", u: "2026-11-17" },
+    { t: "Reuse freed component numbers", st: "Backlog", u: "2026-11-17" },
+    { t: "Test and lint health", st: "Backlog", u: "2026-11-17" },
+    { t: "Persistence survives reload", st: "Done", u: "2026-11-19" },
+    { t: "FX panel and profiler page", st: "Done", u: "2026-11-19" },
+    { t: "Nested Module IC content loss", st: "Done", u: "2026-11-19" },
+    { t: "Titles not drawn", st: "Done", u: "2026-11-19" },
+    { t: "Keep nested content on autosave", st: "Done", u: "2026-11-19" },
+    { t: "Spatial index in sync", st: "Done", u: "2026-11-19" },
+    { t: "Module clickable after undo", st: "Done", u: "2026-11-18" },
+  ]},
+  { key: "alignerr-code-behaviors", title: "alignerr · code behaviors", c: "--p2", tasks: [
+    { t: "N2 settings and controls", st: "in-taiga", u: "2026-12-04" },
+    { t: "C1 import a module graph", st: "ready", u: "2026-12-04" },
+    { t: "Prepare ts-module-graph archive", st: "todo", u: "2026-12-03" },
+    { t: "Write the task brief", st: "todo", u: "2026-12-03" },
+    { t: "ts-module-graph T1–T3", st: "blocked", u: "2026-12-03" },
+    { t: "N1 lint, types and tests", st: "idea", u: "2026-12-04" },
+    { t: "N3 top-down open map", st: "idea", u: "2026-12-04" },
+    { t: "N4 web build for itch.io", st: "idea", u: "2026-12-04" },
+    { t: "Choose the repo", st: "done", u: "2026-12-03" },
+    { t: "Prepare the archive", st: "done", u: "2026-12-03" },
+  ]},
+  { key: "alignerr-rcs", title: "alignerr · rcs", c: "--p3", tasks: [
+    { t: "Write and submit the idea", st: "todo", u: "2026-12-03" },
+    { t: "Read the updated instructions", st: "done", u: "2026-12-03" },
+  ]},
+  { key: "alignerr-coat2-dc", title: "alignerr · coat2", c: "--p4", tasks: [
+    { t: "Check Pass/Fail verdicts", st: "todo", u: "2026-12-03" },
+  ]},
+];
+
+// Option a: an example vault made for development. Everything here is invented,
+// on purpose about ordinary life so it is never mistaken for real work.
+// It also exercises the edge cases the calendar must draw.
+const EXAMPLE = [
+  { key: "garden", title: "garden", c: "--p7", tasks: [
+    { t: "Plant tomatoes", st: "done", s: "2026-12-01", e: "2026-12-04", u: "2026-12-04" },
+    { t: "Build a trellis", st: "in-progress", s: "2026-12-03", e: "2026-12-10", u: "2026-12-05" },
+    { t: "Compost bin", st: "done", u: "2026-11-20" },
+  ]},
+  { key: "kitchen", title: "kitchen", c: "--p5", tasks: [
+    { t: "Fix the shelf", st: "in-progress", s: "2026-11-27", e: "2026-12-01", tail: "2026-12-04", u: "2026-12-04", note: "ran past its horizon" },
+    { t: "Sort the spices", st: "todo", u: "2026-11-30" },
+  ]},
+  { key: "reading", title: "reading", c: "--p1", tasks: [
+    { t: "Read a long novel", st: "in-progress", s: "2026-11-24", u: "2026-12-02", note: "start only" },
+    { t: "Return library books", st: "todo", e: "2026-12-12", u: "2026-11-29", note: "end only" },
+  ]},
+  { key: "website", title: "website", c: "--p4", tasks: [
+    { t: "New about page", st: "todo", s: "2026-12-08", e: "2026-12-14", u: "2026-12-01" },
+    { t: "Photo gallery", st: "done", s: "2026-11-16", e: "2026-11-21", u: "2026-11-21" },
+    { t: "Dark mode", st: "idea", u: "2026-11-18" },
+  ]},
+];
+
+// ------------------------------------------------------------------ state
+const state = { src: "real", b: false, c: false, open: {} };
+const START = new Date(2026, 10, 15); // 15 Nov 2026
+const TODAY = "2026-12-05";
+const N = 31;
+const days = Array.from({ length: N }, (_, i) => new Date(2026, 10, 15 + i));
+const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const idx = s => Math.round((new Date(s + "T00:00:00") - START) / 864e5); // 0-based column
+const isDone = st => /^done$/i.test(st);
+const isActive = st => /in.?progress|in-taiga/i.test(st);
+const dated = t => !!(t.s || t.e);
+const short = s => new Date(s + "T00:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+const names = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
+
+const grid = document.getElementById("grid");
+const later = document.getElementById("later");
+function el(tag, cls, html) { const n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; }
+const esc = s => s.replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
+
+// Which tasks get a row on the calendar: dated ones always; undated ones
+// only when b is on (they have something to draw: the marker). With c on,
+// undated tasks move to the list instead of taking empty rows.
+function rowsFor(p) {
+  return p.tasks.filter(t => dated(t) || (state.b && !state.c));
+}
+
+function renderGrid() {
+  const projects = state.src === "real" ? REAL : EXAMPLE;
+  grid.innerHTML = "";
+  grid.append(el("div", "corner", "Projects"));
+  for (const d of days) {
+    const we = [0, 6].includes(d.getDay());
+    const first = d.getDate() === 1 || iso(d) === iso(START);
+    grid.append(el("div", "cell-h" + (we ? " we" : "") + (iso(d) === TODAY ? " today" : ""),
+      `${first ? `<span class="mo">${d.toLocaleDateString("en-GB", { month: "short" })}</span>` : `<span>${names[d.getDay()]}</span>`}<b>${d.getDate()}</b>`));
+  }
+  const w = grid.querySelector(".cell-h").getBoundingClientRect().width;
+  grid.style.setProperty("--col", w + "px");
+
+  let drawn = 0;
+  projects.forEach((p, pi) => {
+    const rows = rowsFor(p);
+    const open = state.open[p.key] ?? true;
+    const g = el("div", "group" + (open ? " tinted" : " collapsed") + (pi > 0 ? " row-sep" : ""));
+    g.style.setProperty("--c", `var(${p.c})`);
+    const side = el("div", "side project", `<span class="chev">▾</span><span class="swatch"></span><span class="txt">${esc(p.title)}</span><span class="count">${p.tasks.length}</span>`);
+    side.tabIndex = 0; side.setAttribute("role", "button"); side.setAttribute("aria-expanded", String(open));
+    side.onclick = side.onkeydown = ev => {
+      if (ev.type === "keydown" && !["Enter", " "].includes(ev.key)) return;
+      ev.preventDefault(); state.open[p.key] = !open; renderGrid();
+    };
+    const lane = el("div", "lane");
+    if (!open) {
+      // collapsed: dated tasks as thin ribbons, markers summed per day
+      rows.filter(dated).forEach((t, i) => {
+        const [a, b] = span(t);
+        const m = el("div", "mini"); m.style.left = (a * w + 3) + "px"; m.style.width = ((b - a + 1) * w - 6) + "px";
+        m.style.top = (7 + (i % 3) * 8) + "px"; if (isDone(t.st)) m.style.opacity = .4; lane.append(m);
+      });
+    }
+    // markers summed per day on the project row: when collapsed, or when the
+    // undated tasks live in the list (b + c) and so have no rows of their own
+    if (state.b && (!open || state.c)) drawn += addMarkerCounts(lane, p.tasks.filter(t => !dated(t)), w);
+    g.append(side, lane);
+    if (open) for (const t of rows) {
+      const s = el("div", "side task" + (dated(t) ? "" : " undated"), `<span class="txt">${esc(t.t)}</span>`);
+      s.title = t.t + (dated(t) ? "" : ` · no dates yet · last edited ${short(t.u)}`);
+      const l = el("div", "lane");
+      if (dated(t)) { drawBar(l, t, w); drawn++; }
+      else if (state.b) { drawMarker(l, t, w); drawn++; }
+      g.append(s, l);
+    }
+    grid.append(g);
+  });
+
+  days.forEach((d, i) => {
+    if ([0, 6].includes(d.getDay())) { const c = el("div", "weekend-col"); c.style.left = `calc(var(--side-w) + ${i} * var(--col))`; grid.append(c); }
+  });
+  const tc = el("div", "today-col"); tc.style.left = `calc(var(--side-w) + ${idx(TODAY)} * var(--col))`; grid.append(tc);
+
+  if (drawn === 0) {
+    const e = el("div", "empty", `<div><b>Nothing on the calendar yet.</b><br>No task in the real vault has a <code>start</code> or <code>end</code>, so there is nothing to draw. This is what option a, b or c is for: try them above.</div>`);
+    grid.append(e);
+  }
+}
+
+// A task's drawn span in columns, clamped to the window. Partial dates get a
+// 4-day stretch on the open side so the fade has room.
+function span(t) {
+  let a = t.s ? idx(t.s) : idx(t.e) - 3;
+  let b = t.e ? idx(t.e) : Math.max(idx(TODAY), idx(t.s) + 3);
+  return [Math.max(0, a), Math.min(N - 1, b)];
+}
+
+function drawBar(l, t, w) {
+  const [a, b] = span(t);
+  if (t.tail) {
+    const tail = el("div", "tail");
+    tail.style.left = ((b + 1) * w - 4) + "px"; tail.style.width = ((idx(t.tail) - b) * w) + "px"; l.append(tail);
+  }
+  const cls = ["bar"]; if (isDone(t.st)) cls.push("done");
+  if (t.s && !t.e) cls.push("open-end"); if (t.e && !t.s) cls.push("open-start");
+  const ic = isDone(t.st) ? "✓" : isActive(t.st) ? "▸" : "";
+  const bar = el("div", cls.join(" "), `<span>${ic}</span>${esc(t.t)}${t.note ? ` <span style="opacity:.8">· ${t.note}</span>` : ""}`);
+  bar.style.left = (a * w + 3) + "px"; bar.style.width = ((b - a + 1) * w - 6) + "px";
+  bar.tabIndex = 0;
+  bar.setAttribute("aria-label", `${t.t}, ${t.s ? "from " + short(t.s) : "no start"}, ${t.e ? "to " + short(t.e) : "no end"}`);
+  l.append(bar);
+}
+
+function drawMarker(l, t, w) {
+  const i = idx(t.u);
+  if (i < 0 || i >= N) return;
+  const m = el("div", "mark" + (isDone(t.st) ? " done" : ""));
+  m.style.left = (i * w + w / 2) + "px"; m.title = `${t.t} · last edited ${short(t.u)} (not a plan)`;
+  l.append(m);
+}
+
+function addMarkerCounts(lane, tasks, w) {
+  const by = {};
+  for (const t of tasks) { const i = idx(t.u); if (i >= 0 && i < N) by[i] = (by[i] || 0) + 1; }
+  for (const [i, n] of Object.entries(by)) {
+    const m = el("div", "mark-count", n); m.style.left = (i * w + w / 2) + "px";
+    m.title = `${n} task${n > 1 ? "s" : ""} last edited ${short(iso(days[i]))}`; lane.append(m);
+  }
+  return Object.keys(by).length;
+}
+
+function renderLater() {
+  later.hidden = !state.c;
+  if (!state.c) return;
+  const projects = state.src === "real" ? REAL : EXAMPLE;
+  const total = projects.reduce((n, p) => n + p.tasks.filter(t => !dated(t) && !isDone(t.st)).length, 0);
+  later.innerHTML = `<header><h2>Not planned yet · ${total}</h2><p>Open tasks with no start or end. No order, no pressure.</p></header>`;
+  const sc = el("div", "scroll");
+  for (const p of projects) {
+    const und = p.tasks.filter(t => !dated(t));
+    const open = und.filter(t => !isDone(t.st)), done = und.length - open.length;
+    if (!und.length) continue;
+    const head = el("div", "proj", `<span class="swatch"></span>${esc(p.title)}<span class="count">${open.length}</span>`);
+    head.style.setProperty("--c", `var(${p.c})`); sc.append(head);
+    for (const t of open) {
+      const c = el("div", "card", `<span>${esc(t.t)}<span class="ed">edited ${short(t.u)}</span></span><span class="st">${esc(t.st)}</span>`);
+      c.style.setProperty("--c", `var(${p.c})`); c.title = "Later: drag onto the calendar to give it a horizon"; sc.append(c);
+    }
+    if (done) sc.append(el("div", "hidden-done", `+ ${done} done, hidden`));
+  }
+  later.append(sc, el("footer", null, "Later (needs write-back): drag a card onto a day to give it a start."));
+}
+
+function renderLegend() {
+  const parts = [];
+  if (state.src === "example") parts.push(
+    `<span><i style="background:var(--p4)"></i>planned span</span>`,
+    `<span><i style="background:linear-gradient(90deg,var(--p1) 50%,transparent)"></i>start only (fades out)</span>`,
+    `<span><i style="background:linear-gradient(90deg,transparent,var(--p1) 50%)"></i>end only (fades in)</span>`,
+    `<span><i style="background:repeating-linear-gradient(135deg, color-mix(in srgb, var(--p5) 35%, transparent) 0 4px, transparent 4px 8px); border:1px dashed var(--p5)"></i>soft tail: ran past the horizon, no alarm</span>`);
+  if (state.b) parts.push(`<span><i class="dot"></i>last edited (from <code>updated</code>, not a plan)</span>`);
+  document.getElementById("legend").innerHTML = parts.join("");
+}
+
+// ------------------------------------------------------------------ explanations
+function renderAbout() {
+  const a = state.src === "example", { b, c } = state;
+  const key = (a ? "a" : "") + (b ? "b" : "") + (c ? "c" : "") || "none";
+  const now = {
+    none: "<b>Real vault, nothing added.</b> This is what the calendar would show today: an empty grid, because no note has <code>start</code> or <code>end</code>. Honest, but useless.",
+    a: "<b>a · Example vault.</b> A small fake vault (garden, kitchen, reading, website) that lives in the repo and has dates. It is for <i>building</i> the calendar: every case is in it (full span, start only, end only, a soft tail, done, no dates). It doesn't solve anything for your real vault; it's the test bench.",
+    b: "<b>b · Last-edited markers.</b> Every task gets a row and a small hollow dot on the day its note was last edited. You can see <i>when things were alive</i>. But look at the dots: they bunch on 17–19 Nov and 3–4 Dec, because that's when Claude sessions touched many cards at once. <code>updated</code> says when a note changed, not when work happened, so it can mislead. Collapse a project to see the dots summed per day.",
+    c: "<b>c · \"Not planned yet\" list.</b> The calendar only draws tasks that have dates (none yet in the real vault), and everything else waits in a list on the right, grouped by project, done ones hidden. Calm and truthful: nothing is placed on a day it doesn't belong to. Later, dragging a card onto a day would give it a <code>start</code> (that needs the write-back decision).",
+    ab: "<b>a + b.</b> Example data with markers on its undated tasks. Mostly useful while developing the marker style.",
+    ac: "<b>a + c.</b> Example data: dated tasks on the calendar, the undated ones (compost bin, spices, dark mode) in the list. This is how the real vault will look once some notes have dates.",
+    bc: "<b>b + c (suggested for the real vault).</b> Undated tasks live in the list on the right, so the calendar isn't full of empty rows; the edit history stays visible as dot counts on each project row. The calendar becomes a heat map of activity until real plans appear.",
+    abc: "<b>a + b + c.</b> Everything on, over example data. Too much at once for daily use, but it shows that the three options don't conflict.",
+  }[key];
+  document.getElementById("about").innerHTML = `
+    <h3>What you're looking at</h3><p style="margin:0 0 8px">${now}</p>
+    <div class="pc">
+      <div><b>a · Example vault with dates</b>Dev data only. Already planned. Keeps the real vault untouched while we build.</div>
+      <div><b>b · <code>updated</code> as a marker</b>Shows activity, not plans. Free (the field exists). Risk: bulk edits make fake "busy days".</div>
+      <div><b>c · "Not planned yet" list</b>Truthful, PDA-friendly (a pool, not a backlog). Becomes the place you drag from once write-back exists.</div>
+      <div><b>Mix (suggested)</b>Build with <b>a</b>. For the real vault, <b>c</b> by default, <b>b</b> as an optional toggle (off by default).</div>
+    </div>`;
+}
+
+// ------------------------------------------------------------------ wiring
+function render() {
+  document.querySelectorAll("[data-src]").forEach(x => x.classList.toggle("active", x.dataset.src === state.src));
+  document.getElementById("optB").checked = state.b;
+  document.getElementById("optC").checked = state.c;
+  document.getElementById("srcName").textContent = state.src === "real" ? "— claude-vault" : "— example-vault (dev)";
+  renderLater(); renderGrid(); renderLegend(); renderAbout();
+}
+document.querySelectorAll("[data-src]").forEach(x => x.onclick = () => { state.src = x.dataset.src; state.open = {}; render(); });
+document.getElementById("optB").onchange = e => { state.b = e.target.checked; render(); };
+document.getElementById("optC").onchange = e => { state.c = e.target.checked; render(); };
+document.querySelectorAll("[data-preset]").forEach(x => x.onclick = () => {
+  const p = x.dataset.preset;
+  state.src = p === "a" ? "example" : "real";
+  state.b = p === "b" || p === "mix";
+  state.c = p === "c" || p === "mix";
+  state.open = {};
+  render();
+});
+window.addEventListener("resize", renderGrid);
+render();
+</script>
+</body>
+</html>

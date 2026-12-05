@@ -5,7 +5,8 @@ Open the HTML files directly in a browser.
 
 | File | What | Decision |
 |---|---|---|
-| `aero-variants.html` | Same calendar screen in 4 variants: Win7 + Eco, Win7 classic, Aero "limpo", Eco + flat bars. Fill slider and a "project family" toggle. Token sets map onto `styles/tokens.css`. | Look: **Win7 + Eco** (Lucas, 5 dec). Bars: flat style under evaluation (variant 4). |
+| `aero-variants.html` | Same calendar screen in 4 variants: Win7 + Eco, Win7 classic, Aero "limpo", Eco + flat bars. Fill slider and a "project family" toggle. Token sets map onto `styles/tokens.css`. | Look: **Win7 + Eco** (Lucas, 5 dec). Bars: glossy (variant 1). |
+| `undated-calendar.html` | Vault question T4: the calendar when notes have no `start`/`end`. a = example vault with dates (incl. start-only, end-only, soft tail), b = `updated` as a "last edited" marker, c = "not planned yet" side list. Real vault titles and `updated` values (5 dec), mix freely, presets. | **a + c**, b as an optional toggle (Lucas, 5 dec). Fades and soft tail kept. |
 
 ## Project palette (Eco)
 Seven hues in a **fixed assignment order**, checked with the dataviz palette validator
