@@ -7,7 +7,7 @@ Format: **Topic** — what we take from it → where it applies here.
 - **Architecture Decision Records** — Michael Nygard (2011), summarized by Martin Fowler:
   short records of one decision each, with context and consequences.
   https://martinfowler.com/bliki/ArchitectureDecisionRecord.html
-  → our decision notes (vault `decisions/`).
+  → decision records; they move into this repo (T6, Lucas, 5 dec), the vault links to them.
 - **Local-first software** — Ink & Switch (Kleppmann, Wiggins, van Hardenberg, McGranaghan, 2019):
   seven ideals: fast, multi-device, offline, collaboration, longevity, privacy, user ownership.
   https://www.inkandswitch.com/local-first/
@@ -69,3 +69,14 @@ Format: **Topic** — what we take from it → where it applies here.
   glossy surfaces, skeuomorphism, humanist sans-serif type, nature motifs.
   https://cari.institute/aesthetics/frutiger-aero · https://en.wikipedia.org/wiki/Frutiger_Aero
   → `themes/aero.css`; used with modern UX (clear hierarchy, readable contrast).
+- **Frutiger Aero Archive** — community archive of the era's wallpapers, icons, videos and
+  media. https://frutigeraeroarchive.org/ → mood board when pushing "more Aero".
+- **Windows User Experience Interaction Guidelines** (Microsoft, Windows 7 / Vista) — the
+  original rules behind the Win7 look: glass frames, visuals, controls, text tone.
+  https://learn.microsoft.com/windows/win32/uxguide/guidelines (no longer updated, kept
+  as an archive) → window frame, buttons, the restrained use of glass (`GlassWindow`).
+- **Calm technology** — Mark Weiser and John Seely Brown, "Designing Calm Technology"
+  (Xerox PARC, 1995): technology that informs without demanding attention. Principles
+  formalized by Amber Case, *Calm Technology* (O'Reilly). https://calmtech.com/ ·
+  https://en.wikipedia.org/wiki/Calm_technology
+  → VISION principle 1: soft tails, fades, no alarms; extra information layers off by default.
