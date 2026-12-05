@@ -10,7 +10,9 @@
   import { groupByProject } from "../../domain/group";
   import { isResting, orderProjects, pinColor } from "../../domain/sidebar";
   import { calendar } from "../../state/calendar.svelte";
+  import { editMarks, rowTasks } from "../../domain/notplanned";
   import { isCollapsed, sidebar } from "../../state/sidebar.svelte";
+  import { view } from "../../state/view.svelte";
   import ProjectBar from "../../ui/ProjectBar.svelte";
 
   interface Props {
@@ -109,11 +111,33 @@
                 {/if}
               {/each}
             {/if}
+            {#if view.lastEdited && (!open || view.notPlanned)}
+              <!-- undated tasks have no row here: their last-edited days, summed -->
+              {#each editMarks(list, span) as m (m.col)}
+                <span
+                  class="mark-count"
+                  style:left="{((m.col + 0.5) / days.length) * 100}%"
+                  title="{m.count} not-planned task{m.count > 1
+                    ? 's'
+                    : ''} last edited this day (not a plan)"
+                >
+                  {m.count}
+                </span>
+              {/each}
+            {/if}
           </div>
           {#if open}
-            {#each list as t (t.id)}
+            {#each rowTasks(list, view.notPlanned) as t (t.id)}
               {@const lay = layouts.get(t.id)}
+              {@const mark = view.lastEdited ? editMarks([t], span)[0] : undefined}
               <div class="lane">
+                {#if mark}
+                  <span
+                    class="mark"
+                    style:left="{((mark.col + 0.5) / days.length) * 100}%"
+                    title="Last edited {short(t.updated)} (not a plan)"
+                  ></span>
+                {/if}
                 {#if lay?.tail}
                   <span class="tail" style={place(lay.tail.from, lay.tail.to)} aria-hidden="true"
                   ></span>
@@ -136,11 +160,13 @@
       {/each}
     </ul>
 
-    {#if !anyDated}
+    {#if !anyDated && !view.lastEdited}
       <div class="empty">
         <p>
           <b>Nothing on the calendar yet.</b><br />No task has a <code>start</code> or
-          <code>end</code>. Tasks without dates will wait in a "not planned yet" list (next step).
+          <code>end</code>.
+          {#if view.notPlanned}They wait in "not planned yet", on the right.{:else}Turn on "Not
+            planned yet" to see them as a list.{/if}
         </p>
       </div>
     {/if}
@@ -271,6 +297,34 @@
   }
   .ribbon.done {
     opacity: 0.4;
+  }
+  /* "last edited": activity, not a plan. Hollow and quieter than any bar. */
+  .mark,
+  .mark-count {
+    position: absolute;
+    top: 50%;
+    z-index: 2;
+    transform: translate(-50%, -50%);
+    background: var(--surface-content);
+  }
+  .mark {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 2px solid color-mix(in srgb, var(--c) 80%, white);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 16%, transparent);
+  }
+  .mark-count {
+    min-width: 20px;
+    height: 18px;
+    padding: 0 5px;
+    font-size: 10.5px;
+    font-weight: 700;
+    line-height: 14px;
+    text-align: center;
+    color: color-mix(in srgb, var(--c) 70%, black);
+    border: 2px solid color-mix(in srgb, var(--c) 70%, white);
+    border-radius: var(--radius-pill);
   }
   .empty {
     position: absolute;

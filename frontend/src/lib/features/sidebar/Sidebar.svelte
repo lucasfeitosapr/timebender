@@ -15,6 +15,8 @@
     sidebar,
     toggleCollapsed,
   } from "../../state/sidebar.svelte";
+  import { rowTasks } from "../../domain/notplanned";
+  import { view } from "../../state/view.svelte";
   import Swatch from "../../ui/Swatch.svelte";
 
   interface Props {
@@ -148,7 +150,7 @@
           </div>
           {#if open}
             <ul class="tasks">
-              {#each list as task (task.id)}
+              {#each rowTasks(list, view.notPlanned) as task (task.id)}
                 <li class="row task" class:done={task.status === "done"} title={task.title}>
                   <span class="mark" aria-hidden="true">{mark(task)}</span>
                   <span class="name">{task.title}</span>
