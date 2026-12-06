@@ -23,7 +23,7 @@ Dates are a map, not a contract. Tracking is information, never pressure.
   It shows what happened; it does not judge it.
 - A task with only a start fades out to the right; one with only an end fades in.
   Tasks with no dates wait in a "not planned yet" list: a pool, not a backlog.
-- Estimate vs tracked time is a neutral comparison, shown only when asked for.
+- Estimate vs time spent is a neutral comparison, shown only when asked for.
 - Dates can be hidden entirely (a view toggle).
 - Starting a timer is one click and asks for nothing.
 

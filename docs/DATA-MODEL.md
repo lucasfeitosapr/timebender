@@ -35,8 +35,8 @@ How TimeBender reads the vault. Read-only in milestone 1.
   the rest of the note (and the vault) still loads.
 - First run on the real vault (5 dec): 27 tasks, 4 projects, 0 issues, 0 `other` statuses.
 
-`tracked` (real time spent) is computed from the timer log (milestone 2). Whether it is also
-copied into frontmatter is an open question (vault inbox).
+`spent` (real time spent) is computed from the time log, never stored in notes for now
+(decisions 19 and 22). See "Time entries" below.
 
 No date field is added to any note until Lucas says where.
 
@@ -130,3 +130,50 @@ the vault. Diagram: `docs/logic/not-planned.md`.
 
 ## Write-back (later, needs Lucas)
 Open: dates in each note's frontmatter, or a sidecar file. Not decided.
+
+## Time entries (milestone 2; draft, built in step 01)
+TimeBender's own data, not the vault's. Decisions (vault foundation note): 16, 17, 19–25.
+
+**Entry**: one stretch of time. Fields: `id`, `start`, `stop` (empty while running), and
+optionally a task (vault `id` plus its title at the time), a project, a short note.
+`kind` is `task` (the default, even with nothing attached yet) or `session` (the outer
+timer). Several entries can run at once; at most one running `session` (proposed).
+
+**Event log**: entries are never edited in place. Every change is a new row in one SQLite
+table, and the current entries are worked out by replaying the rows in order (a pure
+function, tested). This gives a full history, and undo is just another event.
+
+| Column | Type | Meaning |
+|---|---|---|
+| `seq` | integer, autoincrement | writing order |
+| `entry_id` | text (UUID) | the entry this event changes |
+| `kind` | text | one of the kinds below |
+| `data` | text (JSON) | the event's fields |
+| `recorded_at` | text | when it was written (UTC, ISO 8601) |
+
+| Event | Fields | Used for |
+|---|---|---|
+| `started` | `start`, `kind`, optional `task_id`, `task_title`, `project`, `note` | start a timer; "continue" copies task/project/note from an earlier entry |
+| `stopped` | `stop` | stop, also "stopped at…" a chosen earlier time |
+| `attached` | `task_id`, `task_title`, `project` (all empty = detach) | attach a task or project later |
+| `noted` | `note` | add or change the note |
+| `retimed` | `start` and/or `stop` | fix times afterwards |
+| `deleted` / `restored` | none | delete, and undo it |
+
+A past entry added by hand is `started` + `stopped` written together.
+
+**Rules**
+- Times are instants in UTC (ISO 8601); the UI shows local time. A stop before its start
+  is refused.
+- A running entry keeps running until stopped (decision 23): nothing ticks, elapsed time is
+  `now − start`. Long-running ones are shown calmly, never as an alarm.
+- `spent` = sum of (stop, or now if running) − start over entries not deleted. Per day,
+  an entry is split at local midnight. Per task by `task_id`; per project by the entry's
+  project (taken from the task when a task is attached).
+- Parallel entries each count in full: that is the point. So the sum over tasks can exceed
+  the clock; the session timer is there to compare against.
+- A note that moves or is renamed keeps its history: the entry still shows its saved title.
+  Re-linking to the new path is a later feature.
+
+**Where**: `%LOCALAPPDATA%\TimeBender\timebender.db` by default; `--data <folder>` to
+change it. Never in the vault or the repo. A `meta` table holds the schema version.
