@@ -8,6 +8,7 @@ If something here conflicts with a habit, this file wins. Change it on a `docs/`
 |---|---|
 | How the code works | this repo, `docs/` |
 | Project state, decisions, open questions, session handoffs | vault: `projects/timeline-tool.md`, `decisions/`, `inbox.md`, `sessions/` |
+| TimeBender's own work as cards (from milestone 4) | vault `linear/timebender/`, shown in TimeBender itself |
 | Questions for Lucas | vault `inbox.md` only |
 | Read-only copies of these docs, for Obsidian (and later for cards to link to) | vault `projects/timebender/`, written by `python -m timebender.docs_sync` |
 
@@ -38,8 +39,9 @@ If something here conflicts with a habit, this file wins. Change it on a `docs/`
 - The app writes to the vault only as DATA-MODEL "Write-back" says (milestone 3, approved 6 dec): a card's
   `start` / `end`, when Lucas asks, journaled. Anything more needs a new decision.
   Approved writes by Claude (by hand or by tool): session handoffs and project notes, docs
-  copies via `docs_sync` (both 5 dec), questions in the inbox. During development, writes are
-  tested on scratch copies of the dev vault, never on the real vault.
+  copies via `docs_sync` (both 5 dec), questions in the inbox, TimeBender's own cards in
+  `linear/timebender/` (6 dec: text and `status`; their dates are set in the app).
+  During development, writes are tested on scratch copies of the dev vault, never on the real vault.
 - New dependency = a line in ARCHITECTURE (what, why) and Lucas's OK.
 - Real choices: give options, recommend one, let Lucas pick. "I like this" from Lucas = accepted.
 - Wording in the UI follows VISION principle 1 (no deadline language).
