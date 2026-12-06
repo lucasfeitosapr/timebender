@@ -2,7 +2,7 @@
 
 Small steps, one branch each. Status: `todo` · `in-progress` · `review` · `done`.
 
-## Milestone 1: read-only calendar + board
+## Milestone 1: read-only calendar + board (done, 5 dec)
 What Lucas sees at the end: run one command, open a local page with
 projects on the left (collapse, expand, reorder, tinted when expanded),
 a month calendar with multi-day bars, and a board by status. Frutiger Aero look.
@@ -20,28 +20,54 @@ The vault is never modified.
 | 06 | `feat/m1-06-calendar` | month view, multi-day bars grouped by project; start-only / end-only fades, soft tail; dev example vault with dates | done |
 | 06c | `docs/m1-06c-logic-diagrams` | logic diagrams (Mermaid) in `docs/logic/`, rule in WORKFLOW | done |
 | 06b | `feat/m1-06b-not-planned` | "not planned yet" side list (done hidden, projects collapsible); optional "last edited" markers, off by default | done |
-| 07 | `feat/m1-07-board` | columns by normalized status ("blocked" shown as "On hold"), cards grouped by project, Done closed by default; Calendar/Board switch | review |
-| 08 | `docs/m1-08-wrap` | screenshots, docs pass, milestone review (`docs/reviews/m1.md`); docs copied to the vault (`docs_sync`) | review |
+| 07 | `feat/m1-07-board` | columns by normalized status ("blocked" shown as "On hold"), cards grouped by project, Done closed by default; Calendar/Board switch | done |
+| 08 | `docs/m1-08-wrap` | screenshots, docs pass, milestone review (`docs/reviews/m1.md`); docs copied to the vault (`docs_sync`) | done |
 
 Data for the calendar in M1: a dev example vault (with dates) for development.
 The real vault has no dates yet (T4, decided 5 dec): the calendar draws only dated
 tasks; undated ones wait in the "not planned yet" list; `updated` can show as a
 "last edited" marker (toggle). Prototype: `docs/prototypes/undated-calendar.html`.
 
-## Card details (sketch; Lucas, 5 dec; order vs milestone 2 not decided)
+## Milestone 2: timers
+What Lucas sees at the end: several timers at once next to a session timer, started from
+anywhere (board, list, sidebar) or with nothing attached, fixed afterwards when needed, and
+today's time spent per task and project. Started with a double-click; it notices vault
+changes by itself; the time log is backed up. Ready for daily use as a time tracker.
+Decisions: vault `decisions/2026-12-05-timebender-foundation.md` items 12, 16, 17, 19–25.
+Data: `docs/DATA-MODEL.md`, "Time entries".
+
+| Step | Branch | What | Status |
+|---|---|---|---|
+| 00 | `docs/m2-00-timers-plan` | this plan; time-entry model in DATA-MODEL; store in ARCHITECTURE | review |
+| 01 | `feat/m2-01-time-log` | SQLite event log in `%LOCALAPPDATA%\TimeBender\` (`--data`); events → entries (pure, tests first); `spent` per task / project / day | todo |
+| 02 | `feat/m2-02-time-api` | API: start (task optional), stop (at a chosen time), attach, note, retime, continue, add past entry, delete, undo; session timer | todo |
+| 03 | `feat/m2-03-timers-ui` | running timers: several at once, session timer on top, start with nothing attached, calm "running since…", stop with "stopped at…" | todo |
+| 04 | `feat/m2-04-start-anywhere` | ▶ on board cards, list cards, sidebar task rows; attach a task or project to a running entry | todo |
+| 05 | `feat/m2-05-today` | today's entries: edit times and note, continue, add a past entry, delete with undo; spent per task and project | todo |
+| 06 | `chore/m2-06-launcher` | double-click start: one script (build if needed, start, open the page), desktop shortcut | todo |
+| 07 | `feat/m2-07-vault-refresh` | the vault reloads by itself when notes change | todo |
+| 08 | `feat/m2-08-backup` | time log backup and export (copy of the database, CSV) | todo |
+| 09 | `docs/m2-09-wrap` | screenshots, docs pass, milestone review, docs sync | todo |
+
+Later, unless using the app says otherwise (decision 25): keyboard shortcuts, tags,
+weekly reports, estimate vs spent, idle detection.
+
+## Milestone 3: write-back (sketch)
+TimeBender writes to the vault for the first time, so the calendar becomes useful on the
+real vault. Design first, as options for Lucas: dates in each note's frontmatter or a
+sidecar file; how a write is made safe (Obsidian may have the note open). Then: drag a card
+from "not planned yet" onto a day, drag a bar's start or end, maybe a `spent` snapshot in
+notes (decision 22).
+
+## Card details (sketch; Lucas, 5 dec: later)
 - Click a card (board, list, calendar bar) to see its details: a **pop-up** over the board
   so you don't leave it, and a separate **detail view** (its own page) for a longer look.
 - Both show the notes and docs the card references (for example these docs, now synced
   into the vault as notes).
 - Needs a decision first: how a card names its docs (e.g. a `docs:` frontmatter list of
   wikilinks, or the wikilinks already in the note body). Options go to Lucas.
-
-## Milestone 2: timers (sketch)
-- Several timers at once, each on a task. Start/stop in one click.
-- Totals per task and per project; `tracked` computed from a local log.
-- Storage design decided before coding (vault inbox).
+- Order against milestone 3: Lucas picks when milestone 2 ends.
 
 ## Later (unordered)
-Favicon (the browser asks for one; 404 today) · drag start/end (needs write-back decision) · neon theme · week view · unify notes to `status:`
-· drag a card from "not planned yet" onto a day (needs write-back) · estimate vs tracked view · an outer "session" timer next to task timers.
+Favicon (the browser asks for one; 404 today) · neon theme · week view · unify notes to `status:`
 · milestone 1 review follow-ups: `docs/reviews/m1.md`.

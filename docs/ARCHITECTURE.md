@@ -10,7 +10,8 @@ Obsidian vault (read-only)
       ▼
 backend (Python)  ──  GET /api/vault  ──▶  frontend (Svelte 5 + Vite)
       │                                         │
-      └── data/ (TimeBender's own state) ◀──────┘  timers (milestone 2)
+      └── time log (SQLite) ◀───────────────────┘  timers (milestone 2)
+          %LOCALAPPDATA%\TimeBender\, outside vault and repo
 ```
 
 - One local process serves the API and, in builds, the frontend files.
@@ -27,7 +28,7 @@ backend (Python)  ──  GET /api/vault  ──▶  frontend (Svelte 5 + Vite)
 | Frontend language | TypeScript, strict, everything typed | accepted |
 | Tests | pytest (+ httpx2 for TestClient), Vitest | accepted |
 | Types/lint/format | mypy strict + ruff (Python); svelte-check + Prettier (frontend) | accepted |
-| App state storage | localStorage for view prefs (sidebar, theme, view); local file for timers later | direction accepted, details in milestone 2 |
+| App state storage | localStorage for view prefs (sidebar, theme, view); time log in SQLite (stdlib `sqlite3`, no new dependency), outside vault and repo | accepted (5 dec, decisions 20–21) |
 
 Versions (2026-12-05): FastAPI 0.162, uvicorn 0.54, Pydantic 2.14, PyYAML 6.0 · Svelte 5.60,
 Vite 8.4, TypeScript 6.0, Vitest 5.1. Frontend versions are exact in `package.json`; Python
@@ -55,8 +56,8 @@ timebender/
     timebender/
       vault/        scan.py · frontmatter.py · normalize.py · models.py  (pure core)
       api/          app.py · schemas.py                       (HTTP shell)
-      store/        TimeBender's own state                    (later, milestone 2)
-      config.py     vault path, port
+      store/        time log: SQLite event log, events → entries (milestone 2)
+      config.py     vault path, port, data folder (milestone 2)
       docs_sync.py  dev tool: repo docs → read-only copies in the vault
     tests/
       fixtures/example-vault/   small vault of edge cases, for parser tests
