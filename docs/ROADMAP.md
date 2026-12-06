@@ -75,7 +75,7 @@ Data: `docs/DATA-MODEL.md`, "Write-back".
 | 06c | `feat/m3-06c-zoom` | zoom levels: month / 2 weeks / week, a saved view pref; bars, drags and drops keep working at every level (also covers the old "week view" idea); Week / 2 weeks scroll sideways | done |
 | 06d | `feat/m3-06d-hour-ruler` | an hour ruler in the week (and a day) view: timer entries as blocks on the hours, growing live while running. Reads only. Lucas picked "inside the task rows"; adds a Day zoom | done |
 | 06e | `feat/m3-06e-running-look` | a task with a timer running looks it: a ring round its board card and its calendar bar, "● timer running" on the card, whatever column its note's status says. Display only (inbox T18, option b; item 38) | done |
-| 07 | `docs/m3-07-wrap` | screenshots, docs pass, milestone review (`docs/reviews/m3.md`), docs sync | review |
+| 07 | `docs/m3-07-wrap` | screenshots, docs pass, milestone review (`docs/reviews/m3.md`), docs sync | done |
 
 Rules for the whole milestone: only `start` / `end` of `type: card` notes are written;
 checks run on scratch copies of the dev vault; Lucas makes the first write to his real vault.
@@ -86,6 +86,11 @@ change how the calendar is drawn, but write nothing new to the vault. Step 06e (
 item 38) is display only too.
 Not in this milestone (item 32, T15): estimate, status, `updated:`, a `spent` snapshot
 (decision 22).
+
+## Milestone 4: card details (next; sketch below)
+Tracked as cards in the vault, `linear/timebender/` (Lucas, 6 dec: TimeBender tracks itself):
+parent `tb-m4-card-details`, steps `tb-m4-00-plan` … `tb-m4-04-wrap`. Step 00 turns the sketch into
+a table here, as in milestones 1–3.
 
 ## Card details (sketch; Lucas, 5 dec: later)
 - Click a card (board, list, calendar bar) to see its details: a **pop-up** over the board
@@ -112,6 +117,8 @@ Everything already works from the keyboard (Tab, Enter, Escape); this milestone 
 ## Later (unordered)
 Reorder tasks on the calendar by dragging a bar up or down (Lucas, 6 dec; today the
 sidebar does it, with drag and Alt+↑/↓) ·
+TimeBender cards for milestones 1–3, after the fact (a chore, low priority; vault card
+`tb-chore-retro-cards`) ·
 Status write-back (inbox T18 c, item 38; after milestone 3): ▶ on a `todo` task offers to
 set `status: in-progress` in its note, with the same journal and Undo as dates; a new write
 type, so it needs its own step and checks ·
