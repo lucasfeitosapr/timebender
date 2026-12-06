@@ -28,7 +28,7 @@ The real vault has no dates yet (T4, decided 5 dec): the calendar draws only dat
 tasks; undated ones wait in the "not planned yet" list; `updated` can show as a
 "last edited" marker (toggle). Prototype: `docs/prototypes/undated-calendar.html`.
 
-## Milestone 2: timers
+## Milestone 2: timers (done, 6 dec)
 What Lucas sees at the end: several timers at once next to a session timer, started from
 anywhere (board, list, sidebar) or with nothing attached, fixed afterwards when needed, and
 today's time spent per task and project. Started with a double-click; it notices vault
@@ -47,8 +47,8 @@ Data: `docs/DATA-MODEL.md`, "Time entries".
 | 06 | `chore/m2-06-launcher` | double-click start: one script (build if needed, start, open the page), desktop shortcut | done |
 | 06b | `feat/m2-06b-history` | History tab (Lucas, 6 dec): every entry, filtered by week by default (Monday to Sunday), move between weeks, totals per project and task summed over the range; continue from there too. Needs a range endpoint (`GET /api/time/range`). Plus pinned timers (Lucas, 6 dec): pin what you are handling to the strip, one ▶ away, unpin when done; undo moves to the strip | done |
 | 07 | `feat/m2-07-vault-refresh` | the vault reloads by itself when notes change: light check picked by Lucas (6 dec), a stamp asked every 5 s while visible and on focus; no watcher, no new dependency | done |
-| 08 | `feat/m2-08-backup` | time log backup and export: a copy once a day plus "Back up now", in `<data>\backups` (`--backups` to move it), 14 days kept (Lucas, 6 dec); CSV of a week, a month or everything | review |
-| 09 | `docs/m2-09-wrap` | screenshots, docs pass, milestone review, docs sync | todo |
+| 08 | `feat/m2-08-backup` | time log backup and export: a copy once a day plus "Back up now", in `<data>\backups` (`--backups` to move it), 14 days kept (Lucas, 6 dec); CSV of a week, a month or everything | done |
+| 09 | `docs/m2-09-wrap` | screenshots, docs pass, milestone review (`docs/reviews/m2.md`), docs sync | review |
 
 Later, unless using the app says otherwise (decision 25): keyboard shortcuts, tags,
 weekly reports, estimate vs spent, idle detection.
@@ -71,4 +71,4 @@ notes (decision 22).
 
 ## Later (unordered)
 Favicon (the browser asks for one; 404 today) · neon theme · week view · unify notes to `status:`
-· milestone 1 review follow-ups: `docs/reviews/m1.md`.
+· milestone review follow-ups: `docs/reviews/m1.md`, `docs/reviews/m2.md`.

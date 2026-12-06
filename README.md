@@ -6,7 +6,10 @@ Local only: no accounts, no cloud, no telemetry.
 - Calendar with multi-day task bars, grouped by project; tasks without dates wait in a
   "not planned yet" list instead of leaving empty rows.
 - Board by status (To do, In progress, On hold, Done).
-- Time tracking with several timers running at once (milestone 2).
+- Time tracking: several timers at once beside a session timer, started from anywhere
+  (board, list, sidebar) or with nothing attached, fixed afterwards when needed; pinned
+  timers; today's time and a History tab (week or month) with totals per project and task.
+- Your time log stays on this machine, outside the vault, with a backup a day and CSV export.
 - Look: Frutiger Aero. Neon as a second theme later.
 
 ## Read first
@@ -20,9 +23,14 @@ Local only: no accounts, no cloud, no telemetry.
 Also: [docs/THEMING.md](docs/THEMING.md) (tokens and themes) and [docs/logic/](docs/logic/README.md)
 (Mermaid diagrams of what the code intends).
 
-Status: milestone 1 (read-only calendar + board) complete, in review (5 dec). Next: card details or milestone 2 (timers), see ROADMAP.
+Status: milestone 1 (read-only calendar + board) done (5 dec); milestone 2 (timers) done,
+in review (6 dec). Next: milestone 3 (write-back) or card details, see ROADMAP.
 
 ![Calendar: projects on the left, multi-day bars, the not-planned list on the right](docs/screenshots/calendar.png)
+
+![Timers above the calendar, with today's entries open](docs/screenshots/today.png)
+
+![History: a week of time, per day, project and task](docs/screenshots/history.png)
 
 ![Board by status, cards grouped by project, Done closed](docs/screenshots/board.png)
 
@@ -31,12 +39,21 @@ Screenshots use the invented example vault (`examples/dev-vault`). More in `docs
 ## Start it with a double-click
 After the first-time setup below, make a desktop shortcut once:
 ```powershell
-powershell -ExecutionPolicy Bypass -File scriptsmake-shortcut.ps1 -Vault "C:path	oault"
+powershell -ExecutionPolicy Bypass -File scripts\make-shortcut.ps1 -Vault "C:\path\to\vault"
 ```
 Double-click **TimeBender** on the desktop: it builds the page if the code changed, starts
 the server in a minimized window and opens 127.0.0.1:8765. Close that window to stop it.
 Double-clicking again while it runs just opens the page. `TimeBender.cmd --vault "…"` in the
 repo folder does the same without a shortcut.
+
+## Your data
+- The vault is only read. Time lives in `%LOCALAPPDATA%\TimeBender\timebender.db`
+  (`--data <folder>` to move it; a folder inside the vault is refused).
+- A copy is made once a day, before the first use of the log, in `<data>\backups\`
+  (`--backups <folder>` to move them); 14 days are kept. History → "Your data" has
+  **Back up now** and **CSV export** (this week or month, or everything).
+- To restore: stop TimeBender, copy a backup over `timebender.db`, start again.
+  Details in [docs/DATA-MODEL.md](docs/DATA-MODEL.md), "Time entries".
 
 ## Run it (Windows, PowerShell)
 First time only:
