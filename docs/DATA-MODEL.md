@@ -164,22 +164,47 @@ Each refusal has a stable reason (`no-frontmatter`, `bad-frontmatter`, `end-befo
 Checked 6 dec, in memory only: every card of the dev vault (14) and the real vault (30) takes
 dates, changes them, and comes back byte for byte when they are cleared again.
 
-**The write** (step 02):
-1. `GET /api/vault` gives each task a `rev`: a hash of the note's bytes.
-2. A write names that `rev` (`If-Match`). The note is read again; a different hash →
-   `412`, nothing written ("this note changed in the meantime; reload").
-3. The journal gets a row first: path, time, text before, text after (table `writes` in
-   `timebender.db`, so the daily backup holds it).
-4. The new text goes to a temp file next to the note, then `os.replace` over it. A file
-   locked by another program → a calm "try again", the note untouched.
-5. The note is read back and parsed; it must give the asked dates.
-6. **Undo** writes the "before" text back, journaled the same way, only if the note is
-   still exactly the "after" text.
+**The write** (step 02: `vault/write.py` `write_dates` / `undo_write`, `store/journal.py`):
+1. The note is named by its vault-relative path (`/` separators), and must be a `.md` the
+   scan would read: inside the vault, not under a dot-folder, `archive/` or `node_modules/`
+   (else `not-allowed`), still there (`not-found`), UTF-8 (`unreadable`), `type: card`
+   (`not-a-card`).
+2. Its revision is the SHA-256 of its **bytes** (`note_rev`). A write names the revision it
+   was based on; a different one → `changed`, nothing written (`412` in step 03). Bytes
+   everywhere: the scan's text reading turns CRLF into LF, the writer never does.
+3. `set_dates` makes the new text; no difference → nothing written, nothing journaled.
+4. The journal gets a row first: write id, path, kind (`dates` or `undo`), the full bytes
+   before and after, time, `applied = 0` (table `writes` in `timebender.db`, next to the
+   time log, so the daily backup holds it).
+5. The new bytes go to a temp file next to the note (`.<name>.<id>.timebender-tmp`, never
+   `.md`, so the scan can't pick it up), flushed to disk. Right before the swap the note is
+   read again: if it changed (Obsidian saved meanwhile) → `changed`, temp removed.
+6. `os.replace` over the note. Held by another program → tried 4 times, 0.15 s apart, then
+   `busy` ("try again in a moment"), temp removed, note untouched.
+7. The row is marked applied and the note is read back; it must be the new bytes
+   (`verify-failed` otherwise, with both versions in the journal).
+8. **Undo** of an applied `dates` write puts its "before" bytes back the same way (journaled
+   as `undo`), only if the note is still exactly the "after" bytes (else `changed`), and
+   only once (`already-undone`).
+
+Each refusal has a stable reason and a calm sentence for the page. A small window remains
+between the last check and the swap (milliseconds); the journal covers it.
 
 Moved or renamed notes: the path is the id, so a write to an old path is a calm "not
 found; reload". The journal keeps paths, never absolute ones.
 
-**Obsidian with the note open** (hand test, step 02): not run yet.
+**Obsidian with the note open** (hand test, step 02, 6 dec, Lucas + Claude; a scratch copy of
+the dev vault opened in Obsidian, `cards/website/gallery.md` open with Properties showing):
+1. **Note open, idle:** the new `start` / `end` showed up in Properties by themselves.
+2. **Lucas typing in the body while the write happened:** Obsidian showed "merging changes"
+   and kept both: the new dates and every word he typed. On disk: his first autosave was
+   there before the write, the write kept it, his next save added the rest on top.
+3. **Undo after he had typed more:** refused (`changed`), his text untouched. Undo of an
+   older write that later edits had built on: refused too.
+4. **Clean undo** (write, 4 s idle, undo): the note went back to the exact bytes from before,
+   and Obsidian did not save over it afterwards.
+
+No data was lost in any round, and no temp file was left behind.
 
 ## Time entries (milestone 2; built in step 01: `backend/timebender/store/`)
 TimeBender's own data, not the vault's. Decisions (vault foundation note): 16, 17, 19–25.

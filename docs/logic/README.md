@@ -43,4 +43,5 @@ Not diagrammed: markup, styling, one-line helpers, plain data holders.
 - [vault refresh](vault-refresh.md): the vault stamp, the page reloading by itself when notes change
 - [backups and export](backup-export.md): the daily copy of the time log, "Back up now", CSV export
 - [date edit](date-edit.md): `set_dates`, changing only a note's `start:` / `end:` lines, what is refused
+- [safe write](safe-write.md): `write_dates` / `undo_write`, revision check, journal, temp file + `os.replace`
 - [history](history.md): the History tab (week or month, project filter, per-day bars), `/range`, pinned timers in the strip

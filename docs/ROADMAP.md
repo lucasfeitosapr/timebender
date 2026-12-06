@@ -64,8 +64,8 @@ Data: `docs/DATA-MODEL.md`, "Write-back".
 | Step | Branch | What | Status |
 |---|---|---|---|
 | 00 | `docs/m3-00-writeback-plan` | this plan; DATA-MODEL "Write-back" (rules and why); REFERENCES "Write-back" | done |
-| 01 | `feat/m3-01-frontmatter-edit` | pure edit, tests first: set, change or remove the top-level `start:` / `end:` lines, every other byte kept (CRLF, BOM, quoting, order, body); refuse what it can't do safely | review |
-| 02 | `feat/m3-02-safe-write` | the write: note revision (hash), "changed since read" check, journal table in `timebender.db` (before/after), temp file + `os.replace`, re-read to confirm, locked file = "try again"; undo only if the note is still what we wrote. Hand test with the note open in Obsidian, result in DATA-MODEL "Write-back" | todo |
+| 01 | `feat/m3-01-frontmatter-edit` | pure edit, tests first: set, change or remove the top-level `start:` / `end:` lines, every other byte kept (CRLF, BOM, quoting, order, body); refuse what it can't do safely | done |
+| 02 | `feat/m3-02-safe-write` | the write: note revision (hash), "changed since read" check, journal table in `timebender.db` (before/after), temp file + `os.replace`, re-read to confirm, locked file = "try again"; undo only if the note is still what we wrote. Hand test with the note open in Obsidian, result in DATA-MODEL "Write-back" | done |
 | 03 | `feat/m3-03-dates-api` | `PUT /api/vault/tasks/{id}/dates` with `If-Match` (412 when changed), undo endpoint, revisions in `GET /api/vault`; TS types + client mirrored | todo |
 | 04 | `feat/m3-04-date-editor` | the click path (WCAG 2.5.7): set or clear a task's dates from its card or bar, keyboard reachable; "… Undo" in the strip; the vault reloads after a write | todo |
 | 05 | `feat/m3-05-drag-to-day` | drag a card from "not planned yet" onto a day (sets start, a short default length) | todo |
