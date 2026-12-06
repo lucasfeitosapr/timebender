@@ -50,7 +50,8 @@ Data: `docs/DATA-MODEL.md`, "Time entries".
 | 08 | `feat/m2-08-backup` | time log backup and export: a copy once a day plus "Back up now", in `<data>\backups` (`--backups` to move it), 14 days kept (Lucas, 6 dec); CSV of a week, a month or everything | done |
 | 09 | `docs/m2-09-wrap` | screenshots, docs pass, milestone review (`docs/reviews/m2.md`), docs sync | review |
 
-Later, unless using the app says otherwise (decision 25): keyboard shortcuts, tags,
+Later, unless using the app says otherwise (decision 25): keyboard shortcuts (now its own
+milestone, below), tags,
 weekly reports, estimate vs spent, idle detection.
 
 ## Milestone 3: write-back
@@ -67,15 +68,15 @@ Data: `docs/DATA-MODEL.md`, "Write-back".
 | 01 | `feat/m3-01-frontmatter-edit` | pure edit, tests first: set, change or remove the top-level `start:` / `end:` lines, every other byte kept (CRLF, BOM, quoting, order, body); refuse what it can't do safely | done |
 | 02 | `feat/m3-02-safe-write` | the write: note revision (hash), "changed since read" check, journal table in `timebender.db` (before/after), temp file + `os.replace`, re-read to confirm, locked file = "try again"; undo only if the note is still what we wrote. Hand test with the note open in Obsidian, result in DATA-MODEL "Write-back" | done |
 | 03 | `feat/m3-03-dates-api` | `PUT /api/vault/dates` with `If-Match` (412 when changed; the id in the body, since it holds `/`), undo endpoint, revisions in `GET /api/vault`; TS types + client mirrored | done |
-| 04 | `feat/m3-04-date-editor` | the click path (WCAG 2.5.7): set or clear a task's dates from its card or bar, keyboard reachable; "… Undo" in the strip; the vault reloads after a write | review |
-| 05 | `feat/m3-05-drag-to-day` | drag a card from "not planned yet" onto a day (sets start, a short default length) | todo |
-| 06 | `feat/m3-06-drag-bar-ends` | drag a bar's start or end; keyboard equivalent on a focused bar | todo |
+| 04 | `feat/m3-04-date-editor` | the click path (WCAG 2.5.7): set or clear a task's dates from its card or bar, keyboard reachable; "… Undo" in the strip; the vault reloads after a write | done |
+| 05 | `feat/m3-05-drag-to-day` | drag a card from "not planned yet" onto a day; a narrow bar shows its name beside it; drop length 1 day or start only, both shown to Lucas (item 35) | todo |
+| 06 | `feat/m3-06-drag-bar-ends` | drag a bar's start or end, or the whole bar (length kept, item 34); keyboard equivalent on a focused bar | todo |
 | 07 | `docs/m3-07-wrap` | screenshots, docs pass, milestone review, docs sync | todo |
 
 Rules for the whole milestone: only `start` / `end` of `type: card` notes are written;
 checks run on scratch copies of the dev vault; Lucas makes the first write to his real vault.
-Open inside the steps (asked when reached): the default length of a dropped task (step 05),
-whether a whole bar can be moved too (step 06).
+Answered 6 dec (items 34–35): a whole bar can be moved; a dropped task is 1 day or start
+only, picked by looking at both in step 05.
 Not in this milestone (item 32, T15): estimate, status, `updated:`, a `spent` snapshot
 (decision 22).
 
@@ -88,6 +89,22 @@ Not in this milestone (item 32, T15): estimate, status, `updated:`, a `spent` sn
   wikilinks, or the wikilinks already in the note body). Options go to Lucas.
 - Order: after milestone 3 (Lucas, 6 dec, T10).
 
+## Keyboard shortcuts (sketch; Lucas, 6 dec: a future milestone)
+Everything already works from the keyboard (Tab, Enter, Escape); this milestone makes it fast.
+- A set of shortcuts for what is done often: switch view (calendar, board, history), month
+  back / forward / today, start or stop a timer on the focused task, open its dates, move
+  between bars and cards with the arrow keys, toggle "not planned yet".
+- One list (a registry) that the handlers, the tooltips and a `?` cheat sheet all read, so
+  a shortcut is never undocumented.
+- Never while typing in a field. Single-key shortcuts can be turned off or changed
+  (WCAG 2.2, 2.1.4 Character Key Shortcuts); none takes a browser or Windows key.
+- Needs a choice first: which keys (single letters vs Alt+letter, as the sidebar's
+  Alt+↑/↓ already does). Options go to Lucas when the milestone starts.
+- Order: after milestone 3 and card details, unless Lucas moves it.
+
 ## Later (unordered)
+Short bars and live time (item 35): a "worked" strip under each bar from the time log,
+growing while its timer runs (next after step 05) · zoom levels (month / 2 weeks / week)
+· an hour ruler (day/week view, timer entries as blocks that grow live) ·
 Favicon (the browser asks for one; 404 today) · neon theme · week view · unify notes to `status:`
 · milestone review follow-ups: `docs/reviews/m1.md`, `docs/reviews/m2.md`.
