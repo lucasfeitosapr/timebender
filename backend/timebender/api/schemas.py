@@ -64,15 +64,19 @@ class IssueOut(BaseModel):
 class VaultOut(BaseModel):
     vault_name: str
     scanned_at: dt.datetime
+    stamp: str  # vault_stamp taken before the scan: a change during it shows up next check
     tasks: list[TaskOut]
     projects: list[ProjectOut]
     issues: list[IssueOut]
 
     @classmethod
-    def of(cls, vault_name: str, snap: VaultSnapshot, scanned_at: dt.datetime) -> VaultOut:
+    def of(
+        cls, vault_name: str, snap: VaultSnapshot, scanned_at: dt.datetime, stamp: str
+    ) -> VaultOut:
         return cls(
             vault_name=vault_name,
             scanned_at=scanned_at,
+            stamp=stamp,
             tasks=[TaskOut.of(t) for t in snap.tasks],
             projects=[ProjectOut.of(p) for p in snap.projects],
             issues=[IssueOut.of(i) for i in snap.issues],
@@ -80,6 +84,10 @@ class VaultOut(BaseModel):
 
 
 # --- Time (milestone 2, step 02) -----------------------------------------------------------
+
+
+class StampOut(BaseModel):
+    stamp: str
 
 
 class EntryOut(BaseModel):

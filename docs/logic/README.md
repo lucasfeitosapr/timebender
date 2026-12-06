@@ -40,4 +40,5 @@ Not diagrammed: markup, styling, one-line helpers, plain data holders.
 - [start anywhere](start-anywhere.md): ▶ / ■ on cards and sidebar rows, the "Attach…" picker
 - [launcher](launcher.md): `TimeBender.cmd` → build if needed, start once, open the page
 - [today](today.md): the Today panel, live totals, editing an entry, continue, delete and undo, a past entry
+- [vault refresh](vault-refresh.md): the vault stamp, the page reloading by itself when notes change
 - [history](history.md): the History tab (week or month, project filter, per-day bars), `/range`, pinned timers in the strip

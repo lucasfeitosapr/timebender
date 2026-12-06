@@ -17,7 +17,7 @@ def get_vault() -> dict:  # type: ignore[type-arg]
 
 def test_vault_payload_shape() -> None:
     body = get_vault()
-    assert set(body) == {"vault_name", "scanned_at", "tasks", "projects", "issues"}
+    assert set(body) == {"vault_name", "scanned_at", "stamp", "tasks", "projects", "issues"}
     assert body["vault_name"] == "example-vault"
     assert len(body["tasks"]) == 6
     assert [p["key"] for p in body["projects"]] == ["garden", "kitchen"]

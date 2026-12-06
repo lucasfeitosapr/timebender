@@ -13,7 +13,7 @@
   import Today from "./lib/features/timers/Today.svelte";
   import { calendar, showMonth, showToday } from "./lib/state/calendar.svelte";
   import { theme, setTheme } from "./lib/state/theme.svelte";
-  import { vault, loadVault } from "./lib/state/vault.svelte";
+  import { vault, loadVault, startVaultRefresh } from "./lib/state/vault.svelte";
   import { setView, view } from "./lib/state/view.svelte";
   import { AERO_LEVELS } from "./lib/theme/prefs";
   import Button from "./lib/ui/Button.svelte";
@@ -21,7 +21,10 @@
   import GlassWindow from "./lib/ui/GlassWindow.svelte";
   import Panel from "./lib/ui/Panel.svelte";
 
-  onMount(loadVault);
+  onMount(() => {
+    void loadVault();
+    return startVaultRefresh(); // step 07: reloads by itself when notes change
+  });
 
   const monthName = $derived(
     new Date(Date.UTC(calendar.month.year, calendar.month.month, 1)).toLocaleDateString("en-GB", {

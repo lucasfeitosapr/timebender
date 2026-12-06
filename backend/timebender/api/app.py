@@ -11,10 +11,11 @@ from fastapi.telemetry import TelemetryConfig
 from pydantic import BaseModel
 
 from timebender import __version__
-from timebender.api.schemas import VaultOut
+from timebender.api.schemas import StampOut, VaultOut
 from timebender.api.time import time_router
 from timebender.config import Settings
 from timebender.vault import scan_vault
+from timebender.vault.stamp import vault_stamp
 
 
 class Health(BaseModel):
@@ -50,9 +51,15 @@ def create_app(settings: Settings, clock: Callable[[], dt.datetime] = utc_now) -
     @app.get("/api/vault")
     def vault() -> VaultOut:
         # Sync route: FastAPI runs it in a worker thread, so file I/O doesn't block the loop.
-        # Scans on every request; fine at this size. Caching/watching is a later step.
+        # Scans on every request; fine at this size. The page reloads when the stamp changes.
+        stamp = vault_stamp(settings.vault)
         snapshot = scan_vault(settings.vault)
-        return VaultOut.of(settings.vault.name, snapshot, dt.datetime.now(dt.timezone.utc))
+        return VaultOut.of(settings.vault.name, snapshot, dt.datetime.now(dt.timezone.utc), stamp)
+
+    @app.get("/api/vault/stamp")
+    def stamp() -> StampOut:
+        # Asked every few seconds by the page (step 07): file names, sizes and times only.
+        return StampOut(stamp=vault_stamp(settings.vault))
 
     app.include_router(time_router(settings, clock))
 

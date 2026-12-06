@@ -9,10 +9,13 @@ flowchart LR
   SNAP --> API["GET /api/vault<br/>(api/app.py, schemas.py)"]
   API -->|JSON| C["getVault<br/>(lib/api/client.ts)"]
   C --> VS["vault state<br/>(lib/state/vault.svelte.ts)"]
+  V -->|names, sizes, times| ST["vault_stamp<br/>(vault/stamp.py)"]
+  ST -->|GET /api/vault/stamp every 5 s| VS
 
   LS[("localStorage<br/>view prefs")] <--> SB["sidebar state<br/>order · collapsed · pins"]
   LS <--> TH["theme state"]
-  LS <--> VW["view state<br/>calendar or board · list · markers"]
+  LS <--> VW["view state<br/>calendar, board or history · list · markers"]
+  LS <--> PN["pins state<br/>pinned timers"]
 
   VS --> SIDE["Sidebar"]
   VS --> CAL["Calendar"]
@@ -32,6 +35,10 @@ flowchart LR
   TS --> TM["Timers strip<br/>above both views"]
   TS --> TT["▶ / ■ on board cards,<br/>list cards, sidebar rows"]
   TS --> TD["Today panel<br/>entries · spent · edit"]
+  PN --> TM
+  TAPI <--> HS["history state<br/>week or month · project filter"]
+  HS --> HI["History view"]
+  VW -->|history view| HI
 ```
 
 - The vault is never written (milestone 1).
