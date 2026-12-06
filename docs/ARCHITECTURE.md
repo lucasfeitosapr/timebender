@@ -58,9 +58,11 @@ timebender/
     timebender/
       vault/        scan.py · frontmatter.py · normalize.py · models.py · stamp.py
                     · edit.py (date lines only)                 (pure core)
+                    · write.py: the only vault writer (revision check, journal, swap)
       api/          app.py · schemas.py · time.py             (HTTP shell)
       store/        time log: log.py (SQLite event log) · entries.py (events → entries)
                     · spent.py (totals) · backup.py · export.py (CSV)
+                    · journal.py (every vault write, before/after)
       config.py     vault path, port, data and backups folders
       launch.py     double-click start: build if needed, start once, open the page
       docs_sync.py  dev tool: repo docs → read-only copies in the vault
