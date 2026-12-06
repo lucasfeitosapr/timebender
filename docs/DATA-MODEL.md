@@ -286,6 +286,22 @@ vault never creates it. The frontend's `putDates` / `undoWrite` (`lib/api/client
   grips, Undo, keyboard move / Shift / Ctrl with Enter and Escape, a click still opens the
   editor, a drag out of the month; the note diff shows only `start:` / `end:` lines.
 
+### Worked strip (step 06b: `lib/domain/worked.ts`, `features/calendar`; item 35)
+- Under each task's bar, the days of the visible month with logged time for that task, from
+  the time log (`GET /api/time/range`). Display only: never written to a note.
+- A worked day is a faint track across its column, so worked days in a row join into one
+  strip. Inside it a darker fill grows with the hours: full at 4 h (`FULL_DAY_SECONDS`),
+  never thinner than 2 px. A day with a running timer is in today's colour and glows; it
+  grows on each tick of the timers strip (15 s).
+- Counted like History: task entries with a task, split at local midnight, a running one up
+  to now. Entries without a task and the session timer have no bar, so no strip.
+- Hover a piece: "3 Dec: worked 4 h". The bar's label adds "worked 5 h 20 min on 4 days this
+  month" (and "a timer running").
+- Reloads when the month changes and after any change to the log. If it fails, no strips;
+  the calendar is unchanged.
+- Checked 6 dec on 8768/5181 with scratch data: summed and split days, the running piece
+  growing (< 1 min → 1 min) and turning plain after Stop, November empty, December back.
+
 ## Time entries (milestone 2; built in step 01: `backend/timebender/store/`)
 TimeBender's own data, not the vault's. Decisions (vault foundation note): 16, 17, 19–25.
 
