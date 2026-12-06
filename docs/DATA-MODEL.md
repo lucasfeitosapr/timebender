@@ -193,7 +193,18 @@ between the last check and the swap (milliseconds); the journal covers it.
 Moved or renamed notes: the path is the id, so a write to an old path is a calm "not
 found; reload". The journal keeps paths, never absolute ones.
 
-**Obsidian with the note open** (hand test, step 02): not run yet.
+**Obsidian with the note open** (hand test, step 02, 6 dec, Lucas + Claude; a scratch copy of
+the dev vault opened in Obsidian, `cards/website/gallery.md` open with Properties showing):
+1. **Note open, idle:** the new `start` / `end` showed up in Properties by themselves.
+2. **Lucas typing in the body while the write happened:** Obsidian showed "merging changes"
+   and kept both: the new dates and every word he typed. On disk: his first autosave was
+   there before the write, the write kept it, his next save added the rest on top.
+3. **Undo after he had typed more:** refused (`changed`), his text untouched. Undo of an
+   older write that later edits had built on: refused too.
+4. **Clean undo** (write, 4 s idle, undo): the note went back to the exact bytes from before,
+   and Obsidian did not save over it afterwards.
+
+No data was lost in any round, and no temp file was left behind.
 
 ## Time entries (milestone 2; built in step 01: `backend/timebender/store/`)
 TimeBender's own data, not the vault's. Decisions (vault foundation note): 16, 17, 19–25.
