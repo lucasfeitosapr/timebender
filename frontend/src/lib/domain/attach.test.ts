@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Entry, Task } from "../api/types";
-import { attachGroups, bodyOf, choiceOf, runningFor } from "./attach";
+import { attachGroups, bodyOf, choiceOf, runningFor, runningOnProject } from "./attach";
 
 const task = (id: string, project: string | null, status: Task["status"] = "todo"): Task => ({
   id,
@@ -85,5 +85,15 @@ describe("runningFor", () => {
     const other = entry({ id: "o", task_id: "u" });
     expect(runningFor("t", [old, other, recent])?.id).toBe("new");
     expect(runningFor("v", [old, other])).toBeNull();
+  });
+});
+
+describe("runningOnProject", () => {
+  it("finds the newest running timer on the project alone, not on one of its tasks", () => {
+    const old = entry({ id: "old", project: "p", start: "2026-12-06T08:00:00Z" });
+    const recent = entry({ id: "new", project: "p", start: "2026-12-06T10:00:00Z" });
+    const onTask = entry({ id: "t", project: "p", task_id: "cards/x.md" });
+    expect(runningOnProject("p", [old, onTask, recent])?.id).toBe("new");
+    expect(runningOnProject("p", [onTask])).toBeNull();
   });
 });

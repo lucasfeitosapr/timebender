@@ -46,12 +46,24 @@ export function bodyOf(choice: string): AttachBody {
   return {};
 }
 
-/** The newest running timer on a task: the one ■ on that task's card stops. */
-export function runningFor(taskId: string, running: readonly Entry[]): Entry | null {
+function newest(running: readonly Entry[], match: (e: Entry) => boolean): Entry | null {
   let found: Entry | null = null;
   for (const e of running) {
-    if (e.kind !== "task" || e.task_id !== taskId) continue;
+    if (e.kind !== "task" || !match(e)) continue;
     if (!found || Date.parse(e.start) > Date.parse(found.start)) found = e;
   }
   return found;
+}
+
+/** The newest running timer on a task: the one ■ on that task's card stops. */
+export function runningFor(taskId: string, running: readonly Entry[]): Entry | null {
+  return newest(running, (e) => e.task_id === taskId);
+}
+
+/**
+ * The newest running timer on a project alone (no task): the one ■ on the project's
+ * sidebar row stops. A timer on one of its tasks belongs to that task's own button.
+ */
+export function runningOnProject(project: string, running: readonly Entry[]): Entry | null {
+  return newest(running, (e) => e.project === project && e.task_id === null);
 }

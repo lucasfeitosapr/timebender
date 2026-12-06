@@ -73,6 +73,11 @@ export function startOnTask(taskId: string): Promise<boolean> {
   return act(() => startEntry({ task_id: taskId }));
 }
 
+/** Start now on a project alone (▶ on a sidebar project row). */
+export function startOnProject(project: string): Promise<boolean> {
+  return act(() => startEntry({ project }));
+}
+
 /** Attach a task or a project to a timer, or detach (an empty body). */
 export function attachTimer(id: string, body: AttachBody): Promise<boolean> {
   return act(() => attachEntry(id, body));

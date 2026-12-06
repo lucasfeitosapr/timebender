@@ -146,6 +146,7 @@
               <Swatch {color} />
               <span class="name">{project.title}</span>
             </button>
+            <TaskTimer project={key} title={project.title} />
             <span class="count" title="{openCount} open · {list.length} total">{openCount}</span>
             <span class="grip" aria-hidden="true" title="Drag to reorder"></span>
           </div>

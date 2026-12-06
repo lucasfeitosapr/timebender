@@ -1,23 +1,27 @@
-<!-- ▶ on a task (step 04): board cards, "not planned yet" cards, sidebar task rows. Shows on
-     hover or keyboard focus; while the task has a running timer it stays visible as ■ and
-     stops that timer (the newest, if there are several). Diagram: docs/logic/start-anywhere.md -->
+<!-- ▶ on a task (step 04): board cards, "not planned yet" cards, sidebar task rows; or on a
+     project alone (sidebar project rows: pass `project` instead of `taskId`). Shows on hover
+     or keyboard focus; while it has a running timer it stays visible as ■ and stops that timer
+     (the newest, if there are several). Diagram: docs/logic/start-anywhere.md -->
 <script lang="ts">
-  import { runningFor } from "../../domain/attach";
-  import { startOnTask, stopTimer, timers } from "../../state/timers.svelte";
+  import { runningFor, runningOnProject } from "../../domain/attach";
+  import { startOnProject, startOnTask, stopTimer, timers } from "../../state/timers.svelte";
 
-  interface Props {
-    taskId: string;
-    title: string;
-  }
+  type Props = { title: string } & (
+    { taskId: string; project?: never } | { project: string; taskId?: never }
+  );
 
-  let { taskId, title }: Props = $props();
+  let { taskId, project, title }: Props = $props();
 
-  const running = $derived(runningFor(taskId, timers.day?.running ?? []));
+  const running = $derived.by(() => {
+    const all = timers.day?.running ?? [];
+    return taskId !== undefined ? runningFor(taskId, all) : runningOnProject(project ?? "", all);
+  });
 
   function toggle(ev: MouseEvent): void {
     ev.stopPropagation();
     if (running) void stopTimer(running.id);
-    else void startOnTask(taskId);
+    else if (taskId !== undefined) void startOnTask(taskId);
+    else if (project !== undefined) void startOnProject(project);
   }
 </script>
 
