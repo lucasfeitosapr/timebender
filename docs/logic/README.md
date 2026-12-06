@@ -47,4 +47,5 @@ Not diagrammed: markup, styling, one-line helpers, plain data holders.
 - [dates API](dates-api.md): `PUT /api/vault/dates` with If-Match, undo, where a task's `rev` comes from
 - [date editor](date-editor.md): the click path to a task's dates, the strip's Undo, a refusal and its retry
 - [drag onto a day](drag-to-day.md): a not-planned card dropped on the calendar, one day or start only
+- [drag a bar](drag-bar.md): a bar's start, end or the whole bar by pointer or keyboard, preview then one write
 - [history](history.md): the History tab (week or month, project filter, per-day bars), `/range`, pinned timers in the strip

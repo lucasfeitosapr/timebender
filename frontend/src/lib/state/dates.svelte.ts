@@ -95,10 +95,15 @@ export async function saveDates(start: IsoDate | null, end: IsoDate | null): Pro
 }
 
 /**
- * Step 05: a task dropped on a day. Same write and Undo as the editor; based on the task as
- * the page showed it while dragging. A refusal shows in the strip.
+ * A write straight from the calendar: a card dropped on a day (step 05), a bar dragged or
+ * moved with the keyboard (step 06). Same write and Undo as the editor; based on the task
+ * as the page showed it. A refusal shows in the strip.
  */
-export async function dropOnDay(task: Task, start: IsoDate, end: IsoDate | null): Promise<void> {
+export async function setTaskDates(
+  task: Task,
+  start: IsoDate | null,
+  end: IsoDate | null,
+): Promise<void> {
   if (dates.busy) return;
   dates.busy = true;
   dates.error = null;

@@ -3,7 +3,7 @@
 Source: `frontend/src/lib/domain/drop.ts` (`colAt`, `dropDates`; tested),
 `lib/features/notplanned/NotPlanned.svelte` (the cards are draggable; the "Dropped" switch),
 `lib/features/calendar/Calendar.svelte` (the drop target), `lib/state/dates.svelte.ts`
-(`dropOnDay`). The write: [dates API](dates-api.md). Rules in words: `docs/DATA-MODEL.md`,
+(`setTaskDates`). The write: [dates API](dates-api.md). Rules in words: `docs/DATA-MODEL.md`,
 "Drag onto a day". Milestone 3, step 05.
 
 ```mermaid
