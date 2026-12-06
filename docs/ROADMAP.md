@@ -48,13 +48,13 @@ Data: `docs/DATA-MODEL.md`, "Time entries".
 | 06b | `feat/m2-06b-history` | History tab (Lucas, 6 dec): every entry, filtered by week by default (Monday to Sunday), move between weeks, totals per project and task summed over the range; continue from there too. Needs a range endpoint (`GET /api/time/range`). Plus pinned timers (Lucas, 6 dec): pin what you are handling to the strip, one ▶ away, unpin when done; undo moves to the strip | done |
 | 07 | `feat/m2-07-vault-refresh` | the vault reloads by itself when notes change: light check picked by Lucas (6 dec), a stamp asked every 5 s while visible and on focus; no watcher, no new dependency | done |
 | 08 | `feat/m2-08-backup` | time log backup and export: a copy once a day plus "Back up now", in `<data>\backups` (`--backups` to move it), 14 days kept (Lucas, 6 dec); CSV of a week, a month or everything | done |
-| 09 | `docs/m2-09-wrap` | screenshots, docs pass, milestone review (`docs/reviews/m2.md`), docs sync | review |
+| 09 | `docs/m2-09-wrap` | screenshots, docs pass, milestone review (`docs/reviews/m2.md`), docs sync | done |
 
 Later, unless using the app says otherwise (decision 25): keyboard shortcuts (now its own
 milestone, below), tags,
 weekly reports, estimate vs spent, idle detection.
 
-## Milestone 3: write-back
+## Milestone 3: write-back (done, 6 dec)
 What Lucas sees at the end: on his real vault, he puts a task on the calendar (drag it from
 "not planned yet" onto a day, or pick the dates without dragging), stretches or shrinks it by
 its start or end, takes it back off the calendar, and undoes any of it with one click. The
@@ -74,8 +74,8 @@ Data: `docs/DATA-MODEL.md`, "Write-back".
 | 06b | `feat/m3-06b-worked-strip` | short bars and live time (item 35; Lucas, 6 dec: bumped up from Later): a "worked" strip under each bar from the time log, growing while its timer runs. Reads the time log only, writes nothing | done |
 | 06c | `feat/m3-06c-zoom` | zoom levels: month / 2 weeks / week, a saved view pref; bars, drags and drops keep working at every level (also covers the old "week view" idea); Week / 2 weeks scroll sideways | done |
 | 06d | `feat/m3-06d-hour-ruler` | an hour ruler in the week (and a day) view: timer entries as blocks on the hours, growing live while running. Reads only. Lucas picked "inside the task rows"; adds a Day zoom | done |
-| 06e | `feat/m3-06e-running-look` | a task with a timer running looks it: a ring round its board card and its calendar bar, "● timer running" on the card, whatever column its note's status says. Display only (inbox T18, option b; item 38) | review |
-| 07 | `docs/m3-07-wrap` | screenshots, docs pass, milestone review, docs sync | todo |
+| 06e | `feat/m3-06e-running-look` | a task with a timer running looks it: a ring round its board card and its calendar bar, "● timer running" on the card, whatever column its note's status says. Display only (inbox T18, option b; item 38) | done |
+| 07 | `docs/m3-07-wrap` | screenshots, docs pass, milestone review (`docs/reviews/m3.md`), docs sync | review |
 
 Rules for the whole milestone: only `start` / `end` of `type: card` notes are written;
 checks run on scratch copies of the dev vault; Lucas makes the first write to his real vault.

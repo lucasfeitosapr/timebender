@@ -9,7 +9,8 @@ Obsidian vault (read; card dates written from milestone 3)
       │  ▲
       │  │  read: scan + parse frontmatter
       ▼  │  write: start/end only (If-Match, journal, temp file + os.replace)
-backend (Python)  ──  GET /api/vault  ──▶  frontend (Svelte 5 + Vite)
+backend (Python)  ◀─ /api/vault/* ──▶  frontend (Svelte 5 + Vite)
+      │            read + PUT dates             │
       │                                         │
       └── time log (SQLite) ◀─ /api/time/* ────┘  timers, today, history
           %LOCALAPPDATA%\TimeBender\, outside vault and repo
@@ -49,7 +50,7 @@ Version notes:
 
 ## Repo layout
 
-As of milestone 2 (6 dec). Marked _later_: planned, not there yet.
+As of milestone 3 (6 dec). Marked _later_: planned, not there yet.
 
 ```
 timebender/
@@ -75,7 +76,8 @@ timebender/
     src/
       lib/domain/    pure TS: dates, grouping, bars, sidebar colours, not-planned,
                      board columns, view prefs, timers, attach, today, history,
-                     pins, vault refresh, backups     (unit-tested, no Svelte)
+                     pins, vault refresh, backups, date edits, drop, resize,
+                     worked strip, zoom, hours        (unit-tested, no Svelte)
       lib/api/       client.ts: the only place that calls fetch
       lib/state/     *.svelte.ts: shared reactive state (runes)
       lib/features/  sidebar/ · calendar/ · notplanned/ · board/ · timers/ · dates/
@@ -106,7 +108,9 @@ timebender/
    `api/schemas.py` (Pydantic) is the contract. Conversion is explicit (`TaskOut.of`), so
    either side can change without dragging the other.
 7. **Vault safety.** Only paths inside the vault root are read; YAML uses `safe_load`;
-   a file that fails to parse is reported, never fatal.
+   a file that fails to parse is reported, never fatal. Writes go through `vault/write.py`
+   alone: card `start` / `end` lines only, If-Match, journaled with Undo (DATA-MODEL
+   "Write-back").
 
 ## Dev loop
 - Backend: `uvicorn --reload` on `127.0.0.1:8765`.

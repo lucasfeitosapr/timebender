@@ -5,7 +5,12 @@ Local only: no accounts, no cloud, no telemetry.
 
 - Calendar with multi-day task bars, grouped by project; tasks without dates wait in a
   "not planned yet" list instead of leaving empty rows.
-- Board by status (To do, In progress, On hold, Done).
+- Plan from the app: drag a task onto a day, drag a bar's ends or the whole bar (arrow keys
+  too), or pick dates in a small editor. Dates go into the note as `start` / `end`, and
+  every write can be undone.
+- Zoom from a month down to one day; Week and Day show the hours, with each timer entry at
+  its real time. Time worked shows under each bar, growing while its timer runs.
+- Board by status (To do, In progress, On hold, Done); a card with a timer running is ringed.
 - Time tracking: several timers at once beside a session timer, started from anywhere
   (board, list, sidebar) or with nothing attached, fixed afterwards when needed; pinned
   timers; today's time and a History tab (week or month) with totals per project and task.
@@ -24,16 +29,20 @@ Also: [docs/THEMING.md](docs/THEMING.md) (tokens and themes) and [docs/logic/](d
 (Mermaid diagrams of what the code intends).
 
 Status: milestone 1 (read-only calendar + board) done (5 dec); milestone 2 (timers) done
-(6 dec). Now: milestone 3, write-back (put tasks on the calendar from the app; dates go into
-the notes, undoable), see ROADMAP.
+(6 dec); milestone 3 (write-back: plan on the calendar, dates into the notes) done, in
+review (6 dec). Next: real use, then card details; see ROADMAP.
 
-![Calendar: projects on the left, multi-day bars, the not-planned list on the right](docs/screenshots/calendar.png)
+![Week view: hours under each day, timer entries at their real times, running timers ringed](docs/screenshots/calendar-week.png)
+
+![Month view: bars with the time worked under them, the not-planned list on the right](docs/screenshots/calendar-month.png)
+
+![Date editor opened from a bar: start and end, each can be removed](docs/screenshots/date-editor.png)
 
 ![Timers above the calendar, with today's entries open](docs/screenshots/today.png)
 
 ![History: a week of time, per day, project and task](docs/screenshots/history.png)
 
-![Board by status, cards grouped by project, Done closed](docs/screenshots/board.png)
+![Board by status: a card with a timer running is ringed, in whatever column its note says](docs/screenshots/board-running.png)
 
 Screenshots use the invented example vault (`examples/dev-vault`). More in `docs/screenshots/`.
 
@@ -48,7 +57,9 @@ Double-clicking again while it runs just opens the page. `TimeBender.cmd --vault
 repo folder does the same without a shortcut.
 
 ## Your data
-- The vault is only read. Time lives in `%LOCALAPPDATA%\TimeBender\timebender.db`
+- The vault is read, and only a card's `start:` / `end:` lines are ever written, when you
+  set dates in the app. Each write is journaled in the data folder with Undo; nothing else
+  in the note changes. Time lives in `%LOCALAPPDATA%\TimeBender\timebender.db`
   (`--data <folder>` to move it; a folder inside the vault is refused).
 - A copy is made once a day, before the first use of the log, in `<data>\backups\`
   (`--backups <folder>` to move them); 14 days are kept. History → "Your data" has
