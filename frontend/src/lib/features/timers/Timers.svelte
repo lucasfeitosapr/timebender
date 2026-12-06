@@ -7,8 +7,10 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import type { Entry, Project, Task } from "../../api/types";
-  import { attachGroups, bodyOf, choiceOf } from "../../domain/attach";
-  import { orderProjects, pinColor } from "../../domain/sidebar";
+  import { bodyOf, choiceOf } from "../../domain/attach";
+  import { pinColor } from "../../domain/sidebar";
+  import { liveSpent } from "../../domain/today";
+  import { setView, view } from "../../state/view.svelte";
   import {
     elapsedSeconds,
     entryLabel,
@@ -29,6 +31,7 @@
     timers,
   } from "../../state/timers.svelte";
   import Button from "../../ui/Button.svelte";
+  import AttachSelect from "./AttachSelect.svelte";
 
   interface Props {
     projects?: readonly Project[];
@@ -41,11 +44,15 @@
 
   const titles = $derived(new Map(projects.map((p) => [p.key, p.title])));
   const projectTitle = (key: string): string => titles.get(key) ?? key;
-  const order = $derived(
-    orderProjects(
-      projects.map((p) => p.key),
-      sidebar.order,
-    ),
+  // Today's time on tasks, still counting while timers run (the panel itself: Today.svelte).
+  const todayTasks = $derived(
+    timers.day
+      ? liveSpent(
+          timers.day.spent,
+          timers.day.running,
+          (serverNow() - Date.parse(timers.day.now)) / 1000,
+        ).tasks
+      : 0,
   );
   const dotColor = (e: Entry): string | undefined =>
     e.kind === "task" && e.project ? pinColor(sidebar.pins.projects[e.project]) : undefined;
@@ -124,26 +131,14 @@
     </span>
     {#if editing?.id === e.id && editing.what === "attach"}
       <span class="attach">
-        <label>
-          <span class="sr-only">Attach to</span>
-          <select
-            value={choiceOf(e)}
-            disabled={timers.busy}
-            onchange={(ev) => saveAttach(e, ev.currentTarget.value)}
-          >
-            <option value="none">Nothing attached</option>
-            {#each attachGroups(order, tasks, titles, e.task_id) as g (g.key ?? "")}
-              <optgroup label={g.title}>
-                {#if g.key}
-                  <option value="project:{g.key}">Just the project</option>
-                {/if}
-                {#each g.tasks as t (t.id)}
-                  <option value="task:{t.id}">{t.title}</option>
-                {/each}
-              </optgroup>
-            {/each}
-          </select>
-        </label>
+        <AttachSelect
+          {projects}
+          {tasks}
+          value={choiceOf(e)}
+          keep={e.task_id}
+          disabled={timers.busy}
+          onchoose={(choice) => saveAttach(e, choice)}
+        />
         <Button onclick={closeStopAt}>Cancel</Button>
       </span>
     {:else if editing?.id === e.id}
@@ -187,6 +182,9 @@
     {/if}
   </ul>
   <div class="actions">
+    <Button pressed={view.todayOpen} onclick={() => setView({ todayOpen: !view.todayOpen })}>
+      Today{todayTasks >= 60 ? ` · ${formatDuration(todayTasks)}` : ""}
+    </Button>
     <Button disabled={timers.busy} onclick={() => startTimer("task")}>▶ Start timer</Button>
     {#if !split.session}
       <Button disabled={timers.busy} onclick={() => startTimer("session")}>Start session</Button>
@@ -260,23 +258,6 @@
     display: flex;
     align-items: center;
     gap: var(--space-2);
-  }
-  select {
-    max-width: 22em;
-    font: inherit;
-    padding: 2px 4px;
-    color: var(--text-ink);
-    background: var(--surface-content);
-    border: 1px solid var(--button-border);
-    border-radius: var(--radius-sm);
-  }
-  .sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
   }
   .since {
     color: var(--text-muted);

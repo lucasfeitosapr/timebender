@@ -42,8 +42,8 @@ Data: `docs/DATA-MODEL.md`, "Time entries".
 | 01 | `feat/m2-01-time-log` | SQLite event log in `%LOCALAPPDATA%\TimeBender\` (`--data`); events → entries (pure, tests first); `spent` per task / project / day | done |
 | 02 | `feat/m2-02-time-api` | API: start (task optional), stop (at a chosen time), attach, note, retime, continue, add past entry, delete, undo; session timer | done |
 | 03 | `feat/m2-03-timers-ui` | running timers: several at once, session timer on top, start with nothing attached, calm "running since…", stop with "stopped at…" | done |
-| 04 | `feat/m2-04-start-anywhere` | ▶ on board cards, list cards, sidebar task rows; attach a task or project to a running entry | review |
-| 05 | `feat/m2-05-today` | today's entries: edit times and note, continue, add a past entry, delete with undo; spent per task and project | todo |
+| 04 | `feat/m2-04-start-anywhere` | ▶ on board cards, list cards, sidebar task rows; attach a task or project to a running entry | done |
+| 05 | `feat/m2-05-today` | today's entries: edit times and note, continue, add a past entry, delete with undo; spent per task and project | review |
 | 06 | `chore/m2-06-launcher` | double-click start: one script (build if needed, start, open the page), desktop shortcut | todo |
 | 07 | `feat/m2-07-vault-refresh` | the vault reloads by itself when notes change | todo |
 | 08 | `feat/m2-08-backup` | time log backup and export (copy of the database, CSV) | todo |

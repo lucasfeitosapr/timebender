@@ -69,6 +69,8 @@ export interface ViewPrefs {
   boardDoneOpen: boolean;
   /** Project groups collapsed on the board, as `boardGroupKey` (column/project). */
   boardCollapsed: string[];
+  /** The "Today" panel under the timers (step 05) open. Closed by default: calm. */
+  todayOpen: boolean;
 }
 
 export const DEFAULT_VIEW: Readonly<ViewPrefs> = Object.freeze({
@@ -78,6 +80,7 @@ export const DEFAULT_VIEW: Readonly<ViewPrefs> = Object.freeze({
   listCollapsed: [],
   boardDoneOpen: false,
   boardCollapsed: [],
+  todayOpen: false,
 });
 
 const strings = (v: unknown): string[] =>
@@ -105,5 +108,6 @@ export function parseViewPrefs(raw: unknown): ViewPrefs {
     boardDoneOpen:
       typeof obj.boardDoneOpen === "boolean" ? obj.boardDoneOpen : DEFAULT_VIEW.boardDoneOpen,
     boardCollapsed: strings(obj.boardCollapsed),
+    todayOpen: typeof obj.todayOpen === "boolean" ? obj.todayOpen : DEFAULT_VIEW.todayOpen,
   };
 }

@@ -38,3 +38,4 @@ Not diagrammed: markup, styling, one-line helpers, plain data holders.
 - [time API](time-api.md): how a request becomes an event, start / past entry / continue, one local day
 - [timers UI](timers-ui.md): the timers strip, its calm clock, "Stopped at…" (`stopAt`)
 - [start anywhere](start-anywhere.md): ▶ / ■ on cards and sidebar rows, the "Attach…" picker
+- [today](today.md): the Today panel, live totals, editing an entry, continue, delete and undo, a past entry

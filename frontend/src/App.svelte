@@ -1,13 +1,14 @@
 <script lang="ts">
   // Calendar view: sidebar + month calendar in one scroll area so their rows line up, the
   // "not planned yet" list on the right (06b). Board view (07) swaps the main area.
-  // The timers strip (M2 step 03) sits above both views.
+  // The timers strip (M2 step 03) sits above both views; "Today" (05) opens under it.
   import { onMount } from "svelte";
   import Board from "./lib/features/board/Board.svelte";
   import Calendar from "./lib/features/calendar/Calendar.svelte";
   import NotPlanned from "./lib/features/notplanned/NotPlanned.svelte";
   import Sidebar from "./lib/features/sidebar/Sidebar.svelte";
   import Timers from "./lib/features/timers/Timers.svelte";
+  import Today from "./lib/features/timers/Today.svelte";
   import { calendar, showMonth, showToday } from "./lib/state/calendar.svelte";
   import { theme, setTheme } from "./lib/state/theme.svelte";
   import { vault, loadVault } from "./lib/state/vault.svelte";
@@ -73,6 +74,9 @@
   {/snippet}
 
   <Timers projects={vault.data?.projects ?? []} tasks={vault.data?.tasks ?? []} />
+  {#if view.todayOpen}
+    <Today projects={vault.data?.projects ?? []} tasks={vault.data?.tasks ?? []} />
+  {/if}
 
   <div class="workspace">
     <div class="main">

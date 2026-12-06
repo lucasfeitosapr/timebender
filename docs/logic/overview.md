@@ -31,6 +31,7 @@ flowchart LR
   TAPI["/api/time/day and POSTs<br/>(lib/api/client.ts)"] <--> TS["timers state<br/>running · server clock offset"]
   TS --> TM["Timers strip<br/>above both views"]
   TS --> TT["▶ / ■ on board cards,<br/>list cards, sidebar rows"]
+  TS --> TD["Today panel<br/>entries · spent · edit"]
 ```
 
 - The vault is never written (milestone 1).

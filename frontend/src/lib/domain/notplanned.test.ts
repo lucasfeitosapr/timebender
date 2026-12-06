@@ -94,6 +94,7 @@ describe("parseViewPrefs", () => {
         listCollapsed: [],
         boardDoneOpen: false,
         boardCollapsed: [],
+        todayOpen: false,
       });
     }
   });
@@ -106,6 +107,7 @@ describe("parseViewPrefs", () => {
       listCollapsed: ["a", 1],
       boardDoneOpen: true,
       boardCollapsed: ["todo/a", null],
+      todayOpen: true,
     });
     expect(parseViewPrefs(raw)).toEqual({
       mode: "board",
@@ -114,6 +116,7 @@ describe("parseViewPrefs", () => {
       listCollapsed: ["a"],
       boardDoneOpen: true,
       boardCollapsed: ["todo/a"],
+      todayOpen: true,
     });
   });
 
@@ -124,6 +127,7 @@ describe("parseViewPrefs", () => {
       notPlanned: false,
       boardDoneOpen: false,
       boardCollapsed: [],
+      todayOpen: false,
     });
   });
 });
