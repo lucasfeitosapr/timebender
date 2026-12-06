@@ -28,6 +28,8 @@ flowchart LR
   VW -->|board view| BO
   CS["calendar state<br/>month · today"] --> CAL
   TH --> HTML["html data-theme / data-bars / data-aero"]
+  TAPI["/api/time/day and POSTs<br/>(lib/api/client.ts)"] <--> TS["timers state<br/>running · server clock offset"]
+  TS --> TM["Timers strip<br/>above both views"]
 ```
 
 - The vault is never written (milestone 1).

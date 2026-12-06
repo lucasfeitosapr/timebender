@@ -36,3 +36,4 @@ Not diagrammed: markup, styling, one-line helpers, plain data holders.
 - [docs sync](docs-sync.md): repo docs → read-only copies in the vault, what it never touches
 - [time log](time-log.md): `TimeLog.append`, the rules in `apply`, what `spent` counts
 - [time API](time-api.md): how a request becomes an event, start / past entry / continue, one local day
+- [timers UI](timers-ui.md): the timers strip, its calm clock, "Stopped at…" (`stopAt`)

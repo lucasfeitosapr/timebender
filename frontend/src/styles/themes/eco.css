@@ -57,6 +57,7 @@
   --accent: var(--eco-ocean);
   --focus-ring: var(--eco-ocean);
   --today: var(--sun-500);
+  --danger: #b3261e; /* a refused action: calm red, text only */
   --grid-line: rgb(30 90 130 / 0.1);
   --weekend: rgb(120 200 240 / 0.1);
 
