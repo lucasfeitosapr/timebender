@@ -41,9 +41,13 @@ export function sinceLabel(iso: IsoDateTime, now: Date): string {
 }
 
 /** What a timer is about: its task, else its project, else nothing yet. */
-export function entryLabel(entry: Entry): string {
+export function entryLabel(
+  entry: Entry,
+  projectTitle: (key: string) => string = (key) => key,
+): string {
   if (entry.kind === "session") return "Session";
-  return entry.task_title ?? entry.project ?? "Nothing attached yet";
+  if (entry.task_title) return entry.task_title;
+  return entry.project ? projectTitle(entry.project) : "Nothing attached yet";
 }
 
 /** The session timer apart (at most one runs); task timers oldest first. */

@@ -18,6 +18,7 @@
   import { rowTasks } from "../../domain/notplanned";
   import { view } from "../../state/view.svelte";
   import Swatch from "../../ui/Swatch.svelte";
+  import TaskTimer from "../timers/TaskTimer.svelte";
 
   interface Props {
     projects: readonly Project[];
@@ -145,6 +146,7 @@
               <Swatch {color} />
               <span class="name">{project.title}</span>
             </button>
+            <TaskTimer project={key} title={project.title} />
             <span class="count" title="{openCount} open · {list.length} total">{openCount}</span>
             <span class="grip" aria-hidden="true" title="Drag to reorder"></span>
           </div>
@@ -154,6 +156,7 @@
                 <li class="row task" class:done={task.status === "done"} title={task.title}>
                   <span class="mark" aria-hidden="true">{mark(task)}</span>
                   <span class="name">{task.title}</span>
+                  <TaskTimer taskId={task.id} title={task.title} />
                 </li>
               {/each}
             </ul>

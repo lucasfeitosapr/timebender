@@ -72,7 +72,7 @@
     <Button onclick={loadVault} disabled={vault.loading}>Reload vault</Button>
   {/snippet}
 
-  <Timers />
+  <Timers projects={vault.data?.projects ?? []} tasks={vault.data?.tasks ?? []} />
 
   <div class="workspace">
     <div class="main">
