@@ -70,13 +70,18 @@ Data: `docs/DATA-MODEL.md`, "Write-back".
 | 03 | `feat/m3-03-dates-api` | `PUT /api/vault/dates` with `If-Match` (412 when changed; the id in the body, since it holds `/`), undo endpoint, revisions in `GET /api/vault`; TS types + client mirrored | done |
 | 04 | `feat/m3-04-date-editor` | the click path (WCAG 2.5.7): set or clear a task's dates from its card or bar, keyboard reachable; "… Undo" in the strip; the vault reloads after a write | done |
 | 05 | `feat/m3-05-drag-to-day` | drag a card from "not planned yet" onto a day; a narrow bar shows its name beside it; drop length 1 day or start only, both shown to Lucas (item 35) | done |
-| 06 | `feat/m3-06-drag-bar-ends` | drag a bar's start or end, or the whole bar (length kept, item 34); keyboard equivalent on a focused bar | review |
+| 06 | `feat/m3-06-drag-bar-ends` | drag a bar's start or end, or the whole bar (length kept, item 34); keyboard equivalent on a focused bar | done |
+| 06b | `feat/m3-06b-worked-strip` | short bars and live time (item 35; Lucas, 6 dec: bumped up from Later): a "worked" strip under each bar from the time log, growing while its timer runs. Reads the time log only, writes nothing | todo |
+| 06c | `feat/m3-06c-zoom` | zoom levels: month / 2 weeks / week, a saved view pref; bars, drags and drops keep working at every level (also covers the old "week view" idea) | todo |
+| 06d | `feat/m3-06d-hour-ruler` | an hour ruler in the week (and a day) view: timer entries as blocks on the hours, growing live while running. Reads only | todo |
 | 07 | `docs/m3-07-wrap` | screenshots, docs pass, milestone review, docs sync | todo |
 
 Rules for the whole milestone: only `start` / `end` of `type: card` notes are written;
 checks run on scratch copies of the dev vault; Lucas makes the first write to his real vault.
 Answered 6 dec (items 34–35): a whole bar can be moved; a dropped task is 1 day or start
 only, picked by looking at both in step 05.
+Steps 06b–06d (Lucas, 6 dec, item 37) were moved up from Later: they read the time log and
+change how the calendar is drawn, but write nothing new to the vault.
 Not in this milestone (item 32, T15): estimate, status, `updated:`, a `spent` snapshot
 (decision 22).
 
@@ -103,8 +108,7 @@ Everything already works from the keyboard (Tab, Enter, Escape); this milestone 
 - Order: after milestone 3 and card details, unless Lucas moves it.
 
 ## Later (unordered)
-Short bars and live time (item 35): a "worked" strip under each bar from the time log,
-growing while its timer runs (next after step 05) · zoom levels (month / 2 weeks / week)
-· an hour ruler (day/week view, timer entries as blocks that grow live) ·
-Favicon (the browser asks for one; 404 today) · neon theme · week view · unify notes to `status:`
+Reorder tasks on the calendar by dragging a bar up or down (Lucas, 6 dec; today the
+sidebar does it, with drag and Alt+↑/↓) ·
+Favicon (the browser asks for one; 404 today) · neon theme · unify notes to `status:`
 · milestone review follow-ups: `docs/reviews/m1.md`, `docs/reviews/m2.md`.
