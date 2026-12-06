@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { fromDay, rangeDays, toDay } from "./dates";
 import {
+  drawnRange,
   moveAnchor,
+  nearDrawnEdge,
+  stepFrom,
+  visibleDays,
   nearEnd,
   parseZoom,
   periodWords,
@@ -62,6 +66,34 @@ describe("windowLabel", () => {
     expect(windowLabel("2weeks", zoomWindow("2weeks", d("2026-12-28")))).toBe(
       "28 Dec 2026 – 10 Jan 2027",
     );
+  });
+});
+
+describe("scrolling sideways in Week and 2 weeks", () => {
+  it("a month does not scroll; weeks show 7 or 14 days a screen", () => {
+    expect(visibleDays("month")).toBeNull();
+    expect(visibleDays("week")).toBe(7);
+    expect(visibleDays("2weeks")).toBe(14);
+  });
+
+  it("drawnRange: two screens before, three after", () => {
+    expect(iso(drawnRange(d("2026-11-30"), 7))).toEqual(["2026-11-16", "2026-12-27"]);
+  });
+
+  it("nearDrawnEdge: within half a screen of either end", () => {
+    const drawn = drawnRange(d("2026-11-30"), 7); // 16 Nov – 27 Dec
+    expect(nearDrawnEdge(d("2026-11-30"), 7, drawn)).toBe(false);
+    expect(nearDrawnEdge(d("2026-11-19"), 7, drawn)).toBe(true);
+    expect(nearDrawnEdge(d("2026-12-17"), 7, drawn)).toBe(false);
+    expect(nearDrawnEdge(d("2026-12-19"), 7, drawn)).toBe(true);
+  });
+
+  it("stepFrom: › to the next Monday's week, ‹ back to this Monday mid-week", () => {
+    expect(fromDay(stepFrom(d("2026-12-03"), "week", 1))).toBe("2026-12-07");
+    expect(fromDay(stepFrom(d("2026-12-03"), "week", -1))).toBe("2026-11-30");
+    expect(fromDay(stepFrom(d("2026-11-30"), "week", -1))).toBe("2026-11-23");
+    expect(fromDay(stepFrom(d("2026-12-03"), "2weeks", 1))).toBe("2026-12-14");
+    expect(fromDay(stepFrom(d("2026-12-03"), "2weeks", -1))).toBe("2026-11-23");
   });
 });
 

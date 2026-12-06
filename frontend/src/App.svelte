@@ -14,8 +14,8 @@
   import History from "./lib/features/timers/History.svelte";
   import Timers from "./lib/features/timers/Timers.svelte";
   import Today from "./lib/features/timers/Today.svelte";
-  import { calendar, moveCalendar, setZoom, showToday } from "./lib/state/calendar.svelte";
-  import { windowLabel, zoomWindow, ZOOMS } from "./lib/domain/zoom";
+  import { calendarLabel, moveCalendar, setZoom, showToday } from "./lib/state/calendar.svelte";
+  import { ZOOMS } from "./lib/domain/zoom";
   import { theme, setTheme } from "./lib/state/theme.svelte";
   import { vault, loadVault, startVaultRefresh } from "./lib/state/vault.svelte";
   import { setView, view } from "./lib/state/view.svelte";
@@ -30,9 +30,7 @@
     return startVaultRefresh(); // step 07: reloads by itself when notes change
   });
 
-  const shownLabel = $derived(
-    windowLabel(view.calendarZoom, zoomWindow(view.calendarZoom, calendar.anchor)),
-  );
+  const shownLabel = $derived(calendarLabel());
   const stepName = $derived(
     view.calendarZoom === "month" ? "month" : view.calendarZoom === "week" ? "week" : "two weeks",
   );
@@ -152,9 +150,17 @@
     align-items: stretch;
     max-height: calc(100vh - 150px);
     min-height: 420px;
-    overflow-y: auto; /* one scroll area: sidebar rows and calendar lanes move together */
+    /* one scroll area: sidebar rows and calendar lanes move together. Week and 2 weeks are
+       wider than the screen and scroll sideways (M3 06c); the project list stays put. */
+    overflow: auto;
+    /* the calendar places the scroll itself when it redraws days; no browser nudging */
+    overflow-anchor: none;
   }
   .layout :global(.sidebar) {
+    position: sticky;
+    left: 0;
+    z-index: 6;
+    background: var(--surface-content);
     border-right: 1px solid var(--grid-line);
   }
   .note {

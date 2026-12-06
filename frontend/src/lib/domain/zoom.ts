@@ -63,6 +63,40 @@ export function nearEnd(col: number, days: number): boolean {
   return col >= days - Math.max(2, Math.floor(days / 4));
 }
 
+// --- Scrolling sideways in Week and 2 weeks (Lucas, 6 dec: "keep seeing the days ahead") ---
+// The calendar draws SCREENS screens of days and re-centres when the view nears an edge,
+// so scrolling never runs out. A month fits the screen and does not scroll.
+
+/** Days on one screen: 7 or 14; null for a month (no sideways scrolling). */
+export function visibleDays(zoom: Zoom): number | null {
+  return zoom === "week" ? 7 : zoom === "2weeks" ? 14 : null;
+}
+
+/** Screens of days drawn: two before the one asked for, three after. */
+export const SCREENS = 6;
+
+/** The days drawn so that `first` (the first day on screen) sits two screens in. */
+export function drawnRange(first: number, visible: number): DayWindow {
+  return { first: first - 2 * visible, last: first + (SCREENS - 2) * visible - 1 };
+}
+
+/** The screen starting at `first` is within half a screen of the drawn range's ends. */
+export function nearDrawnEdge(first: number, visible: number, drawn: DayWindow): boolean {
+  return first < drawn.first + visible / 2 || first + visible > drawn.last + 1 - visible / 2;
+}
+
+const mondayOf = (day: number): number => day - weekday(day);
+
+/**
+ * ‹ / › from wherever the view was scrolled to: forward to the next week (or two) starting
+ * on a Monday; back to this week's Monday when the view starts mid-week, else the one before.
+ */
+export function stepFrom(first: number, zoom: Zoom, n: number): number {
+  const weeks = zoom === "2weeks" ? 2 : 1;
+  if (n > 0) return mondayOf(first) + 7 * weeks * n;
+  return mondayOf(first - 1) - 7 * (weeks * -n - 1);
+}
+
 export function parseZoom(v: unknown): Zoom {
   return v === "week" || v === "2weeks" ? v : "month";
 }

@@ -7,10 +7,19 @@
   import type { Project, Task } from "../../api/types";
   import { layoutTask, type TaskLayout } from "../../domain/bars";
   import { rangeDays, toDay } from "../../domain/dates";
-  import { nearEnd, periodWords, windowLabel, zoomWindow } from "../../domain/zoom";
+  import {
+    drawnRange,
+    nearDrawnEdge,
+    nearEnd,
+    periodWords,
+    SCREENS,
+    visibleDays,
+    zoomWindow,
+  } from "../../domain/zoom";
+  import { tick, untrack } from "svelte";
   import { groupByProject } from "../../domain/group";
   import { isResting, orderProjects, pinColor } from "../../domain/sidebar";
-  import { calendar } from "../../state/calendar.svelte";
+  import { calendar, calendarLabel } from "../../state/calendar.svelte";
   import { dates, openDates, setTaskDates, TASK_MIME } from "../../state/dates.svelte";
   import { dayDelta, dragDates, keyStep, type DragMode } from "../../domain/resize";
   import { colAt, dropDates, labelCarry, labelWidth } from "../../domain/drop";
@@ -31,8 +40,112 @@
 
   let { projects, tasks }: Props = $props();
 
-  const shown = $derived(zoomWindow(view.calendarZoom, calendar.anchor));
+  // --- step 06c: Week and 2 weeks scroll sideways (Lucas, 6 dec) ---
+  // They draw SCREENS screens of days, one screen = the visible width, and re-centre near an
+  // edge, so scrolling never runs out. The scroll area is the parent `.layout` (App): it
+  // scrolls the rows too, so the day header and the project list stay sticky.
+  const visible = $derived(visibleDays(view.calendarZoom));
+  let drawnFirst: number | null = $state(null);
+  const shown = $derived.by(() => {
+    if (visible === null) return zoomWindow(view.calendarZoom, calendar.anchor);
+    const first =
+      drawnFirst ?? drawnRange(zoomWindow(view.calendarZoom, calendar.anchor).first, visible).first;
+    return { first, last: first + SCREENS * visible - 1 };
+  });
   const days = $derived(rangeDays(shown.first, shown.last));
+  let section: HTMLElement | undefined = $state();
+  /** Pixels per day while scrolling sideways; 0 for a month (it fits the screen). */
+  let col = $state(0);
+  /** Where to scroll once the days are drawn: a (fractional) day at the screen's left. */
+  let pending: { day: number; smooth: boolean } | null = $state(null);
+
+  $effect(() => {
+    const sec = section;
+    const scroller = sec?.parentElement;
+    const v = visible;
+    if (!sec || !scroller || v === null) {
+      col = 0;
+      return;
+    }
+    const measure = (): void => {
+      const list = sec.previousElementSibling as HTMLElement | null; // the project list
+      const next = Math.max(0, (scroller.clientWidth - (list?.offsetWidth ?? 0)) / v);
+      if (next === col) return;
+      // The width changed (a panel opened, the window was resized): keep the same day at
+      // the screen's left, unless a scroll is already on its way.
+      const was = untrack(() => col);
+      const first = untrack(() => drawnFirst);
+      if (was > 0 && first !== null && untrack(() => pending) === null) {
+        pending = { day: first + scroller.scrollLeft / was, smooth: false };
+      }
+      col = next;
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(scroller);
+    return () => ro.disconnect();
+  });
+
+  // ‹ › Today and a new zoom: scroll to the anchor's window (smoothly when it is drawn).
+  $effect(() => {
+    void calendar.jump;
+    const v = visible;
+    const zoom = view.calendarZoom;
+    const anchor = calendar.anchor;
+    untrack(() => {
+      if (v === null) {
+        drawnFirst = null;
+        calendar.visibleFirst = null;
+        section?.parentElement?.scrollTo({ left: 0 });
+        return;
+      }
+      const target = zoomWindow(zoom, anchor).first;
+      const drawn =
+        drawnFirst === null ? null : { first: drawnFirst, last: drawnFirst + SCREENS * v - 1 };
+      if (drawn && !nearDrawnEdge(target, v, drawn)) {
+        pending = { day: target, smooth: true };
+      } else {
+        drawnFirst = drawnRange(target, v).first;
+        pending = { day: target, smooth: false };
+      }
+      calendar.visibleFirst = target;
+    });
+  });
+
+  $effect(() => {
+    const p = pending;
+    const c = col;
+    const first = shown.first;
+    const scroller = section?.parentElement;
+    if (!p || c <= 0 || !scroller || visible === null) return;
+    // After the new days and width are on the page, or the browser clamps the scroll.
+    void tick().then(() => {
+      if (pending !== p) return; // a newer one came in
+      scroller.scrollTo({ left: (p.day - first) * c, behavior: p.smooth ? "smooth" : "instant" });
+      pending = null;
+    });
+  });
+
+  // While scrolling: say what is on screen; near an edge, draw more around it.
+  $effect(() => {
+    const scroller = section?.parentElement;
+    const v = visible;
+    if (!scroller || v === null) return;
+    const onScroll = (): void => {
+      if (col <= 0 || drawnFirst === null) return;
+      const at = drawnFirst + scroller.scrollLeft / col;
+      const first = Math.round(at);
+      calendar.visibleFirst = first;
+      if (pending) return;
+      const drawn = { first: drawnFirst, last: drawnFirst + SCREENS * v - 1 };
+      if (nearDrawnEdge(first, v, drawn)) {
+        drawnFirst = drawnRange(first, v).first;
+        pending = { day: at, smooth: false };
+      }
+    };
+    scroller.addEventListener("scroll", onScroll, { passive: true });
+    return () => scroller.removeEventListener("scroll", onScroll);
+  });
   const span = $derived({ first: days[0]?.day ?? 0, last: days.at(-1)?.day ?? 0 });
   const today = $derived(toDay(calendar.today) ?? 0);
   const todayCol = $derived(today >= span.first && today <= span.last ? today - span.first : -1);
@@ -67,7 +180,7 @@
   const anyDated = $derived(tasks.some((t) => t.start !== null || t.end !== null));
 
   // step 06c: what is shown ("December 2026", "30 Nov – 6 Dec 2026")
-  const monthName = $derived(windowLabel(view.calendarZoom, shown));
+  const monthName = $derived(calendarLabel());
   const weekday = (n: number): string => ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"][n] ?? "";
   const short = (iso: string | null): string =>
     iso
@@ -255,7 +368,10 @@
 />
 
 <section
+  bind:this={section}
   class="calendar"
+  class:scrolls={visible !== null}
+  style:width={visible !== null && col > 0 ? `${days.length * col}px` : null}
   class:dragging-bar={press?.moved}
   aria-label="Calendar, {monthName}"
   style:--days={days.length}
@@ -440,12 +556,16 @@
     min-width: 0;
     font-size: var(--text-sm);
   }
+  /* step 06c: Week / 2 weeks are wider than the screen; the scroll area moves sideways */
+  .calendar.scrolls {
+    flex: none;
+  }
   .head {
     position: sticky;
     top: 0;
     z-index: 3;
     display: grid;
-    grid-template-columns: repeat(var(--days), 1fr);
+    grid-template-columns: repeat(var(--days), minmax(0, 1fr));
     height: 46px;
     border-bottom: 1px solid var(--grid-line);
     background: var(--gloss), color-mix(in srgb, var(--surface-content) 92%, var(--accent));

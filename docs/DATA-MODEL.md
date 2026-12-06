@@ -306,7 +306,12 @@ vault never creates it. The frontend's `putDates` / `undoWrite` (`lib/api/client
 - The calendar shows a **month** (the default), **2 weeks** or a **week**: buttons next to
   ‹ ›, saved as a view pref. Weeks run Monday to Sunday, like History; 2 weeks is the week
   in view and the next.
-- ‹ › move by the zoom's own step (a month, two weeks, a week); the label says what is shown
+- **Week and 2 weeks scroll sideways** (Lucas, 6 dec: "keep seeing the days ahead"): one
+  screen holds 7 or 14 days; trackpad, Shift+wheel or the scrollbar move on, with no end
+  (six screens are drawn and re-centred near an edge). The project list stays pinned on the
+  left and the day header on top. A month fits the screen and does not scroll.
+- ‹ › move by the zoom's own step (a month, two weeks, a week); after a scroll, › goes to the
+  next Monday and ‹ back to this week's Monday. The label always says what is on screen
   ("December 2026", "30 Nov – 6 Dec 2026"). Today goes back to today.
 - Changing zoom stays on today when today was in view, else on the first day that was.
 - The day shown is not saved: the calendar always opens on today, at the saved zoom.
@@ -315,7 +320,10 @@ vault never creates it. The frontend's `putDates` / `undoWrite` (`lib/api/client
   "this week" / "these two weeks"). Hints near the right edge flip to the left.
 - Checked 6 dec on 8768/5181 with scratch data: week and 2-week windows and labels, ‹ ›,
   Month from a later fortnight, Today, a one-column bar drag in week view (+1 day) and
-  Undo, a card dropped on Thursday in week view, the zoom kept after a reload.
+  Undo, a card dropped on Thursday in week view, the zoom kept after a reload. Scrolling:
+  label = first day on screen after scrolls, re-centring into February and back, ‹ › and
+  Today after a scroll, Month ↔ Week ↔ 2 weeks landing on the right week, a panel opening
+  without moving the days, a bar drag in a scrolled week.
 
 ## Time entries (milestone 2; built in step 01: `backend/timebender/store/`)
 TimeBender's own data, not the vault's. Decisions (vault foundation note): 16, 17, 19–25.
