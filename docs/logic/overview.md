@@ -30,6 +30,7 @@ flowchart LR
   TH --> HTML["html data-theme / data-bars / data-aero"]
   TAPI["/api/time/day and POSTs<br/>(lib/api/client.ts)"] <--> TS["timers state<br/>running · server clock offset"]
   TS --> TM["Timers strip<br/>above both views"]
+  TS --> TT["▶ / ■ on board cards,<br/>list cards, sidebar rows"]
 ```
 
 - The vault is never written (milestone 1).

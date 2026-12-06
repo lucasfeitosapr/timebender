@@ -74,6 +74,13 @@ describe("entryLabel", () => {
     expect(entryLabel(entry())).toBe("Nothing attached yet");
   });
 
+  it("shows a project by its title when given one", () => {
+    const titles = new Map([["kitchen", "Home · kitchen"]]);
+    expect(entryLabel(entry({ project: "kitchen" }), (k) => titles.get(k) ?? k)).toBe(
+      "Home · kitchen",
+    );
+  });
+
   it("calls the session timer by its name", () => {
     expect(entryLabel(entry({ kind: "session" }))).toBe("Session");
   });

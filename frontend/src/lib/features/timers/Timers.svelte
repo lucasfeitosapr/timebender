@@ -1,10 +1,14 @@
 <!-- Running timers (milestone 2, step 03): a strip above both views. The session timer
      first (at most one), then every running task timer, oldest first. Calm: "since 09:14 ·
      1 h 5 min", updated every 15 s, no ticking seconds. Stop now, or "Stopped at…" for a
-     forgotten one. Diagram: docs/logic/timers-ui.md -->
+     forgotten one. Step 04: "Attach…" puts a task or a project on a running timer (or takes
+     it off); the dot takes the project colour. Diagrams: docs/logic/timers-ui.md,
+     docs/logic/start-anywhere.md -->
 <script lang="ts">
   import { onMount } from "svelte";
-  import type { Entry } from "../../api/types";
+  import type { Entry, Project, Task } from "../../api/types";
+  import { attachGroups, bodyOf, choiceOf } from "../../domain/attach";
+  import { orderProjects, pinColor } from "../../domain/sidebar";
   import {
     elapsedSeconds,
     entryLabel,
@@ -13,7 +17,9 @@
     splitRunning,
     stopAt,
   } from "../../domain/timers";
+  import { sidebar } from "../../state/sidebar.svelte";
   import {
+    attachTimer,
     clearTimerError,
     loadTimers,
     serverNow,
@@ -24,23 +30,51 @@
   } from "../../state/timers.svelte";
   import Button from "../../ui/Button.svelte";
 
+  interface Props {
+    projects?: readonly Project[];
+    tasks?: readonly Task[];
+  }
+
+  let { projects = [], tasks = [] }: Props = $props();
+
   const TICK_MS = 15_000;
+
+  const titles = $derived(new Map(projects.map((p) => [p.key, p.title])));
+  const projectTitle = (key: string): string => titles.get(key) ?? key;
+  const order = $derived(
+    orderProjects(
+      projects.map((p) => p.key),
+      sidebar.order,
+    ),
+  );
+  const dotColor = (e: Entry): string | undefined =>
+    e.kind === "task" && e.project ? pinColor(sidebar.pins.projects[e.project]) : undefined;
 
   const split = $derived(splitRunning(timers.day?.running ?? []));
   const now = $derived(new Date(serverNow()));
 
-  // "Stopped at…": one entry at a time gets the time field.
-  let editing: string | null = $state(null);
+  // "Stopped at…" or "Attach…": one entry at a time gets the field.
+  let editing: { id: string; what: "stop" | "attach" } | null = $state(null);
   let stopText = $state("");
   let stopError: string | null = $state(null);
 
   const pad = (n: number): string => String(n).padStart(2, "0");
 
   function openStopAt(e: Entry): void {
-    editing = e.id;
+    editing = { id: e.id, what: "stop" };
     stopText = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
     stopError = null;
     clearTimerError();
+  }
+
+  function openAttach(e: Entry): void {
+    editing = { id: e.id, what: "attach" };
+    stopError = null;
+    clearTimerError();
+  }
+
+  async function saveAttach(e: Entry, choice: string): Promise<void> {
+    if (await attachTimer(e.id, bodyOf(choice))) closeStopAt();
   }
 
   function closeStopAt(): void {
@@ -80,12 +114,39 @@
     class:session={e.kind === "session"}
     class:loose={e.kind === "task" && !e.task_id && !e.project}
   >
-    <span class="dot" aria-hidden="true"></span>
-    <span class="what" title={e.note ?? undefined}>{entryLabel(e)}</span>
+    <span class="dot" aria-hidden="true" style:--dot={dotColor(e)}></span>
+    <span class="what" title={e.note ?? undefined}>{entryLabel(e, projectTitle)}</span>
+    {#if e.task_title && e.project}
+      <span class="proj">{projectTitle(e.project)}</span>
+    {/if}
     <span class="since">
       since {sinceLabel(e.start, now)} · {formatDuration(elapsedSeconds(e, now.getTime()))}
     </span>
-    {#if editing === e.id}
+    {#if editing?.id === e.id && editing.what === "attach"}
+      <span class="attach">
+        <label>
+          <span class="sr-only">Attach to</span>
+          <select
+            value={choiceOf(e)}
+            disabled={timers.busy}
+            onchange={(ev) => saveAttach(e, ev.currentTarget.value)}
+          >
+            <option value="none">Nothing attached</option>
+            {#each attachGroups(order, tasks, titles, e.task_id) as g (g.key ?? "")}
+              <optgroup label={g.title}>
+                {#if g.key}
+                  <option value="project:{g.key}">Just the project</option>
+                {/if}
+                {#each g.tasks as t (t.id)}
+                  <option value="task:{t.id}">{t.title}</option>
+                {/each}
+              </optgroup>
+            {/each}
+          </select>
+        </label>
+        <Button onclick={closeStopAt}>Cancel</Button>
+      </span>
+    {:else if editing?.id === e.id}
       <form
         class="stop-at"
         onsubmit={(ev) => {
@@ -104,6 +165,11 @@
     {:else}
       <Button disabled={timers.busy} onclick={() => stopTimer(e.id)}>Stop</Button>
       <button type="button" class="link" onclick={() => openStopAt(e)}>Stopped at…</button>
+      {#if e.kind === "task"}
+        <button type="button" class="link" onclick={() => openAttach(e)}>
+          {e.task_id || e.project ? "Change…" : "Attach…"}
+        </button>
+      {/if}
     {/if}
   </li>
 {/snippet}
@@ -166,8 +232,8 @@
     height: 8px;
     flex: none;
     border-radius: 50%;
-    background: var(--accent);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+    background: var(--dot, var(--accent));
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--dot, var(--accent)) 22%, transparent);
   }
   .session .dot {
     background: var(--text-on-glass);
@@ -185,6 +251,32 @@
     font-weight: 400;
     font-style: italic;
     color: var(--text-muted);
+  }
+  .proj {
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+  }
+  .attach {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+  select {
+    max-width: 22em;
+    font: inherit;
+    padding: 2px 4px;
+    color: var(--text-ink);
+    background: var(--surface-content);
+    border: 1px solid var(--button-border);
+    border-radius: var(--radius-sm);
+  }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
   .since {
     color: var(--text-muted);

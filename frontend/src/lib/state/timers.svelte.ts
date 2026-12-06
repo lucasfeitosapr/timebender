@@ -1,7 +1,7 @@
 // Running timers (step 03). Components read from here; only this module calls the time API.
 // The server's "now" sets a clock offset, so elapsed times tick locally without polling.
-import { ApiError, getTimeDay, startEntry, stopEntry } from "../api/client";
-import type { EntryKind, IsoDateTime, TimeDay } from "../api/types";
+import { ApiError, attachEntry, getTimeDay, startEntry, stopEntry } from "../api/client";
+import type { AttachBody, EntryKind, IsoDateTime, TimeDay } from "../api/types";
 import { todayIso } from "../domain/dates";
 
 interface TimersState {
@@ -63,9 +63,19 @@ async function act(run: () => Promise<unknown>): Promise<boolean> {
   }
 }
 
-/** Start now with nothing attached (attach comes in step 04), or the session timer. */
+/** Start now with nothing attached, or the session timer. */
 export function startTimer(kind: EntryKind): Promise<boolean> {
   return act(() => startEntry({ kind }));
+}
+
+/** Start now on a task (▶ on a card or a sidebar row, step 04). */
+export function startOnTask(taskId: string): Promise<boolean> {
+  return act(() => startEntry({ task_id: taskId }));
+}
+
+/** Attach a task or a project to a timer, or detach (an empty body). */
+export function attachTimer(id: string, body: AttachBody): Promise<boolean> {
+  return act(() => attachEntry(id, body));
 }
 
 /** Stop now, or at an earlier instant ("stopped at…"). */

@@ -9,6 +9,7 @@
   import { sidebar } from "../../state/sidebar.svelte";
   import { setView, toggleBoardGroup, view } from "../../state/view.svelte";
   import Swatch from "../../ui/Swatch.svelte";
+  import TaskTimer from "../timers/TaskTimer.svelte";
 
   interface Props {
     projects: readonly Project[];
@@ -104,6 +105,7 @@
                       {#if col.status === "other" && t.status_raw}
                         <span class="chip">{t.status_raw}</span>
                       {/if}
+                      <TaskTimer taskId={t.id} title={t.title} />
                     </li>
                   {/each}
                 </ul>

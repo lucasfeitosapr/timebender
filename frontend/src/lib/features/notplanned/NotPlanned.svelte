@@ -9,6 +9,7 @@
   import { sidebar } from "../../state/sidebar.svelte";
   import { toggleListProject, view } from "../../state/view.svelte";
   import Swatch from "../../ui/Swatch.svelte";
+  import TaskTimer from "../timers/TaskTimer.svelte";
 
   interface Props {
     projects: readonly Project[];
@@ -75,6 +76,7 @@
                   {#if t.updated}<span class="edited">edited {short(t.updated)}</span>{/if}
                 </span>
                 {#if t.status_raw}<span class="chip">{t.status_raw}</span>{/if}
+                <TaskTimer taskId={t.id} title={t.title} />
               </li>
             {/each}
           </ul>
