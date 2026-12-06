@@ -58,6 +58,7 @@ timebender/
       api/          app.py · schemas.py · time.py             (HTTP shell)
       store/        time log: SQLite event log, events → entries (milestone 2)
       config.py     vault path, port, data folder (milestone 2)
+      launch.py     double-click start: build if needed, start once, open the page
       docs_sync.py  dev tool: repo docs → read-only copies in the vault
     tests/
       fixtures/example-vault/   small vault of edge cases, for parser tests
@@ -73,6 +74,9 @@ timebender/
       lib/theme/     theme prefs (validated, saved)
       lib/ui/        primitives: GlassWindow, Panel, Button, ButtonGroup, Swatch, ProjectBar
       styles/        primitives.css · base.css · themes/eco.css · themes/neon.css (later)
+  scripts/
+    make-shortcut.ps1  desktop shortcut to TimeBender.cmd (run once)
+  TimeBender.cmd    the launcher: runs `python -m timebender.launch` from backend/.venv
   docs/
     logic/         Mermaid diagrams: what the code intends
     prototypes/    design prototypes (HTML)
@@ -100,5 +104,7 @@ timebender/
 - Backend: `uvicorn --reload` on `127.0.0.1:8765`.
 - Frontend: `vite` dev server with a proxy `/api → 127.0.0.1:8765`.
 - Build: `vite build` → backend serves `frontend/dist`.
+- Daily use: `TimeBender.cmd` (or its desktop shortcut) rebuilds when a frontend source is
+  newer than the build, starts the backend on 8765 and opens the page.
 - Install runs on Lucas's Windows machine (`node_modules` and `.venv` are per-OS;
   never copy them between the VM and Windows).

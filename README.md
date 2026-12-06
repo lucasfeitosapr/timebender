@@ -28,6 +28,16 @@ Status: milestone 1 (read-only calendar + board) complete, in review (5 dec). Ne
 
 Screenshots use the invented example vault (`examples/dev-vault`). More in `docs/screenshots/`.
 
+## Start it with a double-click
+After the first-time setup below, make a desktop shortcut once:
+```powershell
+powershell -ExecutionPolicy Bypass -File scriptsmake-shortcut.ps1 -Vault "C:path	oault"
+```
+Double-click **TimeBender** on the desktop: it builds the page if the code changed, starts
+the server in a minimized window and opens 127.0.0.1:8765. Close that window to stop it.
+Double-clicking again while it runs just opens the page. `TimeBender.cmd --vault "…"` in the
+repo folder does the same without a shortcut.
+
 ## Run it (Windows, PowerShell)
 First time only:
 ```powershell

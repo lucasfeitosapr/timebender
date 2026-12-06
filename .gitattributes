@@ -4,3 +4,7 @@
 *.jpg binary
 *.ico binary
 *.woff2 binary
+# Windows scripts keep CRLF: cmd.exe can misread batch files with LF endings.
+*.cmd text eol=crlf
+*.bat text eol=crlf
+*.ps1 text eol=crlf
