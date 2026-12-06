@@ -144,18 +144,25 @@ note (forum reports: it usually merges, sometimes shows old text until reopened)
 Editing only the date lines keeps Lucas's notes exactly as he wrote them, with no new
 dependency.
 
-**The edit** (step 01, pure): works on the note's text, inside the first `---` block.
+**The edit** (step 01, pure: `vault/edit.py`, `set_dates`): works on the note's text,
+inside the first `---` block. A request names both dates; each is a date or "none".
 
 | Asked | Frontmatter has the key | Result |
 |---|---|---|
-| set a date | yes, once, one line | that line's value replaced, same quoting style |
-| set a date | no | a line added: after the other date key if there is one, else at the end of the block |
+| set a date | yes, once, a plain date or empty | only the date replaced: quotes, spacing, a trailing `# comment` kept |
+| set a date | no | a line added: `start` just before `end`, `end` just after `start`, else at the end of the block |
 | clear a date | yes | that line removed |
 | clear a date | no | nothing to do, no write |
-| anything | twice, indented, or a multi-line value | refused, the note is not touched |
+| anything | twice, indented (inside another property), or not a plain date (a block, a list, a time, words) | refused, the note is not touched |
 
 Line endings (LF or CRLF) and a leading BOM are kept. `end` before `start` is refused
-before any write (the reader would drop it, see "Parsing rules").
+(the reader would drop it, see "Parsing rules"); a one-day task (`start` = `end`) is fine.
+Before returning, the new text is read again: the dates must be the ones asked and every
+other property must read the same, or the edit is refused (`verify-failed`).
+Each refusal has a stable reason (`no-frontmatter`, `bad-frontmatter`, `end-before-start`,
+`duplicate-key`, `nested-key`, `complex-value`, `verify-failed`) and a calm sentence for the page.
+Checked 6 dec, in memory only: every card of the dev vault (14) and the real vault (30) takes
+dates, changes them, and comes back byte for byte when they are cleared again.
 
 **The write** (step 02):
 1. `GET /api/vault` gives each task a `rev`: a hash of the note's bytes.
