@@ -229,6 +229,22 @@ Writes go one at a time. The journal opens per request in the data folder, so re
 vault never creates it. The frontend's `putDates` / `undoWrite` (`lib/api/client.ts`) raise
 `ApiError` with `.reason` and the message as `.detail`. Diagram: `docs/logic/dates-api.md`.
 
+### The editor (step 04: `frontend/src/lib/features/dates/`, rules in `lib/domain/dateedit.ts`)
+- **Where:** every bar on the calendar is a button; cards (board, "not planned yet") and
+  sidebar task rows have a small calendar button next to ▶. All open one dialog (native
+  `<dialog>`: keyboard, Escape, focus back to the opener). No drag needed (WCAG 2.5.7).
+- **What:** Start and End date inputs, each with Remove; "One day" copies the start into the
+  end. Empty = no date. Checked on the page with the backend's rules (a real day, end not
+  before start), so a refusal from the server is rare. Same dates as now → nothing written.
+- **Based on what was shown:** the dialog keeps the note's `rev` from when it opened. If the
+  note changed meanwhile, the server says `changed`; the page reloads the vault, keeps what
+  was typed, and the next Save is based on the note as it is now.
+- **After a write:** the vault reloads, and a line under the timers strip says what changed,
+  with Undo (no "are you sure?" first). Undo is refused calmly if the note was edited since.
+- Checked 6 dec on a scratch copy of the dev vault (8768/5181): set, undo (exact bytes back),
+  a note edited while the dialog was open (refused, then saved; the hand-added line kept),
+  keyboard only (Enter on a bar, Escape back to it).
+
 ## Time entries (milestone 2; built in step 01: `backend/timebender/store/`)
 TimeBender's own data, not the vault's. Decisions (vault foundation note): 16, 17, 19–25.
 

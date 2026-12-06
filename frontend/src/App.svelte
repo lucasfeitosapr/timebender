@@ -3,9 +3,12 @@
   // "not planned yet" list on the right (06b). Board view (07) swaps the main area.
   // The timers strip (M2 step 03) sits above every view; "Today" (05) opens under it.
   // History (M2 06b) is a third view: weeks or months of time, summed.
+  // Dates (M3 04): one editor dialog for every view, its "… Undo" line under the timers.
   import { onMount } from "svelte";
   import Board from "./lib/features/board/Board.svelte";
   import Calendar from "./lib/features/calendar/Calendar.svelte";
+  import DateEditor from "./lib/features/dates/DateEditor.svelte";
+  import DatesStrip from "./lib/features/dates/DatesStrip.svelte";
   import NotPlanned from "./lib/features/notplanned/NotPlanned.svelte";
   import Sidebar from "./lib/features/sidebar/Sidebar.svelte";
   import History from "./lib/features/timers/History.svelte";
@@ -82,6 +85,8 @@
   {/snippet}
 
   <Timers projects={vault.data?.projects ?? []} tasks={vault.data?.tasks ?? []} />
+  <DatesStrip />
+  <DateEditor />
   {#if view.todayOpen}
     <Today projects={vault.data?.projects ?? []} tasks={vault.data?.tasks ?? []} />
   {/if}

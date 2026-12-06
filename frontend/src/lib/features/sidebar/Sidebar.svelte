@@ -18,6 +18,7 @@
   import { rowTasks } from "../../domain/notplanned";
   import { view } from "../../state/view.svelte";
   import Swatch from "../../ui/Swatch.svelte";
+  import DatesButton from "../dates/DatesButton.svelte";
   import TaskTimer from "../timers/TaskTimer.svelte";
 
   interface Props {
@@ -156,6 +157,7 @@
                 <li class="row task" class:done={task.status === "done"} title={task.title}>
                   <span class="mark" aria-hidden="true">{mark(task)}</span>
                   <span class="name">{task.title}</span>
+                  <DatesButton {task} />
                   <TaskTimer taskId={task.id} title={task.title} />
                 </li>
               {/each}

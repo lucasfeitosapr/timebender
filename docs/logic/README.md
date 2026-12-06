@@ -45,4 +45,5 @@ Not diagrammed: markup, styling, one-line helpers, plain data holders.
 - [date edit](date-edit.md): `set_dates`, changing only a note's `start:` / `end:` lines, what is refused
 - [safe write](safe-write.md): `write_dates` / `undo_write`, revision check, journal, temp file + `os.replace`
 - [dates API](dates-api.md): `PUT /api/vault/dates` with If-Match, undo, where a task's `rev` comes from
+- [date editor](date-editor.md): the click path to a task's dates, the strip's Undo, a refusal and its retry
 - [history](history.md): the History tab (week or month, project filter, per-day bars), `/range`, pinned timers in the strip
