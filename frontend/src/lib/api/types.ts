@@ -89,6 +89,19 @@ export interface TimeDay {
   spent: Spent;
 }
 
+/** A copy of the time log (step 08); `created` is the machine's wall clock, no zone. */
+export interface Backup {
+  name: string;
+  size: number;
+  created: string;
+}
+
+export interface Backups {
+  /** Newest first. */
+  backups: Backup[];
+  keep_days: number;
+}
+
 /** Several local days (step 06b, History): `start` to `end`, both included. */
 export interface TimeRange {
   start: IsoDate;

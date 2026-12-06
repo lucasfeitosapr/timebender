@@ -1,6 +1,8 @@
 // The only module that talks HTTP (docs/ARCHITECTURE.md, rule 2).
 import type {
   AttachBody,
+  Backup,
+  Backups,
   Entry,
   Health,
   IsoDate,
@@ -85,6 +87,26 @@ export function getTimeRange(
 ): Promise<TimeRange> {
   const q = new URLSearchParams({ start, end, tz_offset: String(tzOffset) });
   return getJson<TimeRange>(`/api/time/range?${q.toString()}`, fetchFn);
+}
+
+// --- Backups and export (step 08) ---
+
+export function getBackups(fetchFn: Fetch = fetch): Promise<Backups> {
+  return getJson<Backups>("/api/time/backups", fetchFn);
+}
+
+export function backUpNow(fetchFn: Fetch = fetch): Promise<Backup> {
+  return postJson<Backup>("/api/time/backups", {}, fetchFn);
+}
+
+/** Where the CSV of a range (or of everything, with no range) downloads from. */
+export function exportCsvUrl(
+  range: { start: IsoDate; end: IsoDate } | null,
+  tzOffset: number,
+): string {
+  const q = new URLSearchParams(range ? { start: range.start, end: range.end } : {});
+  q.set("tz_offset", String(tzOffset));
+  return `/api/time/export.csv?${q.toString()}`;
 }
 
 /** The vault's current fingerprint; cheap, asked every few seconds (step 07). */

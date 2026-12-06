@@ -10,7 +10,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from timebender.api.app import create_app
-from timebender.config import Settings
+from timebender.config import ConfigError, Settings
 
 EXAMPLE = Path(__file__).parent / "fixtures" / "example-vault"
 TASK = "cards/garden/plant-tomatoes.md"  # title "Plant tomatoes", project "garden"
@@ -266,3 +266,63 @@ def test_range_refuses_an_end_before_the_start_or_a_huge_span(client: TestClient
     for a, b in [("2026-12-06", "2026-11-30"), ("2020-01-01", "2026-12-06")]:
         res = client.get("/api/time/range", params={"start": a, "end": b})
         assert res.status_code == 422
+
+
+# --- Backups and CSV export (step 08) -------------------------------------------------------
+
+
+def test_backups_daily_and_on_demand(client: TestClient, clock: Clock, tmp_path: Path) -> None:
+    assert client.get("/api/time/backups").json() == {"backups": [], "keep_days": 14}
+    assert client.post("/api/time/backups").status_code == 409  # nothing recorded yet
+    start(client, note="x")  # creates the log: no copy yet, there was nothing before
+    listed = client.get("/api/time/backups").json()["backups"]
+    assert len(listed) == 1  # the day's copy, made the first time the log was used today
+    assert set(listed[0]) == {"name", "size", "created"}
+    made = client.post("/api/time/backups")
+    assert made.status_code == 200
+    clock.advance(hours=1)
+    client.get("/api/time/day", params={"date": "2026-12-05"})
+    assert len(client.get("/api/time/backups").json()["backups"]) == 2  # still one daily
+    clock.advance(days=1)
+    client.get("/api/time/day", params={"date": "2026-12-06"})
+    assert len(client.get("/api/time/backups").json()["backups"]) == 3
+    assert len(list((tmp_path / "data" / "backups").glob("timebender-*.db"))) == 3
+
+
+def test_backups_folder_can_be_moved(tmp_path: Path, clock: Clock) -> None:
+    settings = Settings.build(EXAMPLE, data=tmp_path / "data", backups=tmp_path / "elsewhere")
+    client = TestClient(create_app(settings, clock=clock))
+    start(client, note="x")
+    assert client.post("/api/time/backups").status_code == 200
+    assert len(list((tmp_path / "elsewhere").glob("*.db"))) >= 1
+
+
+def test_backups_never_inside_the_vault(tmp_path: Path) -> None:
+    with pytest.raises(ConfigError):
+        Settings.build(EXAMPLE, data=tmp_path / "data", backups=EXAMPLE / "backups")
+
+
+def test_export_csv(client: TestClient, clock: Clock) -> None:
+    start(client, task_id=TASK, start="2026-12-05T09:00:00Z", stop="2026-12-05T10:00:00Z")
+    start(client, note="old", start="2026-11-20T09:00:00Z", stop="2026-11-20T09:30:00Z")
+    res = client.get("/api/time/export.csv", params={"start": "2026-11-30", "end": "2026-12-06"})
+    assert res.status_code == 200
+    assert res.headers["content-type"].startswith("text/csv")
+    assert (
+        'filename="timebender-2026-11-30-to-2026-12-06.csv"' in res.headers["content-disposition"]
+    )
+    lines = res.content.decode("utf-8-sig").splitlines()
+    assert lines[0].startswith("date,start,stop,minutes")
+    assert len(lines) == 2 and "Plant tomatoes" in lines[1]
+    everything = client.get("/api/time/export.csv")
+    assert everything.content.decode("utf-8-sig").count("\n") == 3
+    assert 'filename="timebender-all.csv"' in everything.headers["content-disposition"]
+
+
+def test_export_csv_bad_ranges(client: TestClient) -> None:
+    only_start = client.get("/api/time/export.csv", params={"start": "2026-12-01"})
+    assert only_start.status_code == 422
+    backwards = client.get(
+        "/api/time/export.csv", params={"start": "2026-12-02", "end": "2026-12-01"}
+    )
+    assert backwards.status_code == 422

@@ -118,6 +118,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--vault", required=True, help="path to the Obsidian vault (read-only)")
     parser.add_argument("--port", type=int, default=DEFAULT_PORT)
     parser.add_argument("--data", help="TimeBender's own data folder (default: app data)")
+    parser.add_argument("--backups", help="where time log backups go (default: in --data)")
     parser.add_argument("--no-browser", action="store_true", help="don't open the page")
     args = parser.parse_args(argv)
 
@@ -147,6 +148,8 @@ def main(argv: list[str] | None = None) -> int:
     server_args = ["--vault", args.vault, "--port", str(args.port)]
     if args.data:
         server_args += ["--data", args.data]
+    if args.backups:
+        server_args += ["--backups", args.backups]
     return server.main(server_args)
 
 

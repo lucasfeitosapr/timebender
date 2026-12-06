@@ -29,6 +29,7 @@ def default_data_dir(env: Mapping[str, str] | None = None) -> Path:
 class Settings:
     vault: Path
     data: Path  # TimeBender's own data folder; created when the time log opens, not here
+    backups: Path  # time log copies (step 08): <data>/backups unless --backups says otherwise
     host: str = DEFAULT_HOST
     port: int = DEFAULT_PORT
     frontend_dist: Path | None = None
@@ -41,6 +42,7 @@ class Settings:
         port: int = DEFAULT_PORT,
         frontend_dist: str | Path | None = None,
         data: str | Path | None = None,
+        backups: str | Path | None = None,
     ) -> Settings:
         vault_path = Path(vault).expanduser().resolve()
         if not vault_path.is_dir():
@@ -48,5 +50,10 @@ class Settings:
         data_path = Path(data).expanduser().resolve() if data else default_data_dir()
         if data_path == vault_path or vault_path in data_path.parents:
             raise ConfigError(f"the data folder must be outside the vault: {data_path}")
+        backups_path = Path(backups).expanduser().resolve() if backups else data_path / "backups"
+        if backups_path == vault_path or vault_path in backups_path.parents:
+            raise ConfigError(f"the backups folder must be outside the vault: {backups_path}")
         dist = Path(frontend_dist).resolve() if frontend_dist else None
-        return cls(vault=vault_path, data=data_path, port=port, frontend_dist=dist)
+        return cls(
+            vault=vault_path, data=data_path, backups=backups_path, port=port, frontend_dist=dist
+        )
