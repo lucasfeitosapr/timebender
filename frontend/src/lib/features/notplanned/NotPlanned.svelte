@@ -9,6 +9,7 @@
   import { sidebar } from "../../state/sidebar.svelte";
   import { toggleListProject, view } from "../../state/view.svelte";
   import Swatch from "../../ui/Swatch.svelte";
+  import DatesButton from "../dates/DatesButton.svelte";
   import TaskTimer from "../timers/TaskTimer.svelte";
 
   interface Props {
@@ -70,12 +71,13 @@
         {#if open}
           <ul>
             {#each g.open as t (t.id)}
-              <li class="card" title="Later: drag onto a day to give it a start">
+              <li class="card">
                 <span class="text">
                   {t.title}
                   {#if t.updated}<span class="edited">edited {short(t.updated)}</span>{/if}
                 </span>
                 {#if t.status_raw}<span class="chip">{t.status_raw}</span>{/if}
+                <DatesButton task={t} />
                 <TaskTimer taskId={t.id} title={t.title} />
               </li>
             {/each}
@@ -88,7 +90,7 @@
     {/each}
   </div>
 
-  <footer>Later (needs write-back): drag a card onto a day to give it a start.</footer>
+  <footer>The calendar button on a card gives it dates. Later: drag a card onto a day.</footer>
 </aside>
 
 <style>

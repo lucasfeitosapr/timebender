@@ -78,7 +78,7 @@ timebender/
                      pins, vault refresh, backups     (unit-tested, no Svelte)
       lib/api/       client.ts: the only place that calls fetch
       lib/state/     *.svelte.ts: shared reactive state (runes)
-      lib/features/  sidebar/ · calendar/ · notplanned/ · board/ · timers/
+      lib/features/  sidebar/ · calendar/ · notplanned/ · board/ · timers/ · dates/
       lib/theme/     theme prefs (validated, saved)
       lib/ui/        primitives: GlassWindow, Panel, Button, ButtonGroup, Swatch, ProjectBar
       styles/        primitives.css · base.css · themes/eco.css · themes/neon.css (later)

@@ -10,6 +10,7 @@
   import { groupByProject } from "../../domain/group";
   import { isResting, orderProjects, pinColor } from "../../domain/sidebar";
   import { calendar } from "../../state/calendar.svelte";
+  import { openDates } from "../../state/dates.svelte";
   import { editMarks, rowTasks } from "../../domain/notplanned";
   import { isCollapsed, sidebar } from "../../state/sidebar.svelte";
   import { view } from "../../state/view.svelte";
@@ -143,15 +144,17 @@
                   ></span>
                 {/if}
                 {#if lay?.bar}
-                  <span
+                  <!-- step 04: a bar is a button that opens the date editor (click path) -->
+                  <button
+                    type="button"
                     class="slot {lay.bar.shape}"
                     style={place(lay.bar.from, lay.bar.to, lay.bar.clipStart, lay.bar.clipEnd)}
-                    role="img"
-                    aria-label={describe(t, lay)}
-                    title={describe(t, lay)}
+                    aria-label="{describe(t, lay)}. Change dates"
+                    title="{describe(t, lay)} · click to change dates"
+                    onclick={() => openDates(t)}
                   >
                     <ProjectBar {color} label={t.title} state={barState(t)} />
-                  </span>
+                  </button>
                 {/if}
               </div>
             {/each}
@@ -255,6 +258,17 @@
     top: 4px;
     z-index: 2;
     display: flex;
+    padding: 0;
+    font: inherit;
+    text-align: left;
+    background: none;
+    border: none;
+    border-radius: var(--radius-bar);
+    cursor: pointer;
+  }
+  .slot:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
   }
   .slot :global(.bar) {
     flex: 1;
