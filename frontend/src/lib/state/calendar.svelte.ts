@@ -1,22 +1,31 @@
-// Shared calendar view state: the visible month and today's date.
-// Not saved: the calendar always opens on the current month.
-import { shiftMonth, todayIso, type YearMonth } from "../domain/dates";
+// Shared calendar view state: the day the view is anchored on and today's date. The zoom
+// (month, two weeks, a week; M3 step 06c) is a saved view pref; the anchor is not saved:
+// the calendar always opens on today.
+import { todayIso, toDay } from "../domain/dates";
+import { moveAnchor, zoomAnchor, zoomWindow, type Zoom } from "../domain/zoom";
+import { setView, view } from "./view.svelte";
 
-function currentMonth(): YearMonth {
-  const now = new Date();
-  return { year: now.getFullYear(), month: now.getMonth() };
-}
+const todayDay = (): number => toDay(todayIso()) ?? 0;
 
-export const calendar: { month: YearMonth; today: string } = $state({
-  month: currentMonth(),
+export const calendar: { anchor: number; today: string } = $state({
+  anchor: todayDay(),
   today: todayIso(),
 });
 
-export function showMonth(delta: number): void {
-  calendar.month = shiftMonth(calendar.month, delta);
+/** ‹ / ›: a month, two weeks or a week back or forward. */
+export function moveCalendar(n: number): void {
+  calendar.anchor = moveAnchor(view.calendarZoom, calendar.anchor, n);
 }
 
 export function showToday(): void {
   calendar.today = todayIso();
-  calendar.month = currentMonth();
+  calendar.anchor = todayDay();
+}
+
+/** A new zoom keeps today in view when it was, else starts where the old view started. */
+export function setZoom(zoom: Zoom): void {
+  if (zoom === view.calendarZoom) return;
+  const shown = zoomWindow(view.calendarZoom, calendar.anchor);
+  calendar.anchor = zoomAnchor(calendar.anchor, toDay(calendar.today) ?? 0, shown);
+  setView({ calendarZoom: zoom });
 }

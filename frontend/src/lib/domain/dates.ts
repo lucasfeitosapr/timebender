@@ -47,13 +47,19 @@ export interface CalendarDay {
 export function monthDays({ year, month }: YearMonth): CalendarDay[] {
   const first = Date.UTC(year, month, 1) / MS_PER_DAY;
   const count = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
-  return Array.from({ length: count }, (_, i) => {
+  return rangeDays(first, first + count - 1);
+}
+
+/** Every day from `first` to `last`, both included (M3 06c: weeks as well as months). */
+export function rangeDays(first: number, last: number): CalendarDay[] {
+  return Array.from({ length: Math.max(0, last - first + 1) }, (_, i) => {
     const day = first + i;
-    const weekday = new Date(day * MS_PER_DAY).getUTCDay();
+    const d = new Date(day * MS_PER_DAY);
+    const weekday = d.getUTCDay();
     return {
       day,
       iso: fromDay(day),
-      date: i + 1,
+      date: d.getUTCDate(),
       weekday,
       weekend: weekday === 0 || weekday === 6,
     };

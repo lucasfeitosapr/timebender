@@ -6,6 +6,7 @@ import type { Span } from "./history";
 import { toDay } from "./dates";
 import type { DayWindow } from "./bars";
 import type { DropLength } from "./drop";
+import { parseZoom, type Zoom } from "./zoom";
 
 export function isUndated(t: Pick<Task, "start" | "end">): boolean {
   return t.start === null && t.end === null;
@@ -77,6 +78,8 @@ export interface ViewPrefs {
   historySpan: Span;
   /** M3 step 05: a task dropped on a day gets that day, or a start only (item 35). */
   dropLength: DropLength;
+  /** M3 step 06c: the calendar shows a month (default), two weeks or a week. */
+  calendarZoom: Zoom;
 }
 
 export const DEFAULT_VIEW: Readonly<ViewPrefs> = Object.freeze({
@@ -89,6 +92,7 @@ export const DEFAULT_VIEW: Readonly<ViewPrefs> = Object.freeze({
   todayOpen: false,
   historySpan: "week",
   dropLength: "day",
+  calendarZoom: "month",
 });
 
 const strings = (v: unknown): string[] =>
@@ -122,5 +126,6 @@ export function parseViewPrefs(raw: unknown): ViewPrefs {
     todayOpen: typeof obj.todayOpen === "boolean" ? obj.todayOpen : DEFAULT_VIEW.todayOpen,
     historySpan: obj.historySpan === "month" ? "month" : DEFAULT_VIEW.historySpan,
     dropLength: obj.dropLength === "start" ? "start" : DEFAULT_VIEW.dropLength,
+    calendarZoom: parseZoom(obj.calendarZoom),
   };
 }

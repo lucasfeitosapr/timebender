@@ -302,6 +302,21 @@ vault never creates it. The frontend's `putDates` / `undoWrite` (`lib/api/client
 - Checked 6 dec on 8768/5181 with scratch data: summed and split days, the running piece
   growing (< 1 min → 1 min) and turning plain after Stop, November empty, December back.
 
+### Zoom (step 06c: `lib/domain/zoom.ts`, `state/calendar.svelte.ts`; item 37)
+- The calendar shows a **month** (the default), **2 weeks** or a **week**: buttons next to
+  ‹ ›, saved as a view pref. Weeks run Monday to Sunday, like History; 2 weeks is the week
+  in view and the next.
+- ‹ › move by the zoom's own step (a month, two weeks, a week); the label says what is shown
+  ("December 2026", "30 Nov – 6 Dec 2026"). Today goes back to today.
+- Changing zoom stays on today when today was in view, else on the first day that was.
+- The day shown is not saved: the calendar always opens on today, at the saved zoom.
+- Everything on the calendar works the same at every zoom: bars (clipped at the edges like
+  at a month's), tails, dragging bars, dropping cards, worked strips (their label says
+  "this week" / "these two weeks"). Hints near the right edge flip to the left.
+- Checked 6 dec on 8768/5181 with scratch data: week and 2-week windows and labels, ‹ ›,
+  Month from a later fortnight, Today, a one-column bar drag in week view (+1 day) and
+  Undo, a card dropped on Thursday in week view, the zoom kept after a reload.
+
 ## Time entries (milestone 2; built in step 01: `backend/timebender/store/`)
 TimeBender's own data, not the vault's. Decisions (vault foundation note): 16, 17, 19–25.
 

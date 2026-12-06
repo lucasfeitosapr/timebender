@@ -14,7 +14,8 @@
   import History from "./lib/features/timers/History.svelte";
   import Timers from "./lib/features/timers/Timers.svelte";
   import Today from "./lib/features/timers/Today.svelte";
-  import { calendar, showMonth, showToday } from "./lib/state/calendar.svelte";
+  import { calendar, moveCalendar, setZoom, showToday } from "./lib/state/calendar.svelte";
+  import { windowLabel, zoomWindow, ZOOMS } from "./lib/domain/zoom";
   import { theme, setTheme } from "./lib/state/theme.svelte";
   import { vault, loadVault, startVaultRefresh } from "./lib/state/vault.svelte";
   import { setView, view } from "./lib/state/view.svelte";
@@ -29,12 +30,11 @@
     return startVaultRefresh(); // step 07: reloads by itself when notes change
   });
 
-  const monthName = $derived(
-    new Date(Date.UTC(calendar.month.year, calendar.month.month, 1)).toLocaleDateString("en-GB", {
-      month: "long",
-      year: "numeric",
-      timeZone: "UTC",
-    }),
+  const shownLabel = $derived(
+    windowLabel(view.calendarZoom, zoomWindow(view.calendarZoom, calendar.anchor)),
+  );
+  const stepName = $derived(
+    view.calendarZoom === "month" ? "month" : view.calendarZoom === "week" ? "week" : "two weeks",
   );
 </script>
 
@@ -52,10 +52,18 @@
       </Button>
     </ButtonGroup>
     {#if view.mode === "calendar"}
-      <Button aria-label="Previous month" onclick={() => showMonth(-1)}>‹</Button>
-      <span class="month" aria-live="polite">{monthName}</span>
-      <Button aria-label="Next month" onclick={() => showMonth(1)}>›</Button>
+      <Button aria-label="Previous {stepName}" onclick={() => moveCalendar(-1)}>‹</Button>
+      <span class="month" aria-live="polite">{shownLabel}</span>
+      <Button aria-label="Next {stepName}" onclick={() => moveCalendar(1)}>›</Button>
       <Button onclick={showToday}>Today</Button>
+      <!-- step 06c: zoom levels (item 37) -->
+      <ButtonGroup label="Zoom">
+        {#each ZOOMS as z (z.zoom)}
+          <Button pressed={view.calendarZoom === z.zoom} onclick={() => setZoom(z.zoom)}>
+            {z.label}
+          </Button>
+        {/each}
+      </ButtonGroup>
     {/if}
     <span class="spacer"></span>
     {#if view.mode === "calendar"}
@@ -123,7 +131,7 @@
     flex: 1;
   }
   .month {
-    min-width: 9.5em;
+    min-width: 11.5em;
     text-align: center;
     font-size: var(--text-lg);
     font-weight: 600;

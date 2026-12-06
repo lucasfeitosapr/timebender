@@ -98,6 +98,7 @@ describe("parseViewPrefs", () => {
         todayOpen: false,
         historySpan: "week",
         dropLength: "day",
+        calendarZoom: "month",
       });
     }
   });
@@ -122,6 +123,7 @@ describe("parseViewPrefs", () => {
       todayOpen: true,
       historySpan: "week",
       dropLength: "day",
+      calendarZoom: "month",
     });
   });
 
@@ -138,6 +140,13 @@ describe("parseViewPrefs", () => {
     expect(parseViewPrefs({}).dropLength).toBe("day");
     expect(parseViewPrefs({ dropLength: "start" }).dropLength).toBe("start");
     expect(parseViewPrefs({ dropLength: "week" }).dropLength).toBe("day");
+  });
+
+  it("knows the calendar's zoom (M3 step 06c): a month by default, 2 weeks or a week", () => {
+    expect(parseViewPrefs({}).calendarZoom).toBe("month");
+    expect(parseViewPrefs({ calendarZoom: "week" }).calendarZoom).toBe("week");
+    expect(parseViewPrefs({ calendarZoom: "2weeks" }).calendarZoom).toBe("2weeks");
+    expect(parseViewPrefs({ calendarZoom: "year" }).calendarZoom).toBe("month");
   });
 
   it("reads prefs saved before the board existed, board fields at their defaults", () => {

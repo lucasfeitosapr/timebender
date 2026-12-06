@@ -6,7 +6,8 @@
 <script lang="ts">
   import type { Project, Task } from "../../api/types";
   import { layoutTask, type TaskLayout } from "../../domain/bars";
-  import { monthDays, toDay } from "../../domain/dates";
+  import { rangeDays, toDay } from "../../domain/dates";
+  import { nearEnd, periodWords, windowLabel, zoomWindow } from "../../domain/zoom";
   import { groupByProject } from "../../domain/group";
   import { isResting, orderProjects, pinColor } from "../../domain/sidebar";
   import { calendar } from "../../state/calendar.svelte";
@@ -30,7 +31,8 @@
 
   let { projects, tasks }: Props = $props();
 
-  const days = $derived(monthDays(calendar.month));
+  const shown = $derived(zoomWindow(view.calendarZoom, calendar.anchor));
+  const days = $derived(rangeDays(shown.first, shown.last));
   const span = $derived({ first: days[0]?.day ?? 0, last: days.at(-1)?.day ?? 0 });
   const today = $derived(toDay(calendar.today) ?? 0);
   const todayCol = $derived(today >= span.first && today <= span.last ? today - span.first : -1);
@@ -64,13 +66,8 @@
 
   const anyDated = $derived(tasks.some((t) => t.start !== null || t.end !== null));
 
-  const monthName = $derived(
-    new Date(Date.UTC(calendar.month.year, calendar.month.month, 1)).toLocaleDateString("en-GB", {
-      month: "long",
-      year: "numeric",
-      timeZone: "UTC",
-    }),
-  );
+  // step 06c: what is shown ("December 2026", "30 Nov – 6 Dec 2026")
+  const monthName = $derived(windowLabel(view.calendarZoom, shown));
   const weekday = (n: number): string => ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"][n] ?? "";
   const short = (iso: string | null): string =>
     iso
@@ -286,7 +283,7 @@
     {/each}
     {#if dropCol !== null}
       <div class="drop-col" style:left="{(dropCol / days.length) * 100}%" aria-hidden="true">
-        <span class="drop-hint" class:flip={dropCol > days.length - 6}>{dropHint}</span>
+        <span class="drop-hint" class:flip={nearEnd(dropCol, days.length)}>{dropHint}</span>
       </div>
     {/if}
     {#if todayCol >= 0}
@@ -380,8 +377,11 @@
                     class:carry={carry !== null}
                     class:moving
                     style={place(lay.bar.from, lay.bar.to, lay.bar.clipStart, lay.bar.clipEnd)}
-                    aria-label="{describe(shownTask(t), lay)}{workedSummary(cellsOf(t))
-                      ? `, ${workedSummary(cellsOf(t))}`
+                    aria-label="{describe(shownTask(t), lay)}{workedSummary(
+                      cellsOf(t),
+                      periodWords(view.calendarZoom),
+                    )
+                      ? `, ${workedSummary(cellsOf(t), periodWords(view.calendarZoom))}`
                       : ''}. Click to change dates. {KEY_HELP}"
                     title="{describe(
                       t,
@@ -404,7 +404,7 @@
                   {#if moving}
                     <span
                       class="move-hint"
-                      style={lay.bar.to < days.length - 7
+                      style={!nearEnd(lay.bar.to, days.length)
                         ? `left: calc(${((lay.bar.to + 1) / days.length) * 100}% + 4px);`
                         : `right: calc(${((days.length - lay.bar.from) / days.length) * 100}% + 4px);`}
                       role="status"
