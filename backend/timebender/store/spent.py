@@ -6,6 +6,7 @@ entries are kept apart: they are the outer timer to compare against.
 
 from __future__ import annotations
 
+import dataclasses
 import datetime as dt
 from collections import defaultdict
 from collections.abc import Iterable
@@ -60,3 +61,18 @@ def spent_by_day(
             totals[cursor.date()] += piece_end - cursor
             cursor = piece_end
     return dict(totals)
+
+
+def clip(
+    entries: Iterable[Entry], start: dt.datetime, end: dt.datetime, now: dt.datetime
+) -> list[Entry]:
+    """Entries trimmed to [start, end); running ones end at `now`. Deleted and empty dropped."""
+    out: list[Entry] = []
+    for e in entries:
+        if e.deleted:
+            continue
+        lo = max(e.start, start)
+        hi = min(e.stop if e.stop is not None else now, end)
+        if hi > lo:
+            out.append(dataclasses.replace(e, start=lo, stop=hi))
+    return out

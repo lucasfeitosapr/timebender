@@ -8,8 +8,10 @@ from __future__ import annotations
 
 import datetime as dt
 
-from pydantic import BaseModel
+from pydantic import AwareDatetime, BaseModel
 
+from timebender.store.entries import Entry, EntryKind
+from timebender.store.spent import duration
 from timebender.vault.models import Issue, Project, Status, Task, VaultSnapshot
 
 
@@ -75,3 +77,76 @@ class VaultOut(BaseModel):
             projects=[ProjectOut.of(p) for p in snap.projects],
             issues=[IssueOut.of(i) for i in snap.issues],
         )
+
+
+# --- Time (milestone 2, step 02) -----------------------------------------------------------
+
+
+class EntryOut(BaseModel):
+    id: str
+    kind: EntryKind
+    start: dt.datetime  # UTC
+    stop: dt.datetime | None
+    task_id: str | None
+    task_title: str | None
+    project: str | None
+    note: str | None
+    running: bool
+    seconds: int  # time in the entry; a running one counts until now
+
+    @classmethod
+    def of(cls, e: Entry, now: dt.datetime) -> EntryOut:
+        return cls(
+            id=e.id,
+            kind=e.kind,
+            start=e.start,
+            stop=e.stop,
+            task_id=e.task_id,
+            task_title=e.task_title,
+            project=e.project,
+            note=e.note,
+            running=e.is_running,
+            seconds=int(duration(e, now).total_seconds()),
+        )
+
+
+class SpentOut(BaseModel):
+    tasks: int  # seconds in task entries, attached or not
+    session: int  # seconds in the session timer
+    by_task: dict[str, int]
+    by_project: dict[str, int]
+
+
+class DayOut(BaseModel):
+    date: dt.date
+    now: dt.datetime
+    entries: list[EntryOut]  # touching this local day, oldest first; deleted left out
+    running: list[EntryOut]  # every running entry, whatever day it started
+    spent: SpentOut
+
+
+class StartIn(BaseModel):
+    kind: EntryKind = "task"
+    start: AwareDatetime | None = None  # default: now
+    stop: AwareDatetime | None = None  # given: a past entry added by hand
+    task_id: str | None = None
+    project: str | None = None
+    note: str | None = None
+
+
+class StopIn(BaseModel):
+    at: AwareDatetime | None = None  # default: now; earlier = "stopped at…"
+
+
+class AttachIn(BaseModel):
+    task_id: str | None = None  # project then comes from the task
+    project: str | None = None  # all empty: detach
+
+
+class NoteIn(BaseModel):
+    note: str | None = None
+
+
+class RetimeIn(BaseModel):
+    start: AwareDatetime | None = None
+    stop: AwareDatetime | None = None

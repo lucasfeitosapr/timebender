@@ -1,0 +1,207 @@
+"""Time API (step 02): the HTTP shell over the time log."""
+
+from __future__ import annotations
+
+import datetime as dt
+from pathlib import Path
+from typing import Any
+
+import pytest
+from fastapi.testclient import TestClient
+
+from timebender.api.app import create_app
+from timebender.config import Settings
+
+EXAMPLE = Path(__file__).parent / "fixtures" / "example-vault"
+TASK = "cards/garden/plant-tomatoes.md"  # title "Plant tomatoes", project "garden"
+UTC = dt.timezone.utc
+
+
+class Clock:
+    def __init__(self) -> None:
+        self.now = dt.datetime(2026, 12, 5, 12, 0, tzinfo=UTC)
+
+    def __call__(self) -> dt.datetime:
+        return self.now
+
+    def advance(self, **kw: float) -> None:
+        self.now += dt.timedelta(**kw)
+
+
+@pytest.fixture
+def clock() -> Clock:
+    return Clock()
+
+
+@pytest.fixture
+def client(tmp_path: Path, clock: Clock) -> TestClient:
+    settings = Settings.build(EXAMPLE, data=tmp_path / "data")
+    return TestClient(create_app(settings, clock=clock))
+
+
+def start(client: TestClient, **body: Any) -> dict[str, Any]:
+    res = client.post("/api/time/entries", json=body)
+    assert res.status_code == 200, res.text
+    return res.json()  # type: ignore[no-any-return]
+
+
+def day(client: TestClient, date: str = "2026-12-05", tz_offset: int = 0) -> dict[str, Any]:
+    res = client.get("/api/time/day", params={"date": date, "tz_offset": tz_offset})
+    assert res.status_code == 200, res.text
+    return res.json()  # type: ignore[no-any-return]
+
+
+def test_starting_the_server_creates_no_data_folder(tmp_path: Path) -> None:
+    client = TestClient(create_app(Settings.build(EXAMPLE, data=tmp_path / "data")))
+    assert client.get("/api/vault").status_code == 200
+    assert not (tmp_path / "data").exists()
+
+
+def test_start_with_nothing_attached_now(client: TestClient) -> None:
+    e = start(client)
+    assert e["kind"] == "task" and e["running"] is True
+    assert e["start"] == "2026-12-05T12:00:00Z"
+    assert (e["task_id"], e["task_title"], e["project"], e["note"]) == (None, None, None, None)
+
+
+def test_start_on_a_task_takes_title_and_project_from_the_vault(client: TestClient) -> None:
+    e = start(client, task_id=TASK, note="seedlings")
+    assert (e["task_title"], e["project"], e["note"]) == ("Plant tomatoes", "garden", "seedlings")
+
+
+def test_unknown_task_is_refused(client: TestClient) -> None:
+    res = client.post("/api/time/entries", json={"task_id": "cards/nope.md"})
+    assert res.status_code == 422
+
+
+def test_several_run_at_once_and_seconds_count_until_now(client: TestClient, clock: Clock) -> None:
+    start(client)
+    clock.advance(minutes=30)
+    start(client, project="kitchen")
+    clock.advance(minutes=30)
+    running = day(client)["running"]
+    assert [r["seconds"] for r in running] == [3600, 1800]
+
+
+def test_one_session_timer_at_a_time(client: TestClient) -> None:
+    start(client, kind="session")
+    res = client.post("/api/time/entries", json={"kind": "session"})
+    assert res.status_code == 409
+    assert "session" in res.json()["detail"]
+
+
+def test_stop_now_and_stop_at_an_earlier_time(client: TestClient, clock: Clock) -> None:
+    a, b = start(client), start(client)
+    clock.advance(hours=3)
+    assert client.post(f"/api/time/entries/{a['id']}/stop", json={}).json()["stop"] == (
+        "2026-12-05T15:00:00Z"
+    )
+    late = client.post(
+        f"/api/time/entries/{b['id']}/stop", json={"at": "2026-12-05T13:15:00+00:00"}
+    ).json()
+    assert late["seconds"] == 75 * 60 and late["running"] is False
+
+
+def test_times_in_the_future_are_refused(client: TestClient) -> None:
+    a = start(client)
+    res = client.post(f"/api/time/entries/{a['id']}/stop", json={"at": "2026-12-05T13:00:00+00:00"})
+    assert res.status_code == 422
+
+
+def test_stop_before_start_is_a_conflict(client: TestClient) -> None:
+    a = start(client)
+    res = client.post(f"/api/time/entries/{a['id']}/stop", json={"at": "2026-12-05T11:00:00+00:00"})
+    assert res.status_code == 409
+
+
+def test_unknown_entry_is_404(client: TestClient) -> None:
+    assert client.post("/api/time/entries/nope/stop", json={}).status_code == 404
+
+
+def test_attach_later_and_detach(client: TestClient) -> None:
+    a = start(client)
+    on = client.post(f"/api/time/entries/{a['id']}/attach", json={"task_id": TASK}).json()
+    assert (on["task_title"], on["project"]) == ("Plant tomatoes", "garden")
+    only = client.post(f"/api/time/entries/{a['id']}/attach", json={"project": "kitchen"}).json()
+    assert (only["task_id"], only["project"]) == (None, "kitchen")
+    off = client.post(f"/api/time/entries/{a['id']}/attach", json={}).json()
+    assert (off["task_id"], off["project"]) == (None, None)
+
+
+def test_note_and_retime(client: TestClient, clock: Clock) -> None:
+    a = start(client)
+    clock.advance(hours=2)
+    client.post(f"/api/time/entries/{a['id']}/stop", json={})
+    noted = client.post(f"/api/time/entries/{a['id']}/note", json={"note": "call"}).json()
+    assert noted["note"] == "call"
+    fixed = client.post(
+        f"/api/time/entries/{a['id']}/retime",
+        json={"start": "2026-12-05T12:30:00+00:00", "stop": "2026-12-05T13:00:00+00:00"},
+    ).json()
+    assert fixed["seconds"] == 1800
+
+
+def test_add_a_past_entry(client: TestClient) -> None:
+    e = start(
+        client,
+        task_id=TASK,
+        start="2026-12-05T08:00:00+00:00",
+        stop="2026-12-05T09:30:00+00:00",
+    )
+    assert e["running"] is False and e["seconds"] == 90 * 60
+
+
+def test_continue_starts_a_new_entry_like_the_old_one(client: TestClient, clock: Clock) -> None:
+    a = start(client, task_id=TASK, note="seedlings")
+    clock.advance(hours=1)
+    client.post(f"/api/time/entries/{a['id']}/stop", json={})
+    clock.advance(hours=1)
+    b = client.post(f"/api/time/entries/{a['id']}/continue", json={}).json()
+    assert b["id"] != a["id"] and b["running"] is True
+    assert (b["task_id"], b["note"], b["start"]) == (TASK, "seedlings", "2026-12-05T14:00:00Z")
+
+
+def test_delete_and_undo(client: TestClient) -> None:
+    a = start(client)
+    client.post(f"/api/time/entries/{a['id']}/delete", json={})
+    assert day(client)["entries"] == [] and day(client)["running"] == []
+    back = client.post(f"/api/time/entries/{a['id']}/restore", json={}).json()
+    assert back["running"] is True and len(day(client)["entries"]) == 1
+
+
+def test_day_lists_entries_of_that_local_day_with_spent(client: TestClient) -> None:
+    # local = UTC-3. 01:00-02:30 UTC on the 5th is 22:00-23:30 on the 4th locally.
+    start(
+        client,
+        project="kitchen",
+        start="2026-12-05T01:00:00+00:00",
+        stop="2026-12-05T02:30:00+00:00",
+    )
+    start(client, task_id=TASK, start="2026-12-05T09:00:00+00:00", stop="2026-12-05T10:00:00+00:00")
+    start(client, task_id=TASK, start="2026-12-05T10:00:00+00:00", stop="2026-12-05T10:30:00+00:00")
+    start(
+        client, kind="session", start="2026-12-05T08:00:00+00:00", stop="2026-12-05T11:00:00+00:00"
+    )
+    body = day(client, tz_offset=-180)
+    assert body["date"] == "2026-12-05"
+    assert len(body["entries"]) == 3  # the kitchen entry belongs to the 4th
+    assert body["spent"] == {
+        "tasks": 5400,
+        "session": 10800,
+        "by_task": {TASK: 5400},
+        "by_project": {"garden": 5400},
+    }
+    assert day(client, date="2026-12-04", tz_offset=-180)["spent"]["by_project"] == {
+        "kitchen": 5400
+    }
+
+
+def test_day_clips_an_entry_crossing_midnight(client: TestClient) -> None:
+    start(client, project="p", start="2026-12-04T23:00:00+00:00", stop="2026-12-05T01:00:00+00:00")
+    assert day(client)["spent"]["by_project"] == {"p": 3600}
+    assert day(client, date="2026-12-04")["spent"]["by_project"] == {"p": 3600}
+
+
+def test_day_needs_a_sane_offset(client: TestClient) -> None:
+    res = client.get("/api/time/day", params={"date": "2026-12-05", "tz_offset": 9999})
+    assert res.status_code == 422

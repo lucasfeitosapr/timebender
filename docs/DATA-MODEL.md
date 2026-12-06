@@ -178,3 +178,25 @@ A data folder inside the vault is refused at startup (`config.py`).
 
 **Where**: `%LOCALAPPDATA%\TimeBender\timebender.db` by default; `--data <folder>` to
 change it. Never in the vault or the repo. A `meta` table holds the schema version.
+
+## Time API (milestone 2, step 02: `backend/timebender/api/time.py`)
+All times are ISO 8601 with a timezone; responses use UTC (`…Z`). Times in the future are
+refused (one minute of slack). Errors: 404 unknown entry, 409 a rule says no (the reason is
+in `detail`), 422 bad input (also an unknown `task_id`). The time log opens on the first
+time request: starting the server alone creates nothing.
+
+| Method and path | Body | Does |
+|---|---|---|
+| `GET /api/time/day?date=YYYY-MM-DD&tz_offset=m` | | entries touching that local day, every running entry, `spent` that day |
+| `POST /api/time/entries` | `kind`, `start`, `stop`, `task_id`, `project`, `note` (all optional) | start now; with `stop`, a past entry; `kind: "session"` = the outer timer |
+| `POST /api/time/entries/{id}/stop` | `at` (optional) | stop now, or "stopped at…" |
+| `POST /api/time/entries/{id}/attach` | `task_id` or `project`; empty detaches | attach later; a task brings its title and project from the vault |
+| `POST /api/time/entries/{id}/note` | `note` (null clears) | set the note |
+| `POST /api/time/entries/{id}/retime` | `start` and/or `stop` | fix times |
+| `POST /api/time/entries/{id}/continue` | | a new running entry like this one |
+| `POST /api/time/entries/{id}/delete` · `/restore` | | delete, and undo it |
+
+`tz_offset` is minutes east of UTC (the browser's `-getTimezoneOffset()`); the day runs from
+local midnight for 24 hours at that offset. Every entry answer carries `running` and
+`seconds` (a running one counts until the server's now). The frontend mirror is
+`frontend/src/lib/api/types.ts` and `client.ts`.

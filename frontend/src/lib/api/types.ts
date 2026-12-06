@@ -48,3 +48,63 @@ export interface VaultPayload {
   projects: Project[];
   issues: Issue[];
 }
+
+// --- Time (milestone 2): mirrors EntryOut, DayOut and the *In bodies in schemas.py --------
+
+export type EntryKind = "task" | "session";
+
+export interface Entry {
+  id: string;
+  kind: EntryKind;
+  start: IsoDateTime;
+  /** null while running. */
+  stop: IsoDateTime | null;
+  task_id: string | null;
+  /** The task's title when it was attached: survives a rename. */
+  task_title: string | null;
+  project: string | null;
+  note: string | null;
+  running: boolean;
+  /** Time in the entry; a running one counts until the server's "now". */
+  seconds: number;
+}
+
+export interface Spent {
+  /** Seconds in task entries, attached or not. */
+  tasks: number;
+  session: number;
+  by_task: Record<string, number>;
+  by_project: Record<string, number>;
+}
+
+export interface TimeDay {
+  date: IsoDate;
+  now: IsoDateTime;
+  /** Entries touching this local day, oldest first; deleted ones left out. */
+  entries: Entry[];
+  /** Every running entry, whatever day it started. */
+  running: Entry[];
+  spent: Spent;
+}
+
+export interface StartBody {
+  kind?: EntryKind;
+  /** Default: now. */
+  start?: IsoDateTime;
+  /** Given: a past entry added by hand. */
+  stop?: IsoDateTime;
+  task_id?: string | null;
+  project?: string | null;
+  note?: string | null;
+}
+
+export interface AttachBody {
+  /** The project then comes from the task. Both empty: detach. */
+  task_id?: string | null;
+  project?: string | null;
+}
+
+export interface RetimeBody {
+  start?: IsoDateTime;
+  stop?: IsoDateTime;
+}

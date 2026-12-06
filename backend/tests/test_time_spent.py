@@ -5,7 +5,7 @@ from __future__ import annotations
 import datetime as dt
 
 from timebender.store.entries import Entry
-from timebender.store.spent import duration, spent_by_day, spent_by_project, spent_by_task
+from timebender.store.spent import clip, duration, spent_by_day, spent_by_project, spent_by_task
 
 UTC = dt.timezone.utc
 H = dt.timedelta(hours=1)
@@ -91,3 +91,17 @@ def test_by_day_keeps_session_apart_from_tasks() -> None:
 def test_by_day_counts_a_running_entry_until_now() -> None:
     days = spent_by_day([entry("a", utc(23, day=4), None)], utc(1), UTC)
     assert days == {dt.date(2026, 12, 4): H, dt.date(2026, 12, 5): H}
+
+
+def test_clip_trims_entries_to_a_window_and_drops_the_rest() -> None:
+    entries = [
+        entry("a", utc(23, day=4), utc(1)),  # crosses into the window
+        entry("b", utc(9), None),  # running: until now
+        entry("c", utc(2, day=4), utc(3, day=4)),  # outside
+        entry("d", utc(9), utc(10), deleted=True),
+    ]
+    out = clip(entries, utc(0), utc(0, day=6), NOW)
+    assert [(e.id, e.start, e.stop) for e in out] == [
+        ("a", utc(0), utc(1)),
+        ("b", utc(9), NOW),
+    ]

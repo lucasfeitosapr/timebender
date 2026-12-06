@@ -1,0 +1,205 @@
+"""Time API (milestone 2, step 02): the HTTP shell over the time log.
+
+The log opens per request, so starting the server creates nothing; the data folder appears
+with the first time request. Rules live in `store/entries.py`; here: defaults (now),
+the vault lookup for a task's title and project, no times in the future, HTTP errors
+(404 unknown entry, 409 a rule says no, 422 bad input). Diagram: docs/logic/time-api.md
+"""
+
+from __future__ import annotations
+
+import datetime as dt
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
+from typing import Annotated, Any
+
+from fastapi import APIRouter, HTTPException, Query
+
+from timebender.api.schemas import (
+    AttachIn,
+    DayOut,
+    EntryOut,
+    NoteIn,
+    RetimeIn,
+    SpentOut,
+    StartIn,
+    StopIn,
+)
+from timebender.config import Settings
+from timebender.store.entries import Entry, EventKind, LogError
+from timebender.store.log import TimeLog, new_entry_id
+from timebender.store.spent import clip, duration, spent_by_project, spent_by_task
+from timebender.vault import scan_vault
+
+Clock = Callable[[], dt.datetime]
+
+LOG_FILE = "timebender.db"
+FUTURE_SLACK = dt.timedelta(minutes=1)  # clocks drift a little between browser and server
+
+
+def _iso(t: dt.datetime) -> str:
+    return t.astimezone(dt.timezone.utc).isoformat()
+
+
+def _seconds(td: dt.timedelta) -> int:
+    return int(td.total_seconds())
+
+
+def time_router(settings: Settings, clock: Clock) -> APIRouter:
+    router = APIRouter(prefix="/api/time")
+    db = settings.data / LOG_FILE
+
+    @contextmanager
+    def open_log() -> Iterator[TimeLog]:
+        with TimeLog(db) as log:
+            yield log
+
+    def task_info(task_id: str) -> tuple[str, str | None]:
+        for t in scan_vault(settings.vault).tasks:
+            if t.id == task_id:
+                return t.title, t.project
+        raise HTTPException(422, f"no task {task_id!r} in the vault")
+
+    def not_future(t: dt.datetime | None, field: str) -> None:
+        if t is not None and t > clock() + FUTURE_SLACK:
+            raise HTTPException(422, f"{field} is in the future")
+
+    def existing(log: TimeLog, entry_id: str) -> Entry:
+        entry = log.entries().get(entry_id)
+        if entry is None:
+            raise HTTPException(404, f"no entry {entry_id}")
+        return entry
+
+    def write(log: TimeLog, entry_id: str, kind: EventKind, data: dict[str, Any]) -> EntryOut:
+        try:
+            log.append(entry_id, kind, data, now=clock())
+        except LogError as err:
+            raise HTTPException(409, str(err)) from err
+        return EntryOut.of(log.entries()[entry_id], clock())
+
+    def attach_data(task_id: str | None, project: str | None) -> dict[str, Any]:
+        if task_id is None:
+            return {"task_id": None, "task_title": None, "project": project}
+        title, task_project = task_info(task_id)
+        return {"task_id": task_id, "task_title": title, "project": task_project}
+
+    @router.get("/day")
+    def day(
+        date: dt.date,
+        tz_offset: Annotated[int, Query(ge=-14 * 60, le=14 * 60)] = 0,
+    ) -> DayOut:
+        """One local day: `tz_offset` is minutes east of UTC (the browser's offset)."""
+        now = clock()
+        tz = dt.timezone(dt.timedelta(minutes=tz_offset))
+        lo = dt.datetime.combine(date, dt.time(), tzinfo=tz)
+        hi = lo + dt.timedelta(days=1)
+        with open_log() as log:
+            entries = [e for e in log.entries().values() if not e.deleted]
+        touching = sorted(
+            (e for e in entries if e.start < hi and (e.stop if e.stop is not None else now) >= lo),
+            key=lambda e: (e.start, e.id),
+        )
+        running = sorted((e for e in entries if e.is_running), key=lambda e: (e.start, e.id))
+        clipped = clip(entries, lo, hi, now)
+        return DayOut(
+            date=date,
+            now=now,
+            entries=[EntryOut.of(e, now) for e in touching],
+            running=[EntryOut.of(e, now) for e in running],
+            spent=SpentOut(
+                tasks=_seconds(
+                    sum((duration(e, now) for e in clipped if e.kind == "task"), dt.timedelta())
+                ),
+                session=_seconds(
+                    sum((duration(e, now) for e in clipped if e.kind == "session"), dt.timedelta())
+                ),
+                by_task={k: _seconds(v) for k, v in spent_by_task(clipped, now).items()},
+                by_project={k: _seconds(v) for k, v in spent_by_project(clipped, now).items()},
+            ),
+        )
+
+    @router.post("/entries")
+    def start(body: StartIn) -> EntryOut:
+        """Start a timer (nothing attached is fine); with `stop`, add a past entry."""
+        now = clock()
+        begin = body.start or now
+        not_future(begin, "start")
+        not_future(body.stop, "stop")
+        if body.stop is not None and body.stop < begin:
+            raise HTTPException(409, "stop is before start")
+        if body.kind == "session" and (body.task_id or body.project):
+            raise HTTPException(422, "a session timer takes no task or project")
+        data: dict[str, Any] = {"start": _iso(begin), "kind": body.kind, "note": body.note}
+        if body.kind == "task":
+            data |= attach_data(body.task_id, body.project)
+        entry_id = new_entry_id()
+        with open_log() as log:
+            out = write(log, entry_id, "started", data)
+            if body.stop is not None:
+                out = write(log, entry_id, "stopped", {"stop": _iso(body.stop)})
+        return out
+
+    @router.post("/entries/{entry_id}/stop")
+    def stop(entry_id: str, body: StopIn) -> EntryOut:
+        at = body.at or clock()
+        not_future(at, "stop")
+        with open_log() as log:
+            existing(log, entry_id)
+            return write(log, entry_id, "stopped", {"stop": _iso(at)})
+
+    @router.post("/entries/{entry_id}/attach")
+    def attach(entry_id: str, body: AttachIn) -> EntryOut:
+        data = attach_data(body.task_id, body.project)
+        with open_log() as log:
+            existing(log, entry_id)
+            return write(log, entry_id, "attached", data)
+
+    @router.post("/entries/{entry_id}/note")
+    def note(entry_id: str, body: NoteIn) -> EntryOut:
+        with open_log() as log:
+            existing(log, entry_id)
+            return write(log, entry_id, "noted", {"note": body.note})
+
+    @router.post("/entries/{entry_id}/retime")
+    def retime(entry_id: str, body: RetimeIn) -> EntryOut:
+        not_future(body.start, "start")
+        not_future(body.stop, "stop")
+        data: dict[str, Any] = {}
+        if body.start is not None:
+            data["start"] = _iso(body.start)
+        if body.stop is not None:
+            data["stop"] = _iso(body.stop)
+        with open_log() as log:
+            existing(log, entry_id)
+            return write(log, entry_id, "retimed", data)
+
+    @router.post("/entries/{entry_id}/continue")
+    def continue_(entry_id: str) -> EntryOut:
+        """A new running entry with the same kind, task, project and note."""
+        with open_log() as log:
+            old = existing(log, entry_id)
+            if old.deleted:
+                raise HTTPException(409, f"entry {entry_id} is deleted")
+            data = {
+                "start": _iso(clock()),
+                "kind": old.kind,
+                "task_id": old.task_id,
+                "task_title": old.task_title,
+                "project": old.project,
+                "note": old.note,
+            }
+            return write(log, new_entry_id(), "started", data)
+
+    @router.post("/entries/{entry_id}/delete")
+    def delete(entry_id: str) -> EntryOut:
+        with open_log() as log:
+            existing(log, entry_id)
+            return write(log, entry_id, "deleted", {})
+
+    @router.post("/entries/{entry_id}/restore")
+    def restore(entry_id: str) -> EntryOut:
+        with open_log() as log:
+            existing(log, entry_id)
+            return write(log, entry_id, "restored", {})
+
+    return router
