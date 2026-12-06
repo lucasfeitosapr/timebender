@@ -181,6 +181,11 @@ A data folder inside the vault is refused at startup (`config.py`).
 **Where**: `%LOCALAPPDATA%\TimeBender\timebender.db` by default; `--data <folder>` to
 change it. Never in the vault or the repo. A `meta` table holds the schema version.
 
+**Backups** (step 08): full copies in `<data>\backups\` (`--backups <folder>` to move them,
+never inside the vault), named `timebender-YYYY-MM-DD-HHMMSS.db`. One a day, before the
+first use of the log that day, plus "Back up now"; the newest 14 days with a copy are kept.
+To restore: stop TimeBender, copy a backup over `timebender.db`, start again.
+
 ## Time API (milestone 2, step 02: `backend/timebender/api/time.py`)
 All times are ISO 8601 with a timezone; responses use UTC (`…Z`). Times in the future are
 refused (one minute of slack). Errors: 404 unknown entry, 409 a rule says no (the reason is
@@ -198,6 +203,9 @@ time request: starting the server alone creates nothing.
 | `POST /api/time/entries/{id}/retime` | `start` and/or `stop` | fix times |
 | `POST /api/time/entries/{id}/continue` | | a new running entry like this one |
 | `POST /api/time/entries/{id}/delete` · `/restore` | | delete, and undo it |
+| `GET /api/time/backups` | | step 08: backups newest first (file name, size, wall-clock time), `keep_days` |
+| `POST /api/time/backups` | | back up now; 409 when nothing is recorded yet |
+| `GET /api/time/export.csv?start=…&end=…&tz_offset=m` | | step 08: CSV of entries touching those days, or every entry with no range |
 
 `tz_offset` is minutes east of UTC (the browser's `-getTimezoneOffset()`); the day runs from
 local midnight for 24 hours at that offset. Every entry answer carries `running` and

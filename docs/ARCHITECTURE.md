@@ -12,6 +12,7 @@ backend (Python)  ──  GET /api/vault  ──▶  frontend (Svelte 5 + Vite)
       │                                         │
       └── time log (SQLite) ◀───────────────────┘  timers (milestone 2)
           %LOCALAPPDATA%\TimeBender\, outside vault and repo
+          (backups\ inside it: a copy a day, 14 days kept)
 ```
 
 - One local process serves the API and, in builds, the frontend files.

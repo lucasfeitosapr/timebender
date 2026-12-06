@@ -21,10 +21,17 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--data", help=r"TimeBender's own data folder (default: %%LOCALAPPDATA%%\TimeBender)"
     )
+    parser.add_argument(
+        "--backups", help="where time log backups go (default: a backups folder in --data)"
+    )
     args = parser.parse_args(argv)
     try:
         settings = Settings.build(
-            args.vault, port=args.port, frontend_dist=DEFAULT_DIST, data=args.data
+            args.vault,
+            port=args.port,
+            frontend_dist=DEFAULT_DIST,
+            data=args.data,
+            backups=args.backups,
         )
     except ConfigError as err:
         print(f"timebender: {err}", file=sys.stderr)

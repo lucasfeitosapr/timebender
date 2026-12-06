@@ -41,4 +41,5 @@ Not diagrammed: markup, styling, one-line helpers, plain data holders.
 - [launcher](launcher.md): `TimeBender.cmd` → build if needed, start once, open the page
 - [today](today.md): the Today panel, live totals, editing an entry, continue, delete and undo, a past entry
 - [vault refresh](vault-refresh.md): the vault stamp, the page reloading by itself when notes change
+- [backups and export](backup-export.md): the daily copy of the time log, "Back up now", CSV export
 - [history](history.md): the History tab (week or month, project filter, per-day bars), `/range`, pinned timers in the strip

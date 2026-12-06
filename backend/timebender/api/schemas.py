@@ -133,6 +133,17 @@ class DayOut(BaseModel):
     spent: SpentOut
 
 
+class BackupOut(BaseModel):
+    name: str  # file name only: the folder path never leaves the process
+    size: int
+    created: dt.datetime  # the machine's wall-clock time, as in the name
+
+
+class BackupsOut(BaseModel):
+    backups: list[BackupOut]  # newest first
+    keep_days: int
+
+
 class RangeOut(BaseModel):
     """Several local days (step 06b, History): `start` to `end`, both included."""
 

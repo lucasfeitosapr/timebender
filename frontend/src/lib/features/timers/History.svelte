@@ -1,9 +1,12 @@
 <!-- History (milestone 2, step 06b): a week (Monday to Sunday, the default) or a month of
      time, moved back and forth, filtered by project, summed. Per-day bars for a week, then the
      entries by day (EntryRow: edit, continue, pin, delete). Reloads after any change to the
-     log. Diagram: docs/logic/history.md -->
+     log. Step 08: "Your data" at the bottom: CSV export (this range or everything) and the
+     time log backups. Diagrams: docs/logic/history.md, docs/logic/backup-export.md -->
 <script lang="ts">
+  import { exportCsvUrl } from "../../api/client";
   import type { Project, Task } from "../../api/types";
+  import { backupSummary } from "../../domain/backup";
   import { byDayGroups, dayTotals, filterRange, rangeLabel, weekDays } from "../../domain/history";
   import { formatDuration } from "../../domain/timers";
   import {
@@ -13,7 +16,8 @@
     moveHistory,
     setHistoryProject,
   } from "../../state/history.svelte";
-  import { timers } from "../../state/timers.svelte";
+  import { backUp, backups, loadBackups } from "../../state/backup.svelte";
+  import { serverNow, timers } from "../../state/timers.svelte";
   import { setView, view } from "../../state/view.svelte";
   import Button from "../../ui/Button.svelte";
   import ButtonGroup from "../../ui/ButtonGroup.svelte";
@@ -42,6 +46,13 @@
     void timers.version;
     void loadHistory();
   });
+
+  // The day's backup is made on the first use of the log, so look again after changes.
+  $effect(() => {
+    void timers.version;
+    void loadBackups();
+  });
+  const tzOffset = -new Date().getTimezoneOffset();
 
   function setSpan(span: "week" | "month"): void {
     setView({ historySpan: span });
@@ -139,6 +150,26 @@
       <p class="calm">No time recorded in this {history.range.span}.</p>
     {/each}
   {/if}
+
+  <footer class="data" aria-label="Your data">
+    <span class="label">Your data</span>
+    <a class="link" href={exportCsvUrl(history.range, tzOffset)} download>
+      Export this {history.range.span} (CSV)
+    </a>
+    <a class="link" href={exportCsvUrl(null, tzOffset)} download>Export everything</a>
+    <span class="sep" aria-hidden="true">·</span>
+    <span role="status">
+      {backups.done ? "Backed up. " : ""}{backupSummary(
+        backups.list,
+        backups.keepDays,
+        new Date(serverNow()),
+      )}
+    </span>
+    <button type="button" class="link" disabled={backups.busy} onclick={() => backUp()}>
+      Back up now
+    </button>
+    {#if backups.error}<span class="err" role="alert">{backups.error}</span>{/if}
+  </footer>
 </section>
 
 <style>
@@ -238,6 +269,34 @@
   .calm {
     margin: var(--space-2) 0 0;
     color: var(--text-muted);
+  }
+  .data {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-2);
+    margin-top: var(--space-4);
+    padding-top: var(--space-2);
+    border-top: 1px solid var(--grid-line);
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+  }
+  .label {
+    font-weight: 700;
+    color: var(--text-on-glass);
+  }
+  .link {
+    padding: 0;
+    font: inherit;
+    color: var(--accent);
+    text-decoration: underline;
+    background: none;
+    border: none;
+    cursor: pointer;
+  }
+  .link:disabled {
+    cursor: default;
+    opacity: 0.6;
   }
   .err {
     color: var(--danger);

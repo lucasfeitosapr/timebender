@@ -6,6 +6,9 @@ import {
   deleteEntry,
   getHealth,
   getTimeDay,
+  backUpNow,
+  exportCsvUrl,
+  getBackups,
   getTimeRange,
   getVault,
   getVaultStamp,
@@ -91,6 +94,23 @@ describe("time API", () => {
     const { calls, fetchFn } = recorder();
     await getTimeRange("2026-11-30", "2026-12-06", -180, fetchFn);
     expect(calls[0]?.url).toBe("/api/time/range?start=2026-11-30&end=2026-12-06&tz_offset=-180");
+  });
+
+  it("lists backups and makes one", async () => {
+    const { calls, fetchFn } = recorder();
+    await getBackups(fetchFn);
+    await backUpNow(fetchFn);
+    expect(calls.map((c) => `${c.method} ${c.url}`)).toEqual([
+      "GET /api/time/backups",
+      "POST /api/time/backups",
+    ]);
+  });
+
+  it("builds the CSV link for a range or for everything", () => {
+    expect(exportCsvUrl({ start: "2026-11-30", end: "2026-12-06" }, -180)).toBe(
+      "/api/time/export.csv?start=2026-11-30&end=2026-12-06&tz_offset=-180",
+    );
+    expect(exportCsvUrl(null, 60)).toBe("/api/time/export.csv?tz_offset=60");
   });
 
   it("starts an entry with a JSON POST", async () => {
