@@ -33,6 +33,7 @@ export function setView(
       | "todayOpen"
       | "historySpan"
       | "dropLength"
+      | "calendarZoom"
     >
   >,
 ): void {

@@ -59,11 +59,11 @@ export function cellFill(seconds: number): number {
   return Math.min(1, Math.max(0, seconds / FULL_DAY_SECONDS));
 }
 
-/** "worked 1 h 30 min on 2 days this month", for the bar's label; "" when nothing. */
-export function workedSummary(cells: readonly WorkedCell[]): string {
+/** "worked 1 h 30 min on 2 days this month" (or this week…), for the bar's label; "" when nothing. */
+export function workedSummary(cells: readonly WorkedCell[], period = "this month"): string {
   if (cells.length === 0) return "";
   const total = cells.reduce((s, c) => s + c.seconds, 0);
   const days = `${cells.length} day${cells.length === 1 ? "" : "s"}`;
   const live = cells.some((c) => c.running) ? ", a timer running" : "";
-  return `worked ${formatDuration(total)} on ${days} this month${live}`;
+  return `worked ${formatDuration(total)} on ${days} ${period}${live}`;
 }

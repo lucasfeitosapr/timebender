@@ -14,7 +14,8 @@
   import History from "./lib/features/timers/History.svelte";
   import Timers from "./lib/features/timers/Timers.svelte";
   import Today from "./lib/features/timers/Today.svelte";
-  import { calendar, showMonth, showToday } from "./lib/state/calendar.svelte";
+  import { calendarLabel, moveCalendar, setZoom, showToday } from "./lib/state/calendar.svelte";
+  import { ZOOMS } from "./lib/domain/zoom";
   import { theme, setTheme } from "./lib/state/theme.svelte";
   import { vault, loadVault, startVaultRefresh } from "./lib/state/vault.svelte";
   import { setView, view } from "./lib/state/view.svelte";
@@ -29,12 +30,9 @@
     return startVaultRefresh(); // step 07: reloads by itself when notes change
   });
 
-  const monthName = $derived(
-    new Date(Date.UTC(calendar.month.year, calendar.month.month, 1)).toLocaleDateString("en-GB", {
-      month: "long",
-      year: "numeric",
-      timeZone: "UTC",
-    }),
+  const shownLabel = $derived(calendarLabel());
+  const stepName = $derived(
+    view.calendarZoom === "month" ? "month" : view.calendarZoom === "week" ? "week" : "two weeks",
   );
 </script>
 
@@ -52,10 +50,18 @@
       </Button>
     </ButtonGroup>
     {#if view.mode === "calendar"}
-      <Button aria-label="Previous month" onclick={() => showMonth(-1)}>‹</Button>
-      <span class="month" aria-live="polite">{monthName}</span>
-      <Button aria-label="Next month" onclick={() => showMonth(1)}>›</Button>
+      <Button aria-label="Previous {stepName}" onclick={() => moveCalendar(-1)}>‹</Button>
+      <span class="month" aria-live="polite">{shownLabel}</span>
+      <Button aria-label="Next {stepName}" onclick={() => moveCalendar(1)}>›</Button>
       <Button onclick={showToday}>Today</Button>
+      <!-- step 06c: zoom levels (item 37) -->
+      <ButtonGroup label="Zoom">
+        {#each ZOOMS as z (z.zoom)}
+          <Button pressed={view.calendarZoom === z.zoom} onclick={() => setZoom(z.zoom)}>
+            {z.label}
+          </Button>
+        {/each}
+      </ButtonGroup>
     {/if}
     <span class="spacer"></span>
     {#if view.mode === "calendar"}
@@ -123,7 +129,7 @@
     flex: 1;
   }
   .month {
-    min-width: 9.5em;
+    min-width: 11.5em;
     text-align: center;
     font-size: var(--text-lg);
     font-weight: 600;
@@ -144,9 +150,17 @@
     align-items: stretch;
     max-height: calc(100vh - 150px);
     min-height: 420px;
-    overflow-y: auto; /* one scroll area: sidebar rows and calendar lanes move together */
+    /* one scroll area: sidebar rows and calendar lanes move together. Week and 2 weeks are
+       wider than the screen and scroll sideways (M3 06c); the project list stays put. */
+    overflow: auto;
+    /* the calendar places the scroll itself when it redraws days; no browser nudging */
+    overflow-anchor: none;
   }
   .layout :global(.sidebar) {
+    position: sticky;
+    left: 0;
+    z-index: 6;
+    background: var(--surface-content);
     border-right: 1px solid var(--grid-line);
   }
   .note {
