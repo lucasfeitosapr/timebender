@@ -97,6 +97,21 @@ describe("scrolling sideways in Week and 2 weeks", () => {
   });
 });
 
+describe("Day zoom (step 06d): one day a screen, for the hour ruler", () => {
+  it("shows the anchor day; ‹ › move a day; scrolls sideways", () => {
+    expect(iso(zoomWindow("day", d("2026-12-06")))).toEqual(["2026-12-06", "2026-12-06"]);
+    expect(fromDay(moveAnchor("day", d("2026-12-06"), -1))).toBe("2026-12-05");
+    expect(fromDay(stepFrom(d("2026-12-06"), "day", 1))).toBe("2026-12-07");
+    expect(visibleDays("day")).toBe(1);
+  });
+
+  it("label and words", () => {
+    expect(windowLabel("day", zoomWindow("day", d("2026-12-06")))).toBe("Sun 6 Dec 2026");
+    expect(periodWords("day")).toBe("this day");
+    expect(parseZoom("day")).toBe("day");
+  });
+});
+
 describe("small helpers", () => {
   it("periodWords for the bar's label", () => {
     expect(periodWords("month")).toBe("this month");
