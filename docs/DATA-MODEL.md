@@ -97,10 +97,12 @@ Response (`VaultOut`, `backend/timebender/api/schemas.py`; mirrored in
   "end": null,
   "estimate_minutes": null,
   "updated": "2026-11-19",
-  "path": "linear/codecircuit/COD-275.md"
+  "rev": "9f2c…"
 }
 ```
 `id` is the path relative to the vault root, with `/` separators on every OS.
+`rev` (milestone 3) is the SHA-256 of the note's bytes; a date change sends it back (see
+"API: dates").
 
 ## How the calendar draws dates (`frontend/src/lib/domain/bars.ts`)
 Days are integers (days since 1970-01-01, UTC; `lib/domain/dates.ts`), so no time zone
@@ -205,6 +207,27 @@ the dev vault opened in Obsidian, `cards/website/gallery.md` open with Propertie
    and Obsidian did not save over it afterwards.
 
 No data was lost in any round, and no temp file was left behind.
+
+### API: dates (step 03: `backend/timebender/api/dates.py`)
+- `PUT /api/vault/dates`, body `{task_id, start, end}` (each date `YYYY-MM-DD` or `null` to
+  remove it), header `If-Match: "<rev>"` with the task's `rev` from `GET /api/vault`
+  (RFC 9110). The id travels in the body, not the URL, because it is a path with `/` in it.
+- Answer `{task_id, start, end, rev, write_id, changed}`, the new rev also as `ETag`.
+  `changed: false` and `write_id: null` when the note already had those dates.
+- `POST /api/vault/writes/{write_id}/undo`: same answer, with the dates the note has again.
+- Refusals: `detail: {reason, message}`, the message calm and ready for the page.
+
+| Status | Reason |
+|---|---|
+| 428 | `rev-required`: no `If-Match` (or `*`) |
+| 412 | `changed`: the note changed since the page read it; reload |
+| 403 | `not-allowed` · 404 `not-found` · 409 `already-undone` · 423 `busy` |
+| 422 | `not-a-card`, `unreadable`, and every edit refusal (`end-before-start`, …) |
+| 500 | `verify-failed` |
+
+Writes go one at a time. The journal opens per request in the data folder, so reading the
+vault never creates it. The frontend's `putDates` / `undoWrite` (`lib/api/client.ts`) raise
+`ApiError` with `.reason` and the message as `.detail`. Diagram: `docs/logic/dates-api.md`.
 
 ## Time entries (milestone 2; built in step 01: `backend/timebender/store/`)
 TimeBender's own data, not the vault's. Decisions (vault foundation note): 16, 17, 19–25.

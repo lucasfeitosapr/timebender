@@ -21,6 +21,7 @@ const task = (status: Task["status"]): Task => ({
   end: null,
   estimate_minutes: null,
   updated: null,
+  rev: "r",
 });
 
 describe("orderProjects", () => {

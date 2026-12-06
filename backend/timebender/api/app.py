@@ -11,6 +11,7 @@ from fastapi.telemetry import TelemetryConfig
 from pydantic import BaseModel
 
 from timebender import __version__
+from timebender.api.dates import dates_router
 from timebender.api.schemas import StampOut, VaultOut
 from timebender.api.time import time_router
 from timebender.config import Settings
@@ -62,6 +63,7 @@ def create_app(settings: Settings, clock: Callable[[], dt.datetime] = utc_now) -
         return StampOut(stamp=vault_stamp(settings.vault))
 
     app.include_router(time_router(settings, clock))
+    app.include_router(dates_router(settings, clock))
 
     # Built frontend (vite build). In dev, Vite serves the UI and proxies /api here.
     if settings.frontend_dist and settings.frontend_dist.is_dir():

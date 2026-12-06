@@ -1,4 +1,7 @@
-"""Walk the vault and build a snapshot. Read-only: never opens a file for writing."""
+"""Walk the vault and build a snapshot. Read-only: never opens a file for writing.
+
+Notes are read as bytes (for each task's `rev`) and decoded as UTF-8 with universal newlines.
+"""
 
 from __future__ import annotations
 
@@ -16,6 +19,7 @@ from timebender.vault.normalize import (
     parse_estimate_minutes,
     pick_raw_status,
 )
+from timebender.vault.rev import note_rev
 
 IGNORED_DIRS = frozenset({"archive", "node_modules"})  # plus every dot-folder (.obsidian, .git…)
 
@@ -36,6 +40,11 @@ def _inside(root: Path, path: Path) -> bool:
     return True
 
 
+def _universal_newlines(text: str) -> str:
+    """What `read_text` used to give: CRLF and lone CR read as LF (titles never end in \\r)."""
+    return text.replace("\r\n", "\n").replace("\r", "\n")
+
+
 def _optional_str(meta: dict[str, Any], key: str) -> str | None:
     value = meta.get(key)
     return str(value).strip() or None if value is not None else None
@@ -53,7 +62,8 @@ def scan_vault(vault: Path) -> VaultSnapshot:
             issues.append(Issue(rel, "path", "links outside the vault; skipped"))
             continue
         try:
-            meta, body = split_frontmatter(path.read_text(encoding="utf-8"))
+            data = path.read_bytes()  # bytes: the revision is of exactly what is on disk
+            meta, body = split_frontmatter(_universal_newlines(data.decode("utf-8")))
         except (OSError, UnicodeDecodeError) as err:
             issues.append(Issue(rel, "file", f"unreadable: {err.__class__.__name__}"))
             continue
@@ -94,6 +104,7 @@ def scan_vault(vault: Path) -> VaultSnapshot:
                 end=end,
                 estimate_minutes=field("estimate", parse_estimate_minutes, meta.get("estimate")),
                 updated=field("updated", parse_date, meta.get("updated")),
+                rev=note_rev(data),
             )
         )
 

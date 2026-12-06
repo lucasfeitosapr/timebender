@@ -14,7 +14,6 @@ Works on bytes throughout, so line endings are never translated.
 from __future__ import annotations
 
 import datetime as dt
-import hashlib
 import os
 import re
 import time
@@ -26,7 +25,10 @@ from typing import Literal
 from timebender.store.journal import WriteJournal, WriteKind
 from timebender.vault.edit import DateEditError, set_dates
 from timebender.vault.frontmatter import FrontmatterError, split_frontmatter
+from timebender.vault.rev import note_rev
 from timebender.vault.scan import IGNORED_DIRS
+
+__all__ = ["WriteError", "WriteResult", "note_rev", "read_card", "undo_write", "write_dates"]
 
 RETRIES = 4  # attempts at os.replace while the note is locked
 RETRY_DELAY_S = 0.15
@@ -70,10 +72,6 @@ class WriteResult:
     write_id: str | None  # None when nothing needed writing
     rev: str  # the note's revision now
     changed: bool
-
-
-def note_rev(data: bytes) -> str:
-    return hashlib.sha256(data).hexdigest()
 
 
 def _card_path(vault: Path, rel: str) -> Path:
@@ -175,8 +173,6 @@ def write_dates(
     """Set (a date) or remove (None) a card's start and end. Raises WriteError / DateEditError."""
     path = _card_path(vault, rel)
     current = _read(path)
-    if note_rev(current) != if_match:
-        raise WriteError("changed")
     try:
         text = current.decode("utf-8")
     except UnicodeDecodeError:
@@ -186,7 +182,9 @@ def write_dates(
     except FrontmatterError as err:
         raise DateEditError("bad-frontmatter") from err
     if meta.get("type") != "card":
-        raise WriteError("not-a-card")
+        raise WriteError("not-a-card")  # lasting reasons first, "changed" (reload) after
+    if note_rev(current) != if_match:
+        raise WriteError("changed")
     new_text = set_dates(text, start, end)
     if new_text == text:
         return WriteResult(write_id=None, rev=if_match, changed=False)

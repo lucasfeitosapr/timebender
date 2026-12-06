@@ -25,6 +25,7 @@ class TaskOut(BaseModel):
     end: dt.date | None
     estimate_minutes: int | None
     updated: dt.date | None
+    rev: str  # SHA-256 of the note's bytes; send it back as If-Match to change the dates
 
     @classmethod
     def of(cls, t: Task) -> TaskOut:
@@ -38,6 +39,7 @@ class TaskOut(BaseModel):
             end=t.end,
             estimate_minutes=t.estimate_minutes,
             updated=t.updated,
+            rev=t.rev,
         )
 
 
@@ -81,6 +83,31 @@ class VaultOut(BaseModel):
             projects=[ProjectOut.of(p) for p in snap.projects],
             issues=[IssueOut.of(i) for i in snap.issues],
         )
+
+
+# --- Dates write-back (milestone 3, step 03) -----------------------------------------------
+
+
+class DatesIn(BaseModel):
+    task_id: str  # vault-relative path, "/" separators
+    start: dt.date | None  # None removes the line
+    end: dt.date | None
+
+
+class DatesOut(BaseModel):
+    task_id: str
+    start: dt.date | None  # the dates the note has now
+    end: dt.date | None
+    rev: str  # the note's revision now (also the ETag header)
+    write_id: str | None  # for undo; None when nothing needed writing
+    changed: bool
+
+
+class RefusalOut(BaseModel):
+    """`detail` of a refused write: a stable reason for code, a calm sentence for the page."""
+
+    reason: str
+    message: str
 
 
 # --- Time (milestone 2, step 02) -----------------------------------------------------------
