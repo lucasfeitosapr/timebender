@@ -17,6 +17,10 @@
   import { editMarks, rowTasks } from "../../domain/notplanned";
   import { isCollapsed, sidebar } from "../../state/sidebar.svelte";
   import { view } from "../../state/view.svelte";
+  import { serverNow, timers } from "../../state/timers.svelte";
+  import { loadWorked, worked } from "../../state/worked.svelte";
+  import { cellFill, workedCells, workedSummary, type WorkedCell } from "../../domain/worked";
+  import { formatDuration } from "../../domain/timers";
   import ProjectBar from "../../ui/ProjectBar.svelte";
 
   interface Props {
@@ -41,6 +45,23 @@
   const layouts = $derived(
     new Map(tasks.map((t) => [t.id, layoutTask(shownTask(t), span, today)] as const)),
   );
+  // Step 06b (item 35): the days with logged time, under each bar; display only.
+  $effect(() => {
+    void timers.version;
+    const first = days[0]?.iso;
+    const last = days.at(-1)?.iso;
+    if (first && last) void loadWorked(first, last);
+  });
+  // `timers.now` ticks, so a running timer's piece grows.
+  const cellsByTask = $derived.by(() => {
+    void timers.now;
+    return workedCells(worked.entries, serverNow(), span);
+  });
+  const NO_CELLS: WorkedCell[] = [];
+  const cellsOf = (t: Task): WorkedCell[] => cellsByTask.get(t.id) ?? NO_CELLS;
+  const cellTitle = (c: WorkedCell): string =>
+    `${short(days[c.col]?.iso ?? null)}: worked ${formatDuration(c.seconds)}${c.running ? ", running" : ""}`;
+
   const anyDated = $derived(tasks.some((t) => t.start !== null || t.end !== null));
 
   const monthName = $derived(
@@ -324,6 +345,17 @@
                   <span class="tail" style={place(lay.tail.from, lay.tail.to)} aria-hidden="true"
                   ></span>
                 {/if}
+                <!-- step 06b: the days with logged time, under the bar (the bar's label says it) -->
+                {#each cellsOf(t) as c (c.col)}
+                  <span
+                    class="worked"
+                    class:running={c.running}
+                    style:left="calc({(c.col / days.length) * 100}% + 1px)"
+                    style:--fill={cellFill(c.seconds)}
+                    title={cellTitle(c)}
+                    aria-hidden="true"
+                  ></span>
+                {/each}
                 {#if lay?.bar}
                   {@const carry = carryOf(t, lay)}
                   {#if carry}
@@ -348,7 +380,9 @@
                     class:carry={carry !== null}
                     class:moving
                     style={place(lay.bar.from, lay.bar.to, lay.bar.clipStart, lay.bar.clipEnd)}
-                    aria-label="{describe(shownTask(t), lay)}. Click to change dates. {KEY_HELP}"
+                    aria-label="{describe(shownTask(t), lay)}{workedSummary(cellsOf(t))
+                      ? `, ${workedSummary(cellsOf(t))}`
+                      : ''}. Click to change dates. {KEY_HELP}"
                     title="{describe(
                       t,
                       lay,
@@ -579,6 +613,27 @@
     border: 1px dashed color-mix(in srgb, var(--c) 55%, transparent);
     border-left: none;
     z-index: 1;
+  }
+  /* step 06b: logged time under the bar. A worked day is a faint track across its column
+     (worked days in a row join into one strip); inside it a darker fill grows with the
+     hours (full at FULL_DAY_SECONDS). A running timer's day glows. */
+  .worked {
+    --strong: color-mix(in srgb, var(--c) 75%, var(--text-ink));
+    position: absolute;
+    top: 27px;
+    z-index: 2;
+    width: calc(100% / var(--days) - 2px);
+    height: 4px;
+    border-radius: 2px;
+    background: linear-gradient(
+      90deg,
+      var(--strong) 0 max(2px, calc(var(--fill) * 100%)),
+      color-mix(in srgb, var(--c) 30%, transparent) 0
+    );
+  }
+  .worked.running {
+    --strong: var(--today);
+    box-shadow: 0 0 4px color-mix(in srgb, var(--today) 70%, transparent);
   }
   /* step 05: the name starts in the bar and carries on into the lane's free space; a halo
      keeps it readable on the bar and off it. When it is cut, its last stretch fades. */
