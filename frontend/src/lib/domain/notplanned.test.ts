@@ -95,6 +95,7 @@ describe("parseViewPrefs", () => {
         boardDoneOpen: false,
         boardCollapsed: [],
         todayOpen: false,
+        historySpan: "week",
       });
     }
   });
@@ -117,7 +118,17 @@ describe("parseViewPrefs", () => {
       boardDoneOpen: true,
       boardCollapsed: ["todo/a"],
       todayOpen: true,
+      historySpan: "week",
     });
+  });
+
+  it("knows the History tab (06b), and its span: week by default, or month", () => {
+    expect(parseViewPrefs({ mode: "history" })).toMatchObject({
+      mode: "history",
+      historySpan: "week",
+    });
+    expect(parseViewPrefs({ historySpan: "month" }).historySpan).toBe("month");
+    expect(parseViewPrefs({ historySpan: "year" }).historySpan).toBe("week");
   });
 
   it("reads prefs saved before the board existed, board fields at their defaults", () => {

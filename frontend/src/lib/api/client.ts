@@ -8,6 +8,7 @@ import type {
   RetimeBody,
   StartBody,
   TimeDay,
+  TimeRange,
   VaultPayload,
 } from "./types";
 
@@ -73,6 +74,17 @@ export function getTimeDay(
 ): Promise<TimeDay> {
   const q = new URLSearchParams({ date, tz_offset: String(tzOffset) });
   return getJson<TimeDay>(`/api/time/day?${q.toString()}`, fetchFn);
+}
+
+/** Local days `start` to `end`, both included (the History tab). */
+export function getTimeRange(
+  start: IsoDate,
+  end: IsoDate,
+  tzOffset: number,
+  fetchFn: Fetch = fetch,
+): Promise<TimeRange> {
+  const q = new URLSearchParams({ start, end, tz_offset: String(tzOffset) });
+  return getJson<TimeRange>(`/api/time/range?${q.toString()}`, fetchFn);
 }
 
 export function startEntry(body: StartBody, fetchFn: Fetch = fetch): Promise<Entry> {

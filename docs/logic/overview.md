@@ -28,7 +28,7 @@ flowchart LR
   VW -->|board view| BO
   CS["calendar state<br/>month · today"] --> CAL
   TH --> HTML["html data-theme / data-bars / data-aero"]
-  TAPI["/api/time/day and POSTs<br/>(lib/api/client.ts)"] <--> TS["timers state<br/>running · server clock offset"]
+  TAPI["/api/time/day, /range and POSTs<br/>(lib/api/client.ts)"] <--> TS["timers state<br/>running · server clock offset"]
   TS --> TM["Timers strip<br/>above both views"]
   TS --> TT["▶ / ■ on board cards,<br/>list cards, sidebar rows"]
   TS --> TD["Today panel<br/>entries · spent · edit"]

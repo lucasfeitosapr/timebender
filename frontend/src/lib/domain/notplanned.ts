@@ -2,6 +2,7 @@
 // They wait in a side list instead of taking empty calendar rows; their `updated` day can
 // show as a "last edited" marker. Pure (notplanned.test.ts). Diagram: docs/logic/not-planned.md
 import type { Task } from "../api/types";
+import type { Span } from "./history";
 import { toDay } from "./dates";
 import type { DayWindow } from "./bars";
 
@@ -54,7 +55,7 @@ export function editMarks(tasks: readonly Task[], w: DayWindow): EditMark[] {
   return [...counts].sort(([a], [b]) => a - b).map(([col, count]) => ({ col, count }));
 }
 
-export type ViewMode = "calendar" | "board";
+export type ViewMode = "calendar" | "board" | "history";
 
 export interface ViewPrefs {
   /** Main area: sidebar + calendar, or the board. */
@@ -71,6 +72,8 @@ export interface ViewPrefs {
   boardCollapsed: string[];
   /** The "Today" panel under the timers (step 05) open. Closed by default: calm. */
   todayOpen: boolean;
+  /** History tab (06b): a week (Monday to Sunday, the default) or a month at a time. */
+  historySpan: Span;
 }
 
 export const DEFAULT_VIEW: Readonly<ViewPrefs> = Object.freeze({
@@ -81,6 +84,7 @@ export const DEFAULT_VIEW: Readonly<ViewPrefs> = Object.freeze({
   boardDoneOpen: false,
   boardCollapsed: [],
   todayOpen: false,
+  historySpan: "week",
 });
 
 const strings = (v: unknown): string[] =>
@@ -101,7 +105,10 @@ export function parseViewPrefs(raw: unknown): ViewPrefs {
       ? (data as Record<string, unknown>)
       : {};
   return {
-    mode: obj.mode === "board" || obj.mode === "calendar" ? obj.mode : DEFAULT_VIEW.mode,
+    mode:
+      obj.mode === "board" || obj.mode === "calendar" || obj.mode === "history"
+        ? obj.mode
+        : DEFAULT_VIEW.mode,
     notPlanned: typeof obj.notPlanned === "boolean" ? obj.notPlanned : DEFAULT_VIEW.notPlanned,
     lastEdited: typeof obj.lastEdited === "boolean" ? obj.lastEdited : DEFAULT_VIEW.lastEdited,
     listCollapsed: strings(obj.listCollapsed),
@@ -109,5 +116,6 @@ export function parseViewPrefs(raw: unknown): ViewPrefs {
       typeof obj.boardDoneOpen === "boolean" ? obj.boardDoneOpen : DEFAULT_VIEW.boardDoneOpen,
     boardCollapsed: strings(obj.boardCollapsed),
     todayOpen: typeof obj.todayOpen === "boolean" ? obj.todayOpen : DEFAULT_VIEW.todayOpen,
+    historySpan: obj.historySpan === "month" ? "month" : DEFAULT_VIEW.historySpan,
   };
 }

@@ -24,7 +24,10 @@ function save(): void {
 
 export function setView(
   patch: Partial<
-    Pick<ViewPrefs, "mode" | "notPlanned" | "lastEdited" | "boardDoneOpen" | "todayOpen">
+    Pick<
+      ViewPrefs,
+      "mode" | "notPlanned" | "lastEdited" | "boardDoneOpen" | "todayOpen" | "historySpan"
+    >
   >,
 ): void {
   Object.assign(view, patch);

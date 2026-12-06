@@ -125,6 +125,17 @@ class DayOut(BaseModel):
     spent: SpentOut
 
 
+class RangeOut(BaseModel):
+    """Several local days (step 06b, History): `start` to `end`, both included."""
+
+    start: dt.date
+    end: dt.date
+    now: dt.datetime
+    entries: list[EntryOut]  # touching the range, oldest first; deleted left out
+    spent: SpentOut  # clipped to the range
+    by_day: dict[dt.date, int]  # seconds on tasks per local day, days with time only
+
+
 class StartIn(BaseModel):
     kind: EntryKind = "task"
     start: AwareDatetime | None = None  # default: now

@@ -1,12 +1,14 @@
 <script lang="ts">
   // Calendar view: sidebar + month calendar in one scroll area so their rows line up, the
   // "not planned yet" list on the right (06b). Board view (07) swaps the main area.
-  // The timers strip (M2 step 03) sits above both views; "Today" (05) opens under it.
+  // The timers strip (M2 step 03) sits above every view; "Today" (05) opens under it.
+  // History (M2 06b) is a third view: weeks or months of time, summed.
   import { onMount } from "svelte";
   import Board from "./lib/features/board/Board.svelte";
   import Calendar from "./lib/features/calendar/Calendar.svelte";
   import NotPlanned from "./lib/features/notplanned/NotPlanned.svelte";
   import Sidebar from "./lib/features/sidebar/Sidebar.svelte";
+  import History from "./lib/features/timers/History.svelte";
   import Timers from "./lib/features/timers/Timers.svelte";
   import Today from "./lib/features/timers/Today.svelte";
   import { calendar, showMonth, showToday } from "./lib/state/calendar.svelte";
@@ -38,6 +40,9 @@
       </Button>
       <Button pressed={view.mode === "board"} onclick={() => setView({ mode: "board" })}>
         Board
+      </Button>
+      <Button pressed={view.mode === "history"} onclick={() => setView({ mode: "history" })}>
+        History
       </Button>
     </ButtonGroup>
     {#if view.mode === "calendar"}
@@ -87,6 +92,8 @@
           </p>
         {:else if !vault.data}
           <p class="note">Reading the vault…</p>
+        {:else if view.mode === "history"}
+          <History projects={vault.data.projects} tasks={vault.data.tasks} />
         {:else if view.mode === "board"}
           <Board projects={vault.data.projects} tasks={vault.data.tasks} />
         {:else}
