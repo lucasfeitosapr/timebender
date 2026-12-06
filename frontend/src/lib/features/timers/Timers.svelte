@@ -1,7 +1,7 @@
 <!-- Running timers (milestone 2, step 03): a strip above both views. The session timer
      first (at most one), then every running task timer, oldest first. Calm: "since 09:14 ·
      1 h 5 min", updated every 15 s, no ticking seconds. Stop now, or "Stopped at…" for a
-     forgotten one. Step 04: "Attach…" puts a task or a project on a running timer (or takes
+     forgotten one; "Started at…" fixes a late start (6 dec). Step 04: "Attach…" puts a task or a project on a running timer (or takes
      it off); the dot takes the project colour. Step 06b: pinned timers stay here after they
      stop, one ▶ away (Unpin when done); "Deleted … Undo" shows here. Diagrams:
      docs/logic/timers-ui.md, docs/logic/start-anywhere.md, docs/logic/history.md -->
@@ -20,6 +20,7 @@
     formatDuration,
     sinceLabel,
     splitRunning,
+    startAt,
     stopAt,
   } from "../../domain/timers";
   import { sidebar } from "../../state/sidebar.svelte";
@@ -27,6 +28,7 @@
     attachTimer,
     clearTimerError,
     loadTimers,
+    retimeTimer,
     serverNow,
     startTimer,
     startWith,
@@ -85,18 +87,36 @@
   const rows = $derived(stripRows(pins.list, split.timers));
   const now = $derived(new Date(serverNow()));
 
-  // "Stopped at…" or "Attach…": one entry at a time gets the field.
-  let editing: { id: string; what: "stop" | "attach" } | null = $state(null);
+  // "Started at…", "Stopped at…" or "Attach…": one entry at a time gets the field.
+  let editing: { id: string; what: "start" | "stop" | "attach" } | null = $state(null);
   let stopText = $state("");
   let stopError: string | null = $state(null);
 
   const pad = (n: number): string => String(n).padStart(2, "0");
+  const hhmm = (d: Date): string => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
 
   function openStopAt(e: Entry): void {
     editing = { id: e.id, what: "stop" };
-    stopText = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+    stopText = hhmm(now);
     stopError = null;
     clearTimerError();
+  }
+
+  // Opens on the current start, so a small fix is one nudge away.
+  function openStartAt(e: Entry): void {
+    editing = { id: e.id, what: "start" };
+    stopText = hhmm(new Date(e.start));
+    stopError = null;
+    clearTimerError();
+  }
+
+  async function saveStartAt(e: Entry): Promise<void> {
+    const at = startAt(stopText, e, new Date(serverNow()));
+    if ("error" in at) {
+      stopError = at.error;
+      return;
+    }
+    if ("same" in at || (await retimeTimer(e.id, { start: at.ok }))) closeStopAt();
   }
 
   function openAttach(e: Entry): void {
@@ -171,11 +191,11 @@
         class="stop-at"
         onsubmit={(ev) => {
           ev.preventDefault();
-          void saveStopAt(e);
+          void (editing?.what === "start" ? saveStartAt(e) : saveStopAt(e));
         }}
       >
         <label>
-          Stopped at
+          {editing?.what === "start" ? "Started at" : "Stopped at"}
           <input type="time" bind:value={stopText} required aria-invalid={stopError !== null} />
         </label>
         <Button type="submit" disabled={timers.busy}>Save</Button>
@@ -184,6 +204,7 @@
       </form>
     {:else}
       <Button disabled={timers.busy} onclick={() => stopTimer(e.id)}>Stop</Button>
+      <button type="button" class="link" onclick={() => openStartAt(e)}>Started at…</button>
       <button type="button" class="link" onclick={() => openStopAt(e)}>Stopped at…</button>
       {#if e.kind === "task"}
         <button type="button" class="link" onclick={() => openAttach(e)}>

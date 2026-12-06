@@ -6,6 +6,7 @@ import {
   formatDuration,
   sinceLabel,
   splitRunning,
+  startAt,
   stopAt,
 } from "./timers";
 
@@ -118,9 +119,55 @@ describe("stopAt", () => {
     expect(stopAt("08:00", e, now)).toEqual({ error: "That's before it started (09:14)." });
   });
 
+  it("a time later than now on a timer from today: not yet, not 'before it started' (Lucas, 6 dec)", () => {
+    // started 14:53, now 14:54, typed 14:57: yesterday 14:57 is before the start, so it can
+    // only mean today, which hasn't come yet
+    const fresh = entry({ start: local(6, 14, 53).toISOString() });
+    expect(stopAt("14:57", fresh, local(6, 14, 54))).toEqual({
+      error: "14:57 hasn't come yet (it's 14:54). Pick a time up to now.",
+    });
+  });
+
   it("refuses text that is not a clock time", () => {
     for (const bad of ["", "25:00", "9", "12:60", "noon"]) {
       expect(stopAt(bad, e, now)).toEqual({ error: "Pick a time like 17:30." });
+    }
+  });
+});
+
+describe("startAt (Lucas, 6 dec: a 'Started at' field)", () => {
+  const e = entry(); // started today 09:14
+  const now = local(6, 15, 0);
+
+  it("moves the start earlier, today", () => {
+    expect(startAt("08:30", e, now)).toEqual({ ok: local(6, 8, 30).toISOString() });
+  });
+
+  it("moves the start later, up to now", () => {
+    expect(startAt("10:00", e, now)).toEqual({ ok: local(6, 10, 0).toISOString() });
+    expect(startAt("15:00", e, now)).toEqual({ ok: local(6, 15, 0).toISOString() });
+  });
+
+  it("refuses a time not come yet on a timer from today", () => {
+    expect(startAt("15:30", e, now)).toEqual({
+      error: "15:30 hasn't come yet (it's 15:00). Pick a time up to now.",
+    });
+  });
+
+  it("takes a later time as yesterday's for a timer running since before today", () => {
+    const overnight = entry({ start: local(5, 21, 0).toISOString() });
+    expect(startAt("20:15", overnight, now)).toEqual({ ok: local(5, 20, 15).toISOString() });
+    expect(startAt("07:00", overnight, now)).toEqual({ ok: local(6, 7, 0).toISOString() });
+  });
+
+  it("says nothing changes when it is the same minute", () => {
+    const withSeconds = entry({ start: new Date(2026, 11, 6, 9, 14, 37).toISOString() });
+    expect(startAt("09:14", withSeconds, now)).toEqual({ same: true });
+  });
+
+  it("refuses text that is not a clock time", () => {
+    for (const bad of ["", "24:00", "7", "noon"]) {
+      expect(startAt(bad, e, now)).toEqual({ error: "Pick a time like 09:00." });
     }
   });
 });
