@@ -89,6 +89,10 @@ Format: **Topic** — what we take from it → where it applies here.
   with a single pointer, without dragging.
   https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html
   → step 04 (click path) comes before the drag steps 05–06.
+- **WCAG 2.2, 2.1.4 Character Key Shortcuts (A)** — a shortcut made of one plain key must
+  be possible to turn off or remap, or work only while its control has focus.
+  https://www.w3.org/WAI/WCAG22/Understanding/character-key-shortcuts.html
+  → the keyboard shortcuts milestone (ROADMAP).
 - **HTTP conditional requests, RFC 9110 (`If-Match`, `412 Precondition Failed`)** — a
   write names the version it was based on and is refused if the resource changed since.
   https://www.rfc-editor.org/rfc/rfc9110#name-if-match
