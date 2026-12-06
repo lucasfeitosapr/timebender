@@ -32,8 +32,9 @@ Data is local files Lucas owns. Works offline. Fast, no spinners.
 See REFERENCES: Ink & Switch, "Local-first software".
 
 ### 3. The vault is the source of truth for tasks
-TimeBender reads Markdown frontmatter. It writes back only after Lucas approves how
-(DATA-MODEL, "Write-back"). Its own state (timers, view prefs) lives outside the vault.
+TimeBender reads Markdown frontmatter. It writes back only what Lucas approved: a card's
+`start` / `end`, when he asks, journaled and undoable (DATA-MODEL, "Write-back").
+Its own state (timers, view prefs, the write journal) lives outside the vault.
 
 ### 4. Built to last, slowly
 Few, well-chosen pieces. Each step is planned, small, documented and reviewed.

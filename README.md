@@ -23,8 +23,9 @@ Local only: no accounts, no cloud, no telemetry.
 Also: [docs/THEMING.md](docs/THEMING.md) (tokens and themes) and [docs/logic/](docs/logic/README.md)
 (Mermaid diagrams of what the code intends).
 
-Status: milestone 1 (read-only calendar + board) done (5 dec); milestone 2 (timers) done,
-in review (6 dec). Next: milestone 3 (write-back) or card details, see ROADMAP.
+Status: milestone 1 (read-only calendar + board) done (5 dec); milestone 2 (timers) done
+(6 dec). Now: milestone 3, write-back (put tasks on the calendar from the app; dates go into
+the notes, undoable), see ROADMAP.
 
 ![Calendar: projects on the left, multi-day bars, the not-planned list on the right](docs/screenshots/calendar.png)
 

@@ -1,6 +1,6 @@
 # Data model
 
-How TimeBender reads the vault. Read-only in milestone 1.
+How TimeBender reads the vault, and (from milestone 3) the one thing it writes: card dates.
 
 ## Which notes
 - **Tasks**: notes with `type: card`.
@@ -17,8 +17,8 @@ How TimeBender reads the vault. Read-only in milestone 1.
 | `project` | grouping key | e.g. `codecircuit`, `alignerr-rcs` |
 | `status` | board column | see "Status" below |
 | `title` | display name | fallback: first `# heading`, then file name |
-| `start` | first planned day | `YYYY-MM-DD`, proposed, not in notes yet |
-| `end` | last planned day, inclusive | `YYYY-MM-DD`, proposed, not in notes yet |
+| `start` | first planned day | `YYYY-MM-DD` (an Obsidian date property); written by TimeBender from milestone 3 |
+| `end` | last planned day, inclusive | `YYYY-MM-DD` (an Obsidian date property); written by TimeBender from milestone 3 |
 | `estimate` | planned effort | e.g. `3h`, `90m`, proposed |
 | `updated` | last edit (existing) | not a plan date |
 
@@ -38,7 +38,7 @@ How TimeBender reads the vault. Read-only in milestone 1.
 `spent` (real time spent) is computed from the time log, never stored in notes for now
 (decisions 19 and 22). See "Time entries" below.
 
-No date field is added to any note until Lucas says where.
+Dates go in each card's frontmatter (Lucas, 6 dec; vault decisions, item 28). See "Write-back" below.
 
 ## Status
 
@@ -130,8 +130,49 @@ It shows activity, never a plan or a deadline.
 View choices are browser-local (`localStorage`, key `timebender.view.v1`), never written to
 the vault. Diagram: `docs/logic/not-planned.md`.
 
-## Write-back (later, needs Lucas)
-Open: dates in each note's frontmatter, or a sidecar file. Not decided.
+## Write-back (milestone 3; vault decisions, items 27–32)
+TimeBender writes **only** `start` and `end`, **only** in `type: card` notes, and only when
+Lucas asks (a drag or a date pick). Nothing else in a note changes: not `updated:`, not
+status, not the body.
+
+**Why this shape** (checked 6 dec): the vault is not under git, so TimeBender's journal is
+the only undo a note has. Obsidian Properties stores dates as `YYYY-MM-DD`, the format the
+reader already takes, so dates written here are date properties in Obsidian and the other
+way round. Obsidian does not document what it does when another program changes an open
+note (forum reports: it usually merges, sometimes shows old text until reopened), hence the
+"changed since read" check, the journal, and a hand test in step 02 (result recorded below).
+Editing only the date lines keeps Lucas's notes exactly as he wrote them, with no new
+dependency.
+
+**The edit** (step 01, pure): works on the note's text, inside the first `---` block.
+
+| Asked | Frontmatter has the key | Result |
+|---|---|---|
+| set a date | yes, once, one line | that line's value replaced, same quoting style |
+| set a date | no | a line added: after the other date key if there is one, else at the end of the block |
+| clear a date | yes | that line removed |
+| clear a date | no | nothing to do, no write |
+| anything | twice, indented, or a multi-line value | refused, the note is not touched |
+
+Line endings (LF or CRLF) and a leading BOM are kept. `end` before `start` is refused
+before any write (the reader would drop it, see "Parsing rules").
+
+**The write** (step 02):
+1. `GET /api/vault` gives each task a `rev`: a hash of the note's bytes.
+2. A write names that `rev` (`If-Match`). The note is read again; a different hash →
+   `412`, nothing written ("this note changed in the meantime; reload").
+3. The journal gets a row first: path, time, text before, text after (table `writes` in
+   `timebender.db`, so the daily backup holds it).
+4. The new text goes to a temp file next to the note, then `os.replace` over it. A file
+   locked by another program → a calm "try again", the note untouched.
+5. The note is read back and parsed; it must give the asked dates.
+6. **Undo** writes the "before" text back, journaled the same way, only if the note is
+   still exactly the "after" text.
+
+Moved or renamed notes: the path is the id, so a write to an old path is a calm "not
+found; reload". The journal keeps paths, never absolute ones.
+
+**Obsidian with the note open** (hand test, step 02): not run yet.
 
 ## Time entries (milestone 2; built in step 01: `backend/timebender/store/`)
 TimeBender's own data, not the vault's. Decisions (vault foundation note): 16, 17, 19–25.

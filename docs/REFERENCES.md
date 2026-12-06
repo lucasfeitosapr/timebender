@@ -7,7 +7,7 @@ Format: **Topic** — what we take from it → where it applies here.
 - **Architecture Decision Records** — Michael Nygard (2011), summarized by Martin Fowler:
   short records of one decision each, with context and consequences.
   https://martinfowler.com/bliki/ArchitectureDecisionRecord.html
-  → decision records; they move into this repo (T6, Lucas, 5 dec), the vault links to them.
+  → the format behind the vault's decision notes (context, decision, consequences); they stay in the vault (6 dec, item 33).
 - **Local-first software** — Ink & Switch (Kleppmann, Wiggins, van Hardenberg, McGranaghan, 2019):
   seven ideals: fast, multi-device, offline, collaboration, longevity, privacy, user ownership.
   https://www.inkandswitch.com/local-first/
@@ -80,6 +80,32 @@ Format: **Topic** — what we take from it → where it applies here.
   formalized by Amber Case, *Calm Technology* (O'Reilly). https://calmtech.com/ ·
   https://en.wikipedia.org/wiki/Calm_technology
   → VISION principle 1: soft tails, fades, no alarms; extra information layers off by default.
+
+## Write-back (milestone 3, vault decisions 27–32; Lucas agreed to each, 6 dec)
+- **Obsidian Properties** — dates are stored as `YYYY-MM-DD`, date-times as ISO 8601 with
+  `T`; the date picker only changes how they look. https://obsidian.md/help/properties
+  → `start` / `end` in card frontmatter are real date properties in Obsidian, both ways.
+- **WCAG 2.2, 2.5.7 Dragging Movements (AA)** — anything done by dragging must also work
+  with a single pointer, without dragging.
+  https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html
+  → step 04 (click path) comes before the drag steps 05–06.
+- **HTTP conditional requests, RFC 9110 (`If-Match`, `412 Precondition Failed`)** — a
+  write names the version it was based on and is refused if the resource changed since.
+  https://www.rfc-editor.org/rfc/rfc9110#name-if-match
+  → note `rev` + `PUT …/dates`: never overwrite an edit made in Obsidian meanwhile.
+- **Atomic replace** — write a temp file in the same folder, then `os.replace` over the
+  target. Python does not promise atomicity on Windows, and it fails while another program
+  holds the file. https://docs.python.org/3/library/os.html#os.replace ·
+  https://discuss.python.org/t/adding-atomicwrite-in-stdlib/11899
+  → step 02: a locked note is a calm "try again", never half written; the journal covers the rest.
+- **Obsidian and outside edits** — no official doc; forum reports: Obsidian usually merges
+  ("modified externally, merging changes automatically"), sometimes the open note stays stale.
+  https://forum.obsidian.md/t/has-been-modified-externally-merging-changes-automatically/111594 ·
+  https://forum.obsidian.md/t/obsidian-doesnt-reload-the-current-file-when-it-is-changed-outside-of-obsidian/114185
+  → why step 02 includes a hand test with the note open, recorded in DATA-MODEL "Write-back".
+- **"Never Use a Warning When you Mean Undo"** — Aza Raskin, A List Apart (2007): warnings
+  get clicked through; undo actually protects. https://alistapart.com/article/neveruseawarning
+  → every write gets "… Undo" in the strip, no "Are you sure?" (VISION principle 1).
 
 ## Documentation
 - **Mermaid** — diagrams as text in Markdown; rendered by GitHub and Obsidian, diffable in git.

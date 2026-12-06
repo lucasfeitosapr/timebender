@@ -5,9 +5,10 @@ Status: **accepted** (Lucas, 5 dec). Tooling details may still change on `chore/
 ## Shape
 
 ```
-Obsidian vault (read-only)
-      │  scan + parse frontmatter
-      ▼
+Obsidian vault (read; card dates written from milestone 3)
+      │  ▲
+      │  │  read: scan + parse frontmatter
+      ▼  │  write: start/end only (If-Match, journal, temp file + os.replace)
 backend (Python)  ──  GET /api/vault  ──▶  frontend (Svelte 5 + Vite)
       │                                         │
       └── time log (SQLite) ◀─ /api/time/* ────┘  timers, today, history
