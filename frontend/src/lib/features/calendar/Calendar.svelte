@@ -96,12 +96,19 @@
     // the bar's padding (8 each side) and the icon's gap, so "fits inside" means no "..."
     return Math.ceil(measureCtx.measureText(title).width) + 22;
   }
-  const carryOf = (t: Task, lay: TaskLayout): { box: number; cut: boolean } | null => {
+  // The name doesn't fit in its bar: how far it may carry on past it, else null.
+  const overflow = (t: Task, lay: TaskLayout): { box: number; cut: boolean } | null => {
     if (!lay.bar) return null;
     const label = nameWidth(icon(t) + t.title);
     const c = labelCarry(lay.bar.from, lay.bar.to, days.length, bodyWidth, label);
     return c ? { box: c.box, cut: c.box < label } : null;
   };
+  // Lucas, 6 dec: only a start-only bar (no end yet) lets its name carry on past it. A bar
+  // with an end keeps a closed ending: its name fades inside the bar.
+  const carryOf = (t: Task, lay: TaskLayout): { box: number; cut: boolean } | null =>
+    lay.bar?.shape === "open-end" ? overflow(t, lay) : null;
+  const fadesInside = (t: Task, lay: TaskLayout): boolean =>
+    lay.bar !== null && lay.bar.shape !== "open-end" && overflow(t, lay) !== null;
   const icon = (t: Task): string =>
     t.status === "done" ? "✓ " : t.status === "in-progress" ? "▸ " : "";
 
@@ -257,6 +264,7 @@
                       {color}
                       label={carry ? "" : t.title}
                       state={carry ? "idle" : barState(t)}
+                      fade={fadesInside(t, lay)}
                     />
                   </button>
                 {/if}
@@ -389,14 +397,10 @@
   .slot.open-start :global(.bar) {
     justify-content: flex-end;
   }
-  /* step 05, a name longer than its bar (Lucas, 6 dec: a fade, not "..."): the bar is its
-     color only, never wider than its days, and fades out over its second half */
+  /* step 05, a start-only bar shorter than its name (Lucas, 6 dec: a fade, not "..."): the
+     bar is its color only (it already fades out); the name carries on past it */
   .slot.carry {
     overflow: hidden;
-  }
-  /* a full bar fades out; start-only already does; end-only keeps its fade-in */
-  .slot.carry.full {
-    mask-image: linear-gradient(90deg, #000 45%, transparent);
   }
   .slot.carry :global(.bar) {
     padding: 0;

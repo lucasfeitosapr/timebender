@@ -5,15 +5,17 @@
     color: string;
     label: string;
     state?: "idle" | "active" | "done";
+    /** The label is longer than the bar: fade its end out instead of "…" (M3 step 05). */
+    fade?: boolean;
   }
 
-  let { color, label, state = "idle" }: Props = $props();
+  let { color, label, state = "idle", fade = false }: Props = $props();
   const icon = $derived(state === "done" ? "✓" : state === "active" ? "▸" : "");
 </script>
 
 <span class="bar" class:done={state === "done"} style:--c={color}>
   {#if icon}<span class="icon" aria-hidden="true">{icon}</span>{/if}
-  <span class="label">{label}</span>
+  <span class="label" class:fade>{label}</span>
 </span>
 
 <style>
@@ -68,6 +70,17 @@
   .label {
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+  /* the bar keeps its closed end; only the name fades before it. Less padding, so even a
+     one-day bar shows the first letters. */
+  .bar:has(.label.fade) {
+    gap: 3px;
+    padding: 0 0 0 5px;
+  }
+  .label.fade {
+    min-width: 0;
+    text-overflow: clip;
+    mask-image: linear-gradient(90deg, #000 calc(100% - 18px), transparent);
   }
   .icon {
     font-size: 10px;

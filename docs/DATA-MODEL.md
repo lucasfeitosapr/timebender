@@ -121,10 +121,15 @@ A collapsed project shows its tasks as thin ribbons on the project row.
 
 **The name of a narrow bar** (M3 step 05, items 35–36; `lib/domain/drop.ts` `labelCarry`):
 a fade instead of "…" (Lucas). When a bar is too narrow for its name (measured with the
-real font), the name starts inside the bar and carries on past its end into the task's own
-lane, up to 120 px further or the month's edge; a full bar fades out over its second half,
-and a name that still doesn't fit fades over its last stretch. A soft halo keeps the name
-readable on the bar and off it. No gap between bar and name, no "…".
+real font):
+- **A bar with an end** (full, or end-only) keeps a closed ending: the name fades out inside
+  the bar, with less padding so even a one-day bar shows its first letters.
+- **A start-only bar** (no end yet, already fading out): the name starts inside and carries
+  on past it into the task's own lane, up to 120 px further or the month's edge, fading
+  over its last stretch if it still doesn't fit. A soft halo keeps it readable on and off
+  the bar.
+
+No "…" anywhere on the calendar.
 
 ## Not planned yet (`frontend/src/lib/domain/notplanned.ts`)
 A task with neither `start` nor `end` is **undated**. With the "Not planned yet" list on
