@@ -97,6 +97,7 @@ describe("parseViewPrefs", () => {
         boardCollapsed: [],
         todayOpen: false,
         historySpan: "week",
+        dropLength: "day",
       });
     }
   });
@@ -120,6 +121,7 @@ describe("parseViewPrefs", () => {
       boardCollapsed: ["todo/a"],
       todayOpen: true,
       historySpan: "week",
+      dropLength: "day",
     });
   });
 
@@ -130,6 +132,12 @@ describe("parseViewPrefs", () => {
     });
     expect(parseViewPrefs({ historySpan: "month" }).historySpan).toBe("month");
     expect(parseViewPrefs({ historySpan: "year" }).historySpan).toBe("week");
+  });
+
+  it("knows how long a dropped task is (M3 step 05): one day by default, or start only", () => {
+    expect(parseViewPrefs({}).dropLength).toBe("day");
+    expect(parseViewPrefs({ dropLength: "start" }).dropLength).toBe("start");
+    expect(parseViewPrefs({ dropLength: "week" }).dropLength).toBe("day");
   });
 
   it("reads prefs saved before the board existed, board fields at their defaults", () => {

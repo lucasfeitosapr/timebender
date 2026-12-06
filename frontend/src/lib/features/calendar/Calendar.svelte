@@ -10,7 +10,9 @@
   import { groupByProject } from "../../domain/group";
   import { isResting, orderProjects, pinColor } from "../../domain/sidebar";
   import { calendar } from "../../state/calendar.svelte";
-  import { openDates } from "../../state/dates.svelte";
+  import { dates, dropOnDay, openDates, TASK_MIME } from "../../state/dates.svelte";
+  import { colAt, dropDates, labelSide, labelWidth } from "../../domain/drop";
+  import { describeDates } from "../../domain/dateedit";
   import { editMarks, rowTasks } from "../../domain/notplanned";
   import { isCollapsed, sidebar } from "../../state/sidebar.svelte";
   import { view } from "../../state/view.svelte";
@@ -72,6 +74,52 @@
 
   const barState = (t: Task): "idle" | "active" | "done" =>
     t.status === "done" ? "done" : t.status === "in-progress" ? "active" : "idle";
+
+  // --- step 05: names beside narrow bars (item 35) ---
+  let bodyWidth = $state(0);
+  const sideOf = (t: Task, lay: TaskLayout): "inside" | "after" | "before" =>
+    lay.bar && lay.bar.shape !== "open-start" // an end-only bar ends right-aligned on its name
+      ? labelSide(lay.bar.from, lay.bar.to, days.length, bodyWidth, labelWidth(t.title))
+      : "inside";
+
+  // --- step 05: drop a "not planned yet" card on a day ---
+  let dropCol: number | null = $state(null);
+  $effect(() => {
+    if (dates.dragging === null) dropCol = null; // drag ended anywhere (Escape, elsewhere)
+  });
+  const taskById = $derived(new Map(tasks.map((t) => [t.id, t] as const)));
+  const ours = (ev: DragEvent): boolean => ev.dataTransfer?.types.includes(TASK_MIME) ?? false;
+  function colOf(ev: DragEvent): number | null {
+    const box = (ev.currentTarget as HTMLElement).getBoundingClientRect();
+    return colAt(ev.clientX - box.left, box.width, days.length);
+  }
+  function onDragOver(ev: DragEvent): void {
+    if (!ours(ev)) return;
+    ev.preventDefault(); // allows the drop
+    if (ev.dataTransfer) ev.dataTransfer.dropEffect = "copy";
+    dropCol = colOf(ev);
+  }
+  function onDragLeave(ev: DragEvent): void {
+    const to = ev.relatedTarget as Node | null;
+    if (!to || !(ev.currentTarget as HTMLElement).contains(to)) dropCol = null;
+  }
+  function onDrop(ev: DragEvent): void {
+    if (!ours(ev)) return;
+    ev.preventDefault();
+    const col = colOf(ev);
+    dropCol = null;
+    const task = taskById.get(ev.dataTransfer?.getData(TASK_MIME) ?? "");
+    const day = col === null ? undefined : days[col];
+    if (!task || !day) return;
+    const d = dropDates(day.iso, view.dropLength);
+    void dropOnDay(task, d.start, d.end);
+  }
+  const dropHint = $derived.by(() => {
+    const day = dropCol === null ? undefined : days[dropCol];
+    if (!day) return "";
+    const d = dropDates(day.iso, view.dropLength);
+    return describeDates(d.start, d.end);
+  });
 </script>
 
 <section class="calendar" aria-label="Calendar, {monthName}" style:--days={days.length}>
@@ -83,10 +131,24 @@
     {/each}
   </div>
 
-  <div class="body">
+  <div
+    class="body"
+    class:receiving={dates.dragging !== null}
+    bind:clientWidth={bodyWidth}
+    ondragover={onDragOver}
+    ondragleave={onDragLeave}
+    ondrop={onDrop}
+    role="group"
+    aria-label="Days of {monthName}"
+  >
     {#each days as d, i (d.day)}
       {#if d.weekend}<div class="weekend-col" style:left="{(i / days.length) * 100}%"></div>{/if}
     {/each}
+    {#if dropCol !== null}
+      <div class="drop-col" style:left="{(dropCol / days.length) * 100}%" aria-hidden="true">
+        <span class="drop-hint" class:flip={dropCol > days.length - 6}>{dropHint}</span>
+      </div>
+    {/if}
     {#if todayCol >= 0}
       <div class="today-line" style:left="{((todayCol + 0.5) / days.length) * 100}%"></div>
     {/if}
@@ -144,16 +206,34 @@
                   ></span>
                 {/if}
                 {#if lay?.bar}
+                  {@const side = sideOf(t, lay)}
+                  {#if side !== "inside"}
+                    <!-- step 05: the name beside a bar too narrow to hold it -->
+                    <span
+                      class="side-label {side}"
+                      style={side === "after"
+                        ? `left: calc(${((lay.bar.to + 1) / days.length) * 100}% + 2px);`
+                        : `right: calc(${((days.length - lay.bar.from) / days.length) * 100}% + 2px);`}
+                      aria-hidden="true"
+                    >
+                      {t.title}
+                    </span>
+                  {/if}
                   <!-- step 04: a bar is a button that opens the date editor (click path) -->
                   <button
                     type="button"
                     class="slot {lay.bar.shape}"
+                    class:bare={side !== "inside"}
                     style={place(lay.bar.from, lay.bar.to, lay.bar.clipStart, lay.bar.clipEnd)}
                     aria-label="{describe(t, lay)}. Change dates"
                     title="{describe(t, lay)} · click to change dates"
                     onclick={() => openDates(t)}
                   >
-                    <ProjectBar {color} label={t.title} state={barState(t)} />
+                    <ProjectBar
+                      {color}
+                      label={side === "inside" ? t.title : ""}
+                      state={barState(t)}
+                    />
                   </button>
                 {/if}
               </div>
@@ -266,6 +346,14 @@
     border-radius: var(--radius-bar);
     cursor: pointer;
   }
+  /* name drawn beside: the bar is only its color, and never wider than its days */
+  .slot.bare {
+    overflow: hidden;
+  }
+  .slot.bare :global(.bar) {
+    padding: 0;
+    justify-content: center;
+  }
   .slot:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
@@ -301,6 +389,52 @@
     border: 1px dashed color-mix(in srgb, var(--c) 55%, transparent);
     border-left: none;
     z-index: 1;
+  }
+  /* step 05: the name beside a narrow bar, in the lane's free space */
+  .side-label {
+    position: absolute;
+    top: 50%;
+    z-index: 2;
+    transform: translateY(-50%);
+    max-width: 180px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--text-xs);
+    font-weight: 600;
+    color: color-mix(in srgb, var(--c) 55%, var(--text-ink));
+    pointer-events: none;
+  }
+  /* step 05: while a card is dragged, the day under the pointer */
+  .body.receiving {
+    outline: 2px dashed color-mix(in srgb, var(--accent) 45%, transparent);
+    outline-offset: -2px;
+  }
+  .drop-col {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    z-index: 3;
+    width: calc(100% / var(--days));
+    pointer-events: none;
+    background: color-mix(in srgb, var(--accent) 22%, transparent);
+    box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--accent) 70%, transparent);
+  }
+  .drop-hint {
+    position: absolute;
+    top: 6px;
+    left: calc(100% + 4px);
+    padding: 2px 8px;
+    font-size: var(--text-xs);
+    font-weight: 600;
+    white-space: nowrap;
+    color: #fff;
+    background: var(--accent);
+    border-radius: var(--radius-pill);
+  }
+  .drop-hint.flip {
+    left: auto;
+    right: calc(100% + 4px);
   }
   .ribbon {
     position: absolute;

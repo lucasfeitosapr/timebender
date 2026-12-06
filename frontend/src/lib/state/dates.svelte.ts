@@ -24,6 +24,8 @@ interface DatesState {
   undo: { writeId: string; title: string; label: string } | null;
   /** A short line after an undo. */
   note: string | null;
+  /** Step 05: the id of the card being dragged from "not planned yet", while it is. */
+  dragging: string | null;
 }
 
 export const dates: DatesState = $state({
@@ -32,7 +34,11 @@ export const dates: DatesState = $state({
   error: null,
   undo: null,
   note: null,
+  dragging: null,
 });
+
+/** The drag's data type: only TimeBender's own cards can be dropped on a day. */
+export const TASK_MIME = "application/x-timebender-task";
 
 export function openDates(task: Task, message: string | null = null): void {
   dates.editing = {
@@ -85,6 +91,34 @@ export async function saveDates(start: IsoDate | null, end: IsoDate | null): Pro
     return false;
   } finally {
     dates.busy = false;
+  }
+}
+
+/**
+ * Step 05: a task dropped on a day. Same write and Undo as the editor; based on the task as
+ * the page showed it while dragging. A refusal shows in the strip.
+ */
+export async function dropOnDay(task: Task, start: IsoDate, end: IsoDate | null): Promise<void> {
+  if (dates.busy) return;
+  dates.busy = true;
+  dates.error = null;
+  try {
+    const res = await putDates(task.id, task.rev, start, end);
+    dates.note = null;
+    if (res.write_id)
+      dates.undo = {
+        writeId: res.write_id,
+        title: task.title,
+        label: writeSummary(task.title, res.start, res.end),
+      };
+  } catch (err) {
+    dates.error =
+      err instanceof ApiError
+        ? refusal(err.reason, err.detail, task.title).message
+        : refusal(undefined, undefined, task.title).message;
+  } finally {
+    dates.busy = false;
+    await loadVault();
   }
 }
 

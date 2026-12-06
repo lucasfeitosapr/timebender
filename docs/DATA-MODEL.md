@@ -119,6 +119,11 @@ or daylight-saving shift can move a bar. "Today" is the local calendar date.
 A bar that crosses the month edge runs under it (no rounded corner on that side).
 A collapsed project shows its tasks as thin ribbons on the project row.
 
+**The name of a narrow bar** (M3 step 05, item 35; `lib/domain/drop.ts` `labelSide`): when
+a bar (full or start-only) is too narrow for its name, the name sits beside it in the
+task's own lane: after the bar, or before it when the month ends first; inside (cut short)
+only when neither side has room. End-only bars keep the name inside, right-aligned.
+
 ## Not planned yet (`frontend/src/lib/domain/notplanned.ts`)
 A task with neither `start` nor `end` is **undated**. With the "Not planned yet" list on
 (default), undated tasks leave the sidebar and calendar rows and wait in the side list,
@@ -244,6 +249,18 @@ vault never creates it. The frontend's `putDates` / `undoWrite` (`lib/api/client
 - Checked 6 dec on a scratch copy of the dev vault (8768/5181): set, undo (exact bytes back),
   a note edited while the dialog was open (refused, then saved; the hand-added line kept),
   keyboard only (Enter on a bar, Escape back to it).
+
+### Drag onto a day (step 05: `lib/domain/drop.ts`, `features/notplanned`, `features/calendar`)
+- A "not planned yet" card can be dragged onto the calendar. The day under the pointer is
+  highlighted, with what the drop will set ("9 Dec" or "from 9 Dec").
+- **How long:** a switch in the list's footer, "Dropped: One day | Start only" (a view pref,
+  default one day). One day writes `start` = `end`; start only writes `start` alone, drawn
+  as the fading "no end yet" bar. Lucas compares both while using it (item 35).
+- Same write, refusals and Undo as the editor; the write is based on the task as the page
+  showed it. Only TimeBender's own cards can be dropped (a private drag type).
+- Dragging is never the only way: the calendar button on the card does the same (WCAG 2.5.7).
+- Checked 6 dec on a scratch copy of the dev vault (8768/5181): one-day drop, start-only drop
+  (only `start:` added), Undo of a drop, the day marker.
 
 ## Time entries (milestone 2; built in step 01: `backend/timebender/store/`)
 TimeBender's own data, not the vault's. Decisions (vault foundation note): 16, 17, 19–25.

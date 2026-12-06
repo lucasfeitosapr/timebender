@@ -32,6 +32,19 @@ flowchart TD
   R -- yes --> OUT[Draw]
 ```
 
+## `labelSide`: where a bar's name goes (M3 step 05, `lib/domain/drop.ts`)
+```mermaid
+flowchart LR
+  L[Bar width from its days and the calendar's width<br/>vs a rough width of its name] --> F{Fits?}
+  F -- yes --> IN[Inside the bar]
+  F -- no --> A{Room after it<br/>before the month ends?}
+  A -- yes --> AF[Beside it, after]
+  A -- no --> B{Room before it?}
+  B -- yes --> BF[Beside it, before]
+  B -- no --> IN2[Inside, cut short]
+```
+End-only bars always keep the name inside. A bar whose name is beside it is color only.
+
 ## Rows: why the calendar lines up with the sidebar
 ```mermaid
 sequenceDiagram

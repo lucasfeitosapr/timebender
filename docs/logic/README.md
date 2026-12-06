@@ -46,4 +46,5 @@ Not diagrammed: markup, styling, one-line helpers, plain data holders.
 - [safe write](safe-write.md): `write_dates` / `undo_write`, revision check, journal, temp file + `os.replace`
 - [dates API](dates-api.md): `PUT /api/vault/dates` with If-Match, undo, where a task's `rev` comes from
 - [date editor](date-editor.md): the click path to a task's dates, the strip's Undo, a refusal and its retry
+- [drag onto a day](drag-to-day.md): a not-planned card dropped on the calendar, one day or start only
 - [history](history.md): the History tab (week or month, project filter, per-day bars), `/range`, pinned timers in the strip
