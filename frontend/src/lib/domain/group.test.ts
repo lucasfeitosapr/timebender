@@ -12,6 +12,7 @@ const task = (id: string, project: string | null): Task => ({
   end: null,
   estimate_minutes: null,
   updated: null,
+  rev: "r",
 });
 
 describe("groupByProject", () => {

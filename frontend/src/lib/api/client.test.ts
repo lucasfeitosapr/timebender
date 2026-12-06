@@ -13,7 +13,9 @@ import {
   getVault,
   getVaultStamp,
   noteEntry,
+  putDates,
   restoreEntry,
+  undoWrite,
   retimeEntry,
   startEntry,
   stopEntry,
@@ -152,5 +154,62 @@ describe("time API", () => {
     expect(err).toBeInstanceOf(ApiError);
     expect((err as ApiError).status).toBe(409);
     expect((err as ApiError).detail).toBe("a session timer is already running");
+  });
+});
+
+describe("dates write-back (milestone 3)", () => {
+  const result = {
+    task_id: "cards/a b.md",
+    start: "2026-12-07",
+    end: null,
+    rev: "new",
+    write_id: "w1",
+    changed: true,
+  };
+
+  it("PUTs the dates with the rev in If-Match, quoted", async () => {
+    let seen: { url: string; init: RequestInit | undefined } = { url: "", init: undefined };
+    const fetchFn = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      seen = { url: String(input), init };
+      return new Response(JSON.stringify(result), { status: 200 });
+    }) as typeof fetch;
+    expect(await putDates("cards/a b.md", "old", "2026-12-07", null, fetchFn)).toEqual(result);
+    expect(seen.url).toBe("/api/vault/dates");
+    expect(seen.init?.method).toBe("PUT");
+    expect((seen.init?.headers as Record<string, string>)["If-Match"]).toBe('"old"');
+    expect(JSON.parse(String(seen.init?.body))).toEqual({
+      task_id: "cards/a b.md",
+      start: "2026-12-07",
+      end: null,
+    });
+  });
+
+  it("POSTs an undo to the write's path", async () => {
+    let url = "";
+    const fetchFn = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      url = `${init?.method} ${String(input)}`;
+      return new Response(JSON.stringify(result), { status: 200 });
+    }) as typeof fetch;
+    await undoWrite("w/1", fetchFn);
+    expect(url).toBe("POST /api/vault/writes/w%2F1/undo");
+  });
+
+  it("keeps the refusal's reason and message", async () => {
+    const fetchFn = fakeFetch(412, {
+      detail: { reason: "changed", message: "the note changed since it was read" },
+    });
+    const err = await putDates("t", "r", null, null, fetchFn).catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(ApiError);
+    expect((err as ApiError).status).toBe(412);
+    expect((err as ApiError).reason).toBe("changed");
+    expect((err as ApiError).detail).toBe("the note changed since it was read");
+  });
+
+  it("has no reason for a plain-text refusal", async () => {
+    const err = await undoWrite("w", fakeFetch(404, { detail: "no such write" })).catch(
+      (e: unknown) => e,
+    );
+    expect((err as ApiError).reason).toBeUndefined();
+    expect((err as ApiError).detail).toBe("no such write");
   });
 });

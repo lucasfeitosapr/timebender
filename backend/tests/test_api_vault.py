@@ -1,3 +1,4 @@
+import hashlib
 from pathlib import Path
 
 from fastapi.testclient import TestClient
@@ -25,6 +26,10 @@ def test_vault_payload_shape() -> None:
 
 def test_task_fields_and_iso_dates() -> None:
     tasks = {t["id"]: t for t in get_vault()["tasks"]}
+    rev = tasks["cards/garden/plant-tomatoes.md"].pop("rev")
+    assert (
+        rev == hashlib.sha256((EXAMPLE / "cards/garden/plant-tomatoes.md").read_bytes()).hexdigest()
+    )
     assert tasks["cards/garden/plant-tomatoes.md"] == {
         "id": "cards/garden/plant-tomatoes.md",
         "title": "Plant tomatoes",

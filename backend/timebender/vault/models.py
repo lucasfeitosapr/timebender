@@ -20,6 +20,7 @@ class Task:
     end: dt.date | None  # inclusive
     estimate_minutes: int | None
     updated: dt.date | None
+    rev: str  # SHA-256 of the note's bytes (milestone 3): a write names the revision it read
 
 
 @dataclass(frozen=True)

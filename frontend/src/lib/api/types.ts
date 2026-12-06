@@ -27,6 +27,8 @@ export interface Task {
   end: IsoDate | null;
   estimate_minutes: number | null;
   updated: IsoDate | null;
+  /** SHA-256 of the note's bytes (milestone 3): send it back to change the dates. */
+  rev: string;
 }
 
 export interface Project {
@@ -49,6 +51,20 @@ export interface VaultPayload {
   tasks: Task[];
   projects: Project[];
   issues: Issue[];
+}
+
+// --- Dates write-back (milestone 3): mirrors DatesOut and RefusalOut in schemas.py ------
+
+/** The note's dates after a write or an undo. */
+export interface DatesResult {
+  task_id: string;
+  start: IsoDate | null;
+  end: IsoDate | null;
+  /** The note's revision now. */
+  rev: string;
+  /** For "Undo"; null when nothing needed writing. */
+  write_id: string | null;
+  changed: boolean;
 }
 
 // --- Time (milestone 2): mirrors EntryOut, DayOut and the *In bodies in schemas.py --------

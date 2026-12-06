@@ -3,6 +3,7 @@ import type {
   AttachBody,
   Backup,
   Backups,
+  DatesResult,
   Entry,
   Health,
   IsoDate,
@@ -18,8 +19,10 @@ export class ApiError extends Error {
   constructor(
     readonly status: number,
     readonly path: string,
-    /** The server's reason, when it gave one (FastAPI `detail` text). */
+    /** The server's reason, when it gave one (FastAPI `detail` text, or its `message`). */
     readonly detail?: string,
+    /** A machine word for the refusal (write-back: "changed", "busy", ...), when given. */
+    readonly reason?: string,
   ) {
     super(
       detail ? `API ${path} failed with ${status}: ${detail}` : `API ${path} failed with ${status}`,
@@ -32,14 +35,20 @@ type Fetch = typeof fetch;
 
 async function fail(res: Response, path: string): Promise<never> {
   let detail: string | undefined;
+  let reason: string | undefined;
   try {
     const body: unknown = await res.json();
     const d = (body as { detail?: unknown }).detail;
     if (typeof d === "string") detail = d;
+    else if (d && typeof d === "object") {
+      const { reason: r, message: m } = d as { reason?: unknown; message?: unknown };
+      if (typeof r === "string") reason = r;
+      if (typeof m === "string") detail = m;
+    }
   } catch {
     // no JSON body: status alone
   }
-  throw new ApiError(res.status, path, detail);
+  throw new ApiError(res.status, path, detail, reason);
 }
 
 async function getJson<T>(path: string, fetchFn: Fetch): Promise<T> {
@@ -64,6 +73,42 @@ export function getHealth(fetchFn: Fetch = fetch): Promise<Health> {
 
 export function getVault(fetchFn: Fetch = fetch): Promise<VaultPayload> {
   return getJson<VaultPayload>("/api/vault", fetchFn);
+}
+
+// --- Dates write-back (milestone 3) ---
+
+/**
+ * Set a card's dates (null: remove the field). `rev` is the task's `rev` as last read: the
+ * server refuses with 412 (reason "changed") when the note changed since.
+ */
+export async function putDates(
+  taskId: string,
+  rev: string,
+  start: IsoDate | null,
+  end: IsoDate | null,
+  fetchFn: Fetch = fetch,
+): Promise<DatesResult> {
+  const path = "/api/vault/dates";
+  const res = await fetchFn(path, {
+    method: "PUT",
+    headers: {
+      Accept: "application/json",
+      "Content-Type": "application/json",
+      "If-Match": `"${rev}"`,
+    },
+    body: JSON.stringify({ task_id: taskId, start, end }),
+  });
+  if (!res.ok) return fail(res, path);
+  return (await res.json()) as DatesResult;
+}
+
+/** Put the note back as it was before that write; refused once the note changed again. */
+export function undoWrite(writeId: string, fetchFn: Fetch = fetch): Promise<DatesResult> {
+  return postJson<DatesResult>(
+    `/api/vault/writes/${encodeURIComponent(writeId)}/undo`,
+    {},
+    fetchFn,
+  );
 }
 
 // --- Time (milestone 2) ---

@@ -12,6 +12,7 @@ const task = (id: string, project: string | null, status: Task["status"] = "todo
   end: null,
   estimate_minutes: null,
   updated: null,
+  rev: "r",
 });
 
 const entry = (over: Partial<Entry> = {}): Entry => ({
