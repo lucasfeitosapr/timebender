@@ -38,7 +38,7 @@ How TimeBender reads the vault, and (from milestone 3) the one thing it writes: 
 `spent` (real time spent) is computed from the time log, never stored in notes for now
 (decisions 19 and 22). See "Time entries" below.
 
-Dates go in each card's frontmatter (Lucas, 6 dec; ADR 0001). See "Write-back" below.
+Dates go in each card's frontmatter (Lucas, 6 dec; vault decisions, item 28). See "Write-back" below.
 
 ## Status
 
@@ -130,10 +130,19 @@ It shows activity, never a plan or a deadline.
 View choices are browser-local (`localStorage`, key `timebender.view.v1`), never written to
 the vault. Diagram: `docs/logic/not-planned.md`.
 
-## Write-back (milestone 3; decided in `docs/decisions/0001-write-back.md`)
+## Write-back (milestone 3; vault decisions, items 27–32)
 TimeBender writes **only** `start` and `end`, **only** in `type: card` notes, and only when
 Lucas asks (a drag or a date pick). Nothing else in a note changes: not `updated:`, not
 status, not the body.
+
+**Why this shape** (checked 6 dec): the vault is not under git, so TimeBender's journal is
+the only undo a note has. Obsidian Properties stores dates as `YYYY-MM-DD`, the format the
+reader already takes, so dates written here are date properties in Obsidian and the other
+way round. Obsidian does not document what it does when another program changes an open
+note (forum reports: it usually merges, sometimes shows old text until reopened), hence the
+"changed since read" check, the journal, and a hand test in step 02 (result recorded below).
+Editing only the date lines keeps Lucas's notes exactly as he wrote them, with no new
+dependency.
 
 **The edit** (step 01, pure): works on the note's text, inside the first `---` block.
 
@@ -162,6 +171,8 @@ before any write (the reader would drop it, see "Parsing rules").
 
 Moved or renamed notes: the path is the id, so a write to an old path is a calm "not
 found; reload". The journal keeps paths, never absolute ones.
+
+**Obsidian with the note open** (hand test, step 02): not run yet.
 
 ## Time entries (milestone 2; built in step 01: `backend/timebender/store/`)
 TimeBender's own data, not the vault's. Decisions (vault foundation note): 16, 17, 19–25.

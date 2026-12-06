@@ -58,13 +58,14 @@ What Lucas sees at the end: on his real vault, he puts a task on the calendar (d
 "not planned yet" onto a day, or pick the dates without dragging), stretches or shrinks it by
 its start or end, takes it back off the calendar, and undoes any of it with one click. The
 dates are ordinary `start` / `end` properties in the note, visible in Obsidian.
-Decision: `docs/decisions/0001-write-back.md` (T11–T15). Data: `docs/DATA-MODEL.md`, "Write-back".
+Decisions: vault `decisions/2026-12-05-timebender-foundation.md` items 27–33 (T10–T15).
+Data: `docs/DATA-MODEL.md`, "Write-back".
 
 | Step | Branch | What | Status |
 |---|---|---|---|
-| 00 | `docs/m3-00-writeback-plan` | this plan; ADR 0001; DATA-MODEL "Write-back"; REFERENCES "Write-back" | review |
+| 00 | `docs/m3-00-writeback-plan` | this plan; DATA-MODEL "Write-back" (rules and why); REFERENCES "Write-back" | review |
 | 01 | `feat/m3-01-frontmatter-edit` | pure edit, tests first: set, change or remove the top-level `start:` / `end:` lines, every other byte kept (CRLF, BOM, quoting, order, body); refuse what it can't do safely | todo |
-| 02 | `feat/m3-02-safe-write` | the write: note revision (hash), "changed since read" check, journal table in `timebender.db` (before/after), temp file + `os.replace`, re-read to confirm, locked file = "try again"; undo only if the note is still what we wrote. Hand test with the note open in Obsidian, result in ADR 0001 | todo |
+| 02 | `feat/m3-02-safe-write` | the write: note revision (hash), "changed since read" check, journal table in `timebender.db` (before/after), temp file + `os.replace`, re-read to confirm, locked file = "try again"; undo only if the note is still what we wrote. Hand test with the note open in Obsidian, result in DATA-MODEL "Write-back" | todo |
 | 03 | `feat/m3-03-dates-api` | `PUT /api/vault/tasks/{id}/dates` with `If-Match` (412 when changed), undo endpoint, revisions in `GET /api/vault`; TS types + client mirrored | todo |
 | 04 | `feat/m3-04-date-editor` | the click path (WCAG 2.5.7): set or clear a task's dates from its card or bar, keyboard reachable; "… Undo" in the strip; the vault reloads after a write | todo |
 | 05 | `feat/m3-05-drag-to-day` | drag a card from "not planned yet" onto a day (sets start, a short default length) | todo |
@@ -75,7 +76,7 @@ Rules for the whole milestone: only `start` / `end` of `type: card` notes are wr
 checks run on scratch copies of the dev vault; Lucas makes the first write to his real vault.
 Open inside the steps (asked when reached): the default length of a dropped task (step 05),
 whether a whole bar can be moved too (step 06).
-Not in this milestone (ADR 0001, T15): estimate, status, `updated:`, a `spent` snapshot
+Not in this milestone (item 32, T15): estimate, status, `updated:`, a `spent` snapshot
 (decision 22).
 
 ## Card details (sketch; Lucas, 5 dec: later)

@@ -35,7 +35,7 @@ If something here conflicts with a habit, this file wins. Change it on a `docs/`
 ## 3. Rules
 - Never commit on `main` (a local pre-commit hook blocks it).
   Exception: the empty root commit that created the repo.
-- The app writes to the vault only as ADR 0001 says (milestone 3, approved 6 dec): a card's
+- The app writes to the vault only as DATA-MODEL "Write-back" says (milestone 3, approved 6 dec): a card's
   `start` / `end`, when Lucas asks, journaled. Anything more needs a new decision.
   Approved writes by Claude (by hand or by tool): session handoffs and project notes, docs
   copies via `docs_sync` (both 5 dec), questions in the inbox. During development, writes are

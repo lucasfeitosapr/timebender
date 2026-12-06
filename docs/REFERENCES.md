@@ -7,7 +7,7 @@ Format: **Topic** — what we take from it → where it applies here.
 - **Architecture Decision Records** — Michael Nygard (2011), summarized by Martin Fowler:
   short records of one decision each, with context and consequences.
   https://martinfowler.com/bliki/ArchitectureDecisionRecord.html
-  → `docs/decisions/` (from 0001, 6 dec); the vault's earlier decisions move in too (T6).
+  → the format behind the vault's decision notes (context, decision, consequences); they stay in the vault (6 dec, item 33).
 - **Local-first software** — Ink & Switch (Kleppmann, Wiggins, van Hardenberg, McGranaghan, 2019):
   seven ideals: fast, multi-device, offline, collaboration, longevity, privacy, user ownership.
   https://www.inkandswitch.com/local-first/
@@ -81,7 +81,7 @@ Format: **Topic** — what we take from it → where it applies here.
   https://en.wikipedia.org/wiki/Calm_technology
   → VISION principle 1: soft tails, fades, no alarms; extra information layers off by default.
 
-## Write-back (milestone 3, ADR 0001; Lucas agreed to each, 6 dec)
+## Write-back (milestone 3, vault decisions 27–32; Lucas agreed to each, 6 dec)
 - **Obsidian Properties** — dates are stored as `YYYY-MM-DD`, date-times as ISO 8601 with
   `T`; the date picker only changes how they look. https://obsidian.md/help/properties
   → `start` / `end` in card frontmatter are real date properties in Obsidian, both ways.
@@ -102,7 +102,7 @@ Format: **Topic** — what we take from it → where it applies here.
   ("modified externally, merging changes automatically"), sometimes the open note stays stale.
   https://forum.obsidian.md/t/has-been-modified-externally-merging-changes-automatically/111594 ·
   https://forum.obsidian.md/t/obsidian-doesnt-reload-the-current-file-when-it-is-changed-outside-of-obsidian/114185
-  → why step 02 includes a hand test with the note open, recorded in ADR 0001.
+  → why step 02 includes a hand test with the note open, recorded in DATA-MODEL "Write-back".
 - **"Never Use a Warning When you Mean Undo"** — Aza Raskin, A List Apart (2007): warnings
   get clicked through; undo actually protects. https://alistapart.com/article/neveruseawarning
   → every write gets "… Undo" in the strip, no "Are you sure?" (VISION principle 1).

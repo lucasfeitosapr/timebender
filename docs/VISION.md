@@ -33,7 +33,7 @@ See REFERENCES: Ink & Switch, "Local-first software".
 
 ### 3. The vault is the source of truth for tasks
 TimeBender reads Markdown frontmatter. It writes back only what Lucas approved: a card's
-`start` / `end`, when he asks, journaled and undoable (ADR 0001; DATA-MODEL, "Write-back").
+`start` / `end`, when he asks, journaled and undoable (DATA-MODEL, "Write-back").
 Its own state (timers, view prefs, the write journal) lives outside the vault.
 
 ### 4. Built to last, slowly

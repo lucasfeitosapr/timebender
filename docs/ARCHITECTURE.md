@@ -5,7 +5,7 @@ Status: **accepted** (Lucas, 5 dec). Tooling details may still change on `chore/
 ## Shape
 
 ```
-Obsidian vault (read; card dates written from milestone 3, ADR 0001)
+Obsidian vault (read; card dates written from milestone 3)
       │  ▲
       │  │  read: scan + parse frontmatter
       ▼  │  write: start/end only (If-Match, journal, temp file + os.replace)
@@ -82,7 +82,6 @@ timebender/
     make-shortcut.ps1  desktop shortcut to TimeBender.cmd (run once)
   TimeBender.cmd    the launcher: runs `python -m timebender.launch` from backend/.venv
   docs/
-    decisions/     ADRs, one decision per file (from 0001, 6 dec)
     logic/         Mermaid diagrams: what the code intends
     prototypes/    design prototypes (HTML)
     screenshots/   milestone screenshots, from the dev example vault
