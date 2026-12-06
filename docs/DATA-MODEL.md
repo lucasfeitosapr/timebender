@@ -79,8 +79,10 @@ Response (`VaultOut`, `backend/timebender/api/schemas.py`; mirrored in
 ```
 - Only the vault **folder name** leaves the process, never absolute paths.
 - Dates are `YYYY-MM-DD` strings; the frontend parses them in `lib/domain`.
-- The vault is scanned on every request (cheap at this size). Caching or a file watcher is
-  a later step, when it's measured to matter.
+- The vault is scanned on every request (cheap at this size). Since milestone 2 step 07 the
+  payload carries a `stamp` (a fingerprint of the notes' names, sizes and times) and
+  `GET /api/vault/stamp` returns just that; the page asks every 5 s while visible and
+  reloads only when it changes. No file watcher. See `docs/logic/vault-refresh.md`.
 
 ## Normalized task (API shape)
 

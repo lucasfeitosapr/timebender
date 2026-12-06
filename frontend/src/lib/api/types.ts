@@ -44,6 +44,8 @@ export interface Issue {
 export interface VaultPayload {
   vault_name: string;
   scanned_at: IsoDateTime;
+  /** Fingerprint of the vault's notes (step 07): the page reloads when it changes. */
+  stamp: string;
   tasks: Task[];
   projects: Project[];
   issues: Issue[];

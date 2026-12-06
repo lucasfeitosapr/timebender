@@ -87,6 +87,11 @@ export function getTimeRange(
   return getJson<TimeRange>(`/api/time/range?${q.toString()}`, fetchFn);
 }
 
+/** The vault's current fingerprint; cheap, asked every few seconds (step 07). */
+export async function getVaultStamp(fetchFn: Fetch = fetch): Promise<string> {
+  return (await getJson<{ stamp: string }>("/api/vault/stamp", fetchFn)).stamp;
+}
+
 export function startEntry(body: StartBody, fetchFn: Fetch = fetch): Promise<Entry> {
   return postJson<Entry>("/api/time/entries", body, fetchFn);
 }

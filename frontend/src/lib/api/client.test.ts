@@ -8,6 +8,7 @@ import {
   getTimeDay,
   getTimeRange,
   getVault,
+  getVaultStamp,
   noteEntry,
   restoreEntry,
   retimeEntry,
@@ -32,11 +33,24 @@ describe("getHealth", () => {
   });
 });
 
+describe("getVaultStamp", () => {
+  it("calls /api/vault/stamp and returns the stamp", async () => {
+    let calledWith = "";
+    const fetchFn = (async (input: RequestInfo | URL) => {
+      calledWith = String(input);
+      return new Response(JSON.stringify({ stamp: "abc" }), { status: 200 });
+    }) as typeof fetch;
+    expect(await getVaultStamp(fetchFn)).toBe("abc");
+    expect(calledWith).toBe("/api/vault/stamp");
+  });
+});
+
 describe("getVault", () => {
   it("calls /api/vault and returns the payload", async () => {
     const payload: VaultPayload = {
       vault_name: "v",
       scanned_at: "2026-12-05T07:00:00Z",
+      stamp: "abc",
       tasks: [],
       projects: [{ key: "garden", title: "Garden", task_count: 0 }],
       issues: [],

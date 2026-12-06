@@ -20,7 +20,7 @@ from timebender.vault.normalize import (
 IGNORED_DIRS = frozenset({"archive", "node_modules"})  # plus every dot-folder (.obsidian, .git…)
 
 
-def _markdown_files(root: Path) -> Iterator[Path]:
+def markdown_files(root: Path) -> Iterator[Path]:
     for dirpath, dirnames, filenames in os.walk(root, followlinks=False):
         dirnames[:] = sorted(d for d in dirnames if not d.startswith(".") and d not in IGNORED_DIRS)
         for name in sorted(filenames):
@@ -47,7 +47,7 @@ def scan_vault(vault: Path) -> VaultSnapshot:
     project_titles: dict[str, str] = {}
     issues: list[Issue] = []
 
-    for path in _markdown_files(root):
+    for path in markdown_files(root):
         rel = path.relative_to(root).as_posix()
         if not _inside(root, path):
             issues.append(Issue(rel, "path", "links outside the vault; skipped"))

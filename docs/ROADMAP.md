@@ -45,8 +45,8 @@ Data: `docs/DATA-MODEL.md`, "Time entries".
 | 04 | `feat/m2-04-start-anywhere` | ▶ on board cards, list cards, sidebar task rows; attach a task or project to a running entry | done |
 | 05 | `feat/m2-05-today` | today's entries: edit times and note, continue, add a past entry, delete with undo; spent per task and project | done |
 | 06 | `chore/m2-06-launcher` | double-click start: one script (build if needed, start, open the page), desktop shortcut | done |
-| 06b | `feat/m2-06b-history` | History tab (Lucas, 6 dec): every entry, filtered by week by default (Monday to Sunday), move between weeks, totals per project and task summed over the range; continue from there too. Needs a range endpoint (`GET /api/time/range`). Plus pinned timers (Lucas, 6 dec): pin what you are handling to the strip, one ▶ away, unpin when done; undo moves to the strip | review |
-| 07 | `feat/m2-07-vault-refresh` | the vault reloads by itself when notes change | todo |
+| 06b | `feat/m2-06b-history` | History tab (Lucas, 6 dec): every entry, filtered by week by default (Monday to Sunday), move between weeks, totals per project and task summed over the range; continue from there too. Needs a range endpoint (`GET /api/time/range`). Plus pinned timers (Lucas, 6 dec): pin what you are handling to the strip, one ▶ away, unpin when done; undo moves to the strip | done |
+| 07 | `feat/m2-07-vault-refresh` | the vault reloads by itself when notes change: light check picked by Lucas (6 dec), a stamp asked every 5 s while visible and on focus; no watcher, no new dependency | review |
 | 08 | `feat/m2-08-backup` | time log backup and export (copy of the database, CSV) | todo |
 | 09 | `docs/m2-09-wrap` | screenshots, docs pass, milestone review, docs sync | todo |
 
