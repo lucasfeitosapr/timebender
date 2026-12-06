@@ -7,7 +7,10 @@
   import { notPlannedGroups } from "../../domain/notplanned";
   import { isResting, orderProjects, pinColor } from "../../domain/sidebar";
   import { sidebar } from "../../state/sidebar.svelte";
-  import { toggleListProject, view } from "../../state/view.svelte";
+  import { dates, TASK_MIME } from "../../state/dates.svelte";
+  import { setView, toggleListProject, view } from "../../state/view.svelte";
+  import Button from "../../ui/Button.svelte";
+  import ButtonGroup from "../../ui/ButtonGroup.svelte";
   import Swatch from "../../ui/Swatch.svelte";
   import DatesButton from "../dates/DatesButton.svelte";
   import TaskTimer from "../timers/TaskTimer.svelte";
@@ -71,7 +74,19 @@
         {#if open}
           <ul>
             {#each g.open as t (t.id)}
-              <li class="card">
+              <li
+                class="card"
+                class:lifted={dates.dragging === t.id}
+                draggable="true"
+                title="Drag onto a day, or use the calendar button"
+                ondragstart={(ev) => {
+                  ev.dataTransfer?.setData(TASK_MIME, t.id);
+                  ev.dataTransfer?.setData("text/plain", t.title);
+                  if (ev.dataTransfer) ev.dataTransfer.effectAllowed = "copy";
+                  dates.dragging = t.id;
+                }}
+                ondragend={() => (dates.dragging = null)}
+              >
                 <span class="text">
                   {t.title}
                   {#if t.updated}<span class="edited">edited {short(t.updated)}</span>{/if}
@@ -90,7 +105,23 @@
     {/each}
   </div>
 
-  <footer>The calendar button on a card gives it dates. Later: drag a card onto a day.</footer>
+  <footer>
+    <span>Drag a card onto a day, or use its calendar button.</span>
+    <span class="drop-length">
+      Dropped:
+      <ButtonGroup label="How long a dropped task is">
+        <Button pressed={view.dropLength === "day"} onclick={() => setView({ dropLength: "day" })}>
+          One day
+        </Button>
+        <Button
+          pressed={view.dropLength === "start"}
+          onclick={() => setView({ dropLength: "start" })}
+        >
+          Start only
+        </Button>
+      </ButtonGroup>
+    </span>
+  </footer>
 </aside>
 
 <style>
@@ -212,10 +243,28 @@
     font-size: var(--text-xs);
     color: var(--text-muted);
   }
+  .card[draggable="true"] {
+    cursor: grab;
+  }
+  .card.lifted {
+    opacity: 0.5;
+  }
   footer {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
     padding: var(--space-2) var(--space-3);
     font-size: var(--text-xs);
     color: var(--text-muted);
     border-top: 1px solid var(--grid-line);
+  }
+  .drop-length {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+  .drop-length :global(button) {
+    padding: 2px 10px;
+    font-size: var(--text-xs);
   }
 </style>

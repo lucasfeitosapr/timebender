@@ -32,6 +32,19 @@ flowchart TD
   R -- yes --> OUT[Draw]
 ```
 
+## `labelCarry`: a name longer than its bar (M3 step 05, `lib/domain/drop.ts`)
+```mermaid
+flowchart LR
+  L[Bar width from its days and the calendar's width<br/>vs the name's measured width] --> F{Fits?}
+  F -- yes --> IN[Inside the bar, as before]
+  F -- no --> E{Bar has an end?}
+  E -- yes --> FI[Closed ending: the name fades inside the bar]
+  E -- no, start only --> C[Name starts in the bar and carries on past it<br/>up to 120 px more, never past the month]
+  C --> T{Name still longer than that?}
+  T -- yes --> FT[Its last stretch fades: a fade, not ...]
+  T -- no --> W[Whole name shown]
+```
+
 ## Rows: why the calendar lines up with the sidebar
 ```mermaid
 sequenceDiagram

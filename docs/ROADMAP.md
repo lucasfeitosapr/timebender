@@ -69,7 +69,7 @@ Data: `docs/DATA-MODEL.md`, "Write-back".
 | 02 | `feat/m3-02-safe-write` | the write: note revision (hash), "changed since read" check, journal table in `timebender.db` (before/after), temp file + `os.replace`, re-read to confirm, locked file = "try again"; undo only if the note is still what we wrote. Hand test with the note open in Obsidian, result in DATA-MODEL "Write-back" | done |
 | 03 | `feat/m3-03-dates-api` | `PUT /api/vault/dates` with `If-Match` (412 when changed; the id in the body, since it holds `/`), undo endpoint, revisions in `GET /api/vault`; TS types + client mirrored | done |
 | 04 | `feat/m3-04-date-editor` | the click path (WCAG 2.5.7): set or clear a task's dates from its card or bar, keyboard reachable; "… Undo" in the strip; the vault reloads after a write | done |
-| 05 | `feat/m3-05-drag-to-day` | drag a card from "not planned yet" onto a day; a narrow bar shows its name beside it; drop length 1 day or start only, both shown to Lucas (item 35) | todo |
+| 05 | `feat/m3-05-drag-to-day` | drag a card from "not planned yet" onto a day; a narrow bar shows its name beside it; drop length 1 day or start only, both shown to Lucas (item 35) | review |
 | 06 | `feat/m3-06-drag-bar-ends` | drag a bar's start or end, or the whole bar (length kept, item 34); keyboard equivalent on a focused bar | todo |
 | 07 | `docs/m3-07-wrap` | screenshots, docs pass, milestone review, docs sync | todo |
 

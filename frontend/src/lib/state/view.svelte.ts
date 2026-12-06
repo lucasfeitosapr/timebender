@@ -26,7 +26,13 @@ export function setView(
   patch: Partial<
     Pick<
       ViewPrefs,
-      "mode" | "notPlanned" | "lastEdited" | "boardDoneOpen" | "todayOpen" | "historySpan"
+      | "mode"
+      | "notPlanned"
+      | "lastEdited"
+      | "boardDoneOpen"
+      | "todayOpen"
+      | "historySpan"
+      | "dropLength"
     >
   >,
 ): void {
