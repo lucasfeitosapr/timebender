@@ -161,7 +161,7 @@ Before returning, the new text is read again: the dates must be the ones asked a
 other property must read the same, or the edit is refused (`verify-failed`).
 Each refusal has a stable reason (`no-frontmatter`, `bad-frontmatter`, `end-before-start`,
 `duplicate-key`, `nested-key`, `complex-value`, `verify-failed`) and a calm sentence for the page.
-Checked 7 dec, in memory only: every card of the dev vault (14) and the real vault (30) takes
+Checked 6 dec, in memory only: every card of the dev vault (14) and the real vault (30) takes
 dates, changes them, and comes back byte for byte when they are cleared again.
 
 **The write** (step 02):
