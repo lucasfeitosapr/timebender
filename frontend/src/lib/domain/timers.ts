@@ -75,8 +75,14 @@ export function stopAt(
   const m = HHMM.exec(hhmm.trim());
   if (!m) return { error: "Pick a time like 17:30." };
   const at = new Date(now.getFullYear(), now.getMonth(), now.getDate(), Number(m[1]), Number(m[2]));
-  if (at.getTime() > now.getTime() + SLACK_MS) at.setDate(at.getDate() - 1);
   const start = new Date(entry.start);
+  if (at.getTime() > now.getTime() + SLACK_MS) {
+    at.setDate(at.getDate() - 1);
+    // Yesterday's is before the start too: they meant today, which hasn't come yet.
+    if (at.getTime() < start.getTime()) {
+      return { error: `${clock(at)} hasn't come yet (it's ${clock(now)}). Pick a time up to now.` };
+    }
+  }
   if (at.getTime() < start.getTime()) {
     return { error: `That's before it started (${sinceLabel(entry.start, now)}).` };
   }

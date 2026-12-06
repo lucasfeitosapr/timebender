@@ -118,6 +118,15 @@ describe("stopAt", () => {
     expect(stopAt("08:00", e, now)).toEqual({ error: "That's before it started (09:14)." });
   });
 
+  it("a time later than now on a timer from today: not yet, not 'before it started' (Lucas, 6 dec)", () => {
+    // started 14:53, now 14:54, typed 14:57: yesterday 14:57 is before the start, so it can
+    // only mean today, which hasn't come yet
+    const fresh = entry({ start: local(6, 14, 53).toISOString() });
+    expect(stopAt("14:57", fresh, local(6, 14, 54))).toEqual({
+      error: "14:57 hasn't come yet (it's 14:54). Pick a time up to now.",
+    });
+  });
+
   it("refuses text that is not a clock time", () => {
     for (const bad of ["", "25:00", "9", "12:60", "noon"]) {
       expect(stopAt(bad, e, now)).toEqual({ error: "Pick a time like 17:30." });
