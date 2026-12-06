@@ -15,6 +15,12 @@ class FrontmatterError(ValueError):
     """The note has a frontmatter block that is not a valid YAML mapping."""
 
 
+def frontmatter_span(text: str) -> tuple[int, int] | None:
+    """Where the YAML between the fences sits in `text` (no fences, no final newline)."""
+    match = _FRONTMATTER.match(text)
+    return match.span(1) if match else None
+
+
 def split_frontmatter(text: str) -> tuple[dict[str, Any], str]:
     match = _FRONTMATTER.match(text)
     if not match:

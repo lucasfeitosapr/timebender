@@ -56,7 +56,8 @@ timebender/
   backend/
     pyproject.toml
     timebender/
-      vault/        scan.py · frontmatter.py · normalize.py · models.py  (pure core)
+      vault/        scan.py · frontmatter.py · normalize.py · models.py · stamp.py
+                    · edit.py (date lines only)                 (pure core)
       api/          app.py · schemas.py · time.py             (HTTP shell)
       store/        time log: log.py (SQLite event log) · entries.py (events → entries)
                     · spent.py (totals) · backup.py · export.py (CSV)
