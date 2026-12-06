@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import datetime as dt
+from collections.abc import Callable
 
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
@@ -11,6 +12,7 @@ from pydantic import BaseModel
 
 from timebender import __version__
 from timebender.api.schemas import VaultOut
+from timebender.api.time import time_router
 from timebender.config import Settings
 from timebender.vault import scan_vault
 
@@ -32,7 +34,12 @@ NO_TELEMETRY: TelemetryConfig = {
 }
 
 
-def create_app(settings: Settings) -> FastAPI:
+def utc_now() -> dt.datetime:
+    return dt.datetime.now(dt.timezone.utc)
+
+
+def create_app(settings: Settings, clock: Callable[[], dt.datetime] = utc_now) -> FastAPI:
+    """`clock` is injectable so tests control "now"."""
     app = FastAPI(title="TimeBender", version=__version__, telemetry=NO_TELEMETRY)
 
     @app.get("/api/health")
@@ -46,6 +53,8 @@ def create_app(settings: Settings) -> FastAPI:
         # Scans on every request; fine at this size. Caching/watching is a later step.
         snapshot = scan_vault(settings.vault)
         return VaultOut.of(settings.vault.name, snapshot, dt.datetime.now(dt.timezone.utc))
+
+    app.include_router(time_router(settings, clock))
 
     # Built frontend (vite build). In dev, Vite serves the UI and proxies /api here.
     if settings.frontend_dist and settings.frontend_dist.is_dir():

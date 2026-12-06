@@ -55,7 +55,7 @@ timebender/
     pyproject.toml
     timebender/
       vault/        scan.py · frontmatter.py · normalize.py · models.py  (pure core)
-      api/          app.py · schemas.py                       (HTTP shell)
+      api/          app.py · schemas.py · time.py             (HTTP shell)
       store/        time log: SQLite event log, events → entries (milestone 2)
       config.py     vault path, port, data folder (milestone 2)
       docs_sync.py  dev tool: repo docs → read-only copies in the vault
