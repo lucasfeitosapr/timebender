@@ -88,3 +88,31 @@ export function stopAt(
   }
   return { ok: at.toISOString() };
 }
+
+/**
+ * "Started at 09:00" on a running timer → its new start. The time is on the person's clock
+ * today. A time still ahead of now means yesterday, but only for a timer that already ran
+ * from before today (one started today can't have started yesterday: that time just hasn't
+ * come yet). Same time as now → nothing to change.
+ */
+export function startAt(
+  hhmm: string,
+  entry: Entry,
+  now: Date,
+): { ok: IsoDateTime } | { error: string } | { same: true } {
+  const m = HHMM.exec(hhmm.trim());
+  if (!m) return { error: "Pick a time like 09:00." };
+  const at = new Date(now.getFullYear(), now.getMonth(), now.getDate(), Number(m[1]), Number(m[2]));
+  const start = new Date(entry.start);
+  if (at.getTime() > now.getTime() + SLACK_MS) {
+    if (sameDay(start, now)) {
+      return { error: `${clock(at)} hasn't come yet (it's ${clock(now)}). Pick a time up to now.` };
+    }
+    at.setDate(at.getDate() - 1);
+  }
+  // The field shows minutes; the same minute as the current start changes nothing.
+  if (Math.floor(start.getTime() / 60_000) === Math.floor(at.getTime() / 60_000)) {
+    return { same: true };
+  }
+  return { ok: at.toISOString() };
+}

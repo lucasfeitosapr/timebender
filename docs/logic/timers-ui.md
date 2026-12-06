@@ -2,7 +2,7 @@
 
 Source: `frontend/src/lib/features/timers/Timers.svelte` (the strip),
 `lib/state/timers.svelte.ts` (loads and acts through the time API), `lib/domain/timers.ts`
-(labels, durations, `stopAt`). Server side: [time API](time-api.md).
+(labels, durations, `stopAt`, `startAt`). Server side: [time API](time-api.md).
 
 ## What the strip shows, and when it updates
 ```mermaid
@@ -34,8 +34,29 @@ flowchart TD
   T --> A{Later than now?<br/>a minute of slack}
   A -- yes --> Y[Take yesterday's:<br/>a timer left overnight]
   A -- no --> B
-  Y --> B{Before the entry started?}
+  Y --> Y2{Yesterday's is before the start too?}
+  Y2 -- yes --> E3[HH:MM hasn't come yet, it's now ...<br/>Lucas, 6 dec: not 'before it started']
+  Y2 -- no --> B
+  B{Before the entry started?}
   B -- yes --> E2[That's before it started, at ...]
   B -- no --> OK[Send it: POST .../stop with at]
 ```
 Nothing is sent until the time passes these checks; the server checks again.
+
+## "Started at…": move a running timer's start (`startAt`)
+Lucas, 6 dec: for a timer started late (or early). The field opens on the current start.
+```mermaid
+flowchart TD
+  I[Typed time, e.g. 09:00] --> F{A real clock time?}
+  F -- no --> E1[Pick a time like 09:00.]
+  F -- yes --> T[That time today, on the person's clock]
+  T --> A{Later than now?<br/>a minute of slack}
+  A -- no --> S
+  A -- yes --> D{Did the timer start today?}
+  D -- yes --> E2[HH:MM hasn't come yet, it's now ...]
+  D -- no --> Y[Take yesterday's:<br/>running since before today]
+  Y --> S{Same minute as the current start?}
+  S -- yes --> N[Nothing to send; the field closes]
+  S -- no --> OK[Send it: POST .../retime with start only]
+```
+Earlier or later both work, up to now. The server checks again (no future times).

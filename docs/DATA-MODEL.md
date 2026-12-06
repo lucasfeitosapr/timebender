@@ -367,7 +367,7 @@ function, tested). This gives a full history, and undo is just another event.
 | `stopped` | `stop` | stop, also "stopped at…" a chosen earlier time |
 | `attached` | `task_id`, `task_title`, `project` (all empty = detach) | attach a task or project later |
 | `noted` | `note` | add or change the note |
-| `retimed` | `start` and/or `stop` | fix times afterwards |
+| `retimed` | `start` and/or `stop` | fix times afterwards; "started at…" on a running timer |
 | `deleted` / `restored` | none | delete, and undo it |
 
 A past entry added by hand is `started` + `stopped` written together.
@@ -408,7 +408,7 @@ time request: starting the server alone creates nothing.
 | `POST /api/time/entries/{id}/stop` | `at` (optional) | stop now, or "stopped at…" |
 | `POST /api/time/entries/{id}/attach` | `task_id` or `project`; empty detaches | attach later; a task brings its title and project from the vault |
 | `POST /api/time/entries/{id}/note` | `note` (null clears) | set the note |
-| `POST /api/time/entries/{id}/retime` | `start` and/or `stop` | fix times |
+| `POST /api/time/entries/{id}/retime` | `start` and/or `stop` | fix times; "started at…" sends only `start` (a running entry takes no `stop` here) |
 | `POST /api/time/entries/{id}/continue` | | a new running entry like this one |
 | `POST /api/time/entries/{id}/delete` · `/restore` | | delete, and undo it |
 | `GET /api/time/backups` | | step 08: backups newest first (file name, size, wall-clock time), `keep_days` |

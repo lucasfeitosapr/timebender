@@ -36,7 +36,7 @@ Not diagrammed: markup, styling, one-line helpers, plain data holders.
 - [docs sync](docs-sync.md): repo docs → read-only copies in the vault, what it never touches
 - [time log](time-log.md): `TimeLog.append`, the rules in `apply`, what `spent` counts
 - [time API](time-api.md): how a request becomes an event, start / past entry / continue, one local day
-- [timers UI](timers-ui.md): the timers strip, its calm clock, "Stopped at…" (`stopAt`)
+- [timers UI](timers-ui.md): the timers strip, its calm clock, "Started at…" (`startAt`), "Stopped at…" (`stopAt`)
 - [start anywhere](start-anywhere.md): ▶ / ■ on cards and sidebar rows, the "Attach…" picker
 - [launcher](launcher.md): `TimeBender.cmd` → build if needed, start once, open the page
 - [today](today.md): the Today panel, live totals, editing an entry, continue, delete and undo, a past entry
