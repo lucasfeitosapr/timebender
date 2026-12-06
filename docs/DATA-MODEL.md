@@ -131,13 +131,13 @@ the vault. Diagram: `docs/logic/not-planned.md`.
 ## Write-back (later, needs Lucas)
 Open: dates in each note's frontmatter, or a sidecar file. Not decided.
 
-## Time entries (milestone 2; draft, built in step 01)
+## Time entries (milestone 2; built in step 01: `backend/timebender/store/`)
 TimeBender's own data, not the vault's. Decisions (vault foundation note): 16, 17, 19–25.
 
 **Entry**: one stretch of time. Fields: `id`, `start`, `stop` (empty while running), and
 optionally a task (vault `id` plus its title at the time), a project, a short note.
 `kind` is `task` (the default, even with nothing attached yet) or `session` (the outer
-timer). Several entries can run at once; at most one running `session` (proposed).
+timer). Several entries can run at once; at most one running `session` (decided 5 dec).
 
 **Event log**: entries are never edited in place. Every change is a new row in one SQLite
 table, and the current entries are worked out by replaying the rows in order (a pure
@@ -161,6 +161,7 @@ function, tested). This gives a full history, and undo is just another event.
 | `deleted` / `restored` | none | delete, and undo it |
 
 A past entry added by hand is `started` + `stopped` written together.
+A data folder inside the vault is refused at startup (`config.py`).
 
 **Rules**
 - Times are instants in UTC (ISO 8601); the UI shows local time. A stop before its start

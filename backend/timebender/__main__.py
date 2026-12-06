@@ -18,9 +18,14 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="timebender")
     parser.add_argument("--vault", required=True, help="path to the Obsidian vault (read-only)")
     parser.add_argument("--port", type=int, default=DEFAULT_PORT)
+    parser.add_argument(
+        "--data", help=r"TimeBender's own data folder (default: %%LOCALAPPDATA%%\TimeBender)"
+    )
     args = parser.parse_args(argv)
     try:
-        settings = Settings.build(args.vault, port=args.port, frontend_dist=DEFAULT_DIST)
+        settings = Settings.build(
+            args.vault, port=args.port, frontend_dist=DEFAULT_DIST, data=args.data
+        )
     except ConfigError as err:
         print(f"timebender: {err}", file=sys.stderr)
         return 2
