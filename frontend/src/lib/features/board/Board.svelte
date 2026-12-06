@@ -6,7 +6,9 @@
   import { boardColumns, boardGroupKey } from "../../domain/board";
   import { groupByProject } from "../../domain/group";
   import { isResting, orderProjects, pinColor } from "../../domain/sidebar";
+  import { runningTaskIds } from "../../domain/attach";
   import { sidebar } from "../../state/sidebar.svelte";
+  import { timers } from "../../state/timers.svelte";
   import { setView, toggleBoardGroup, view } from "../../state/view.svelte";
   import Swatch from "../../ui/Swatch.svelte";
   import DatesButton from "../dates/DatesButton.svelte";
@@ -18,6 +20,10 @@
   }
 
   let { projects, tasks }: Props = $props();
+
+  // T18 b (Lucas, 6 dec): a card with a timer running gets the running look, in whatever
+  // column the note's status puts it. Display only; the note is not written.
+  const runningIds = $derived(runningTaskIds(timers.day?.running ?? []));
 
   const byKey = $derived(new Map(projects.map((p) => [p.key, p])));
   const tasksByProject = $derived(groupByProject(tasks));
@@ -98,10 +104,12 @@
               {#if open}
                 <ul>
                   {#each g.tasks as t (t.id)}
-                    <li class="card" class:done={t.status === "done"}>
+                    {@const live = runningIds.has(t.id)}
+                    <li class="card" class:done={t.status === "done"} class:running={live}>
                       <span class="text">
                         {t.title}
                         {#if when(t)}<span class="when">{when(t)}</span>{/if}
+                        {#if live}<span class="live">● timer running</span>{/if}
                       </span>
                       {#if col.status === "other" && t.status_raw}
                         <span class="chip">{t.status_raw}</span>
@@ -238,6 +246,21 @@
   }
   .card.done {
     opacity: 0.7;
+  }
+  /* T18 b: a timer runs on it, whatever column the note's status puts it in. The ring is
+     the running colour (today line, running worked piece); no write to the note. */
+  .card.running {
+    opacity: 1;
+    box-shadow:
+      0 0 0 2px var(--today),
+      0 0 8px color-mix(in srgb, var(--today) 45%, transparent);
+  }
+  .live {
+    display: block;
+    margin-top: 2px;
+    font-size: var(--text-xs);
+    font-weight: 600;
+    color: color-mix(in srgb, var(--today) 75%, var(--text-ink));
   }
   .text {
     flex: 1;

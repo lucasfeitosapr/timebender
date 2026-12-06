@@ -28,6 +28,7 @@
   import { isCollapsed, sidebar } from "../../state/sidebar.svelte";
   import { view } from "../../state/view.svelte";
   import { serverNow, timers } from "../../state/timers.svelte";
+  import { runningTaskIds } from "../../domain/attach";
   import { loadWorked, worked } from "../../state/worked.svelte";
   import { cellFill, workedCells, workedSummary, type WorkedCell } from "../../domain/worked";
   import { formatDuration } from "../../domain/timers";
@@ -196,6 +197,8 @@
   });
   const NO_BLOCKS: WorkedBlock[] = [];
   const blocksOf = (t: Task): WorkedBlock[] => blocksByTask.get(t.id) ?? NO_BLOCKS;
+  // T18 b: a bar whose task has a timer running gets the running ring (display only).
+  const runningIds = $derived(runningTaskIds(timers.day?.running ?? []));
   const nowCol = $derived.by(() => {
     void timers.now;
     return hourly ? todayCol + dayFraction(serverNow()) : todayCol + 0.5;
@@ -546,6 +549,8 @@
                       periodWords(view.calendarZoom),
                     )
                       ? `, ${workedSummary(cellsOf(t), periodWords(view.calendarZoom))}`
+                      : ''}{runningIds.has(t.id) && !cellsOf(t).some((c) => c.running)
+                      ? ', a timer running'
                       : ''}. Click to change dates. {KEY_HELP}"
                     title="{describe(
                       t,
@@ -561,6 +566,7 @@
                       label={carry ? "" : t.title}
                       state={carry ? "idle" : barState(t)}
                       fade={fadesInside(t, lay)}
+                      running={runningIds.has(t.id)}
                     />
                     <span class="grip start" aria-hidden="true"></span>
                     <span class="grip end" aria-hidden="true"></span>

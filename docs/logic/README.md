@@ -50,5 +50,6 @@ Not diagrammed: markup, styling, one-line helpers, plain data holders.
 - [drag a bar](drag-bar.md): a bar's start, end or the whole bar by pointer or keyboard, preview then one write
 - [worked strip](worked-strip.md): logged time per day under each calendar bar, growing while a timer runs
 - [hour ruler](hour-ruler.md): Week and Day show hours; timer entries as blocks at their real times, the now line
+- [running look](running-look.md): a task with a timer running gets a ring on its card and bar (display only, T18 b)
 - [zoom](zoom.md): the calendar as a month, two weeks or a week; what ‹ › and Today move
 - [history](history.md): the History tab (week or month, project filter, per-day bars), `/range`, pinned timers in the strip

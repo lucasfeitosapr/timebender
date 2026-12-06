@@ -61,6 +61,14 @@ export function runningFor(taskId: string, running: readonly Entry[]): Entry | n
 }
 
 /**
+ * Tasks with a timer running (T18 b, Lucas 6 dec): their card and bar get the running look,
+ * in whatever column the note's status says. Display only: nothing is written.
+ */
+export function runningTaskIds(running: readonly Entry[]): Set<string> {
+  return new Set(running.flatMap((e) => (e.task_id && e.stop === null ? [e.task_id] : [])));
+}
+
+/**
  * The newest running timer on a project alone (no task): the one ■ on the project's
  * sidebar row stops. A timer on one of its tasks belongs to that task's own button.
  */

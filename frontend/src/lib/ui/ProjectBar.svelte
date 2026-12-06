@@ -7,13 +7,15 @@
     state?: "idle" | "active" | "done";
     /** The label is longer than the bar: fade its end out instead of "…" (M3 step 05). */
     fade?: boolean;
+    /** A timer runs on this task (T18 b): a soft ring in the running colour. */
+    running?: boolean;
   }
 
-  let { color, label, state = "idle", fade = false }: Props = $props();
+  let { color, label, state = "idle", fade = false, running = false }: Props = $props();
   const icon = $derived(state === "done" ? "✓" : state === "active" ? "▸" : "");
 </script>
 
-<span class="bar" class:done={state === "done"} style:--c={color}>
+<span class="bar" class:done={state === "done"} class:running style:--c={color}>
   {#if icon}<span class="icon" aria-hidden="true">{icon}</span>{/if}
   <span class="label" class:fade>{label}</span>
 </span>
@@ -84,5 +86,30 @@
   }
   .icon {
     font-size: 10px;
+  }
+  /* T18 b: a timer runs on it. The ring is the colour of the today line and the running
+     worked piece, so "now" reads the same everywhere. Calm: a slow breath, none if the
+     person asks for less motion. */
+  .bar.running,
+  :global([data-bars="flat"]) .bar.running {
+    box-shadow:
+      0 0 0 2px var(--today),
+      0 0 8px color-mix(in srgb, var(--today) 60%, transparent);
+    animation: breathe 2.4s ease-in-out infinite;
+  }
+  .bar.running.done {
+    opacity: 1;
+  }
+  @keyframes breathe {
+    50% {
+      box-shadow:
+        0 0 0 2px var(--today),
+        0 0 2px color-mix(in srgb, var(--today) 30%, transparent);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bar.running {
+      animation: none;
+    }
   }
 </style>

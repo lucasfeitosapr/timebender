@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import type { Entry, Task } from "../api/types";
-import { attachGroups, bodyOf, choiceOf, runningFor, runningOnProject } from "./attach";
+import {
+  attachGroups,
+  bodyOf,
+  choiceOf,
+  runningFor,
+  runningOnProject,
+  runningTaskIds,
+} from "./attach";
 
 const task = (id: string, project: string | null, status: Task["status"] = "todo"): Task => ({
   id,
@@ -86,6 +93,19 @@ describe("runningFor", () => {
     const other = entry({ id: "o", task_id: "u" });
     expect(runningFor("t", [old, other, recent])?.id).toBe("new");
     expect(runningFor("v", [old, other])).toBeNull();
+  });
+});
+
+describe("runningTaskIds (T18 b)", () => {
+  it("lists each task with a running timer once; project-only and stopped ones don't count", () => {
+    const ids = runningTaskIds([
+      entry({ id: "a", task_id: "t" }),
+      entry({ id: "b", task_id: "t" }),
+      entry({ id: "c", task_id: "u", stop: "2026-12-06T11:00:00Z" }),
+      entry({ id: "d", project: "p" }),
+      entry({ id: "s", kind: "session" }),
+    ]);
+    expect([...ids]).toEqual(["t"]);
   });
 });
 

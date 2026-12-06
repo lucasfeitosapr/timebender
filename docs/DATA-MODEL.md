@@ -341,6 +341,19 @@ vault never creates it. The frontend's `putDates` / `undoWrite` (`lib/api/client
   08:00–09:30 and a running one ending at the now line, growing on a tick, turning plain
   after Stop; ‹ › by a day.
 
+### Running look (step 06e: `runningTaskIds` in `lib/domain/attach.ts`; inbox T18, item 38)
+- Lucas, 6 dec: "the board doesn't update the cards to in progress". The board column is
+  the note's `status:`, which the app reads but never writes (item 32). He picked **b now,
+  c later**: a running look now, a status write-back as a later step.
+- A task with a timer running (any running entry with its `task_id`) gets:
+  - on the **board**, a ring in today's colour round its card and a line "● timer running",
+    in whatever column its note's status puts it;
+  - on the **calendar**, the same ring round its bar, breathing slowly (still if the system
+    asks for reduced motion); the bar's label says "a timer running".
+- A timer on a project alone marks no card. Display only: nothing is written to the note.
+- The ring is the colour of the today line and the running worked piece, so "now" reads the
+  same everywhere.
+
 ## Time entries (milestone 2; built in step 01: `backend/timebender/store/`)
 TimeBender's own data, not the vault's. Decisions (vault foundation note): 16, 17, 19–25.
 

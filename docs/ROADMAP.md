@@ -73,7 +73,8 @@ Data: `docs/DATA-MODEL.md`, "Write-back".
 | 06 | `feat/m3-06-drag-bar-ends` | drag a bar's start or end, or the whole bar (length kept, item 34); keyboard equivalent on a focused bar | done |
 | 06b | `feat/m3-06b-worked-strip` | short bars and live time (item 35; Lucas, 6 dec: bumped up from Later): a "worked" strip under each bar from the time log, growing while its timer runs. Reads the time log only, writes nothing | done |
 | 06c | `feat/m3-06c-zoom` | zoom levels: month / 2 weeks / week, a saved view pref; bars, drags and drops keep working at every level (also covers the old "week view" idea); Week / 2 weeks scroll sideways | done |
-| 06d | `feat/m3-06d-hour-ruler` | an hour ruler in the week (and a day) view: timer entries as blocks on the hours, growing live while running. Reads only. Lucas picked "inside the task rows"; adds a Day zoom | review |
+| 06d | `feat/m3-06d-hour-ruler` | an hour ruler in the week (and a day) view: timer entries as blocks on the hours, growing live while running. Reads only. Lucas picked "inside the task rows"; adds a Day zoom | done |
+| 06e | `feat/m3-06e-running-look` | a task with a timer running looks it: a ring round its board card and its calendar bar, "● timer running" on the card, whatever column its note's status says. Display only (inbox T18, option b; item 38) | review |
 | 07 | `docs/m3-07-wrap` | screenshots, docs pass, milestone review, docs sync | todo |
 
 Rules for the whole milestone: only `start` / `end` of `type: card` notes are written;
@@ -81,7 +82,8 @@ checks run on scratch copies of the dev vault; Lucas makes the first write to hi
 Answered 6 dec (items 34–35): a whole bar can be moved; a dropped task is 1 day or start
 only, picked by looking at both in step 05.
 Steps 06b–06d (Lucas, 6 dec, item 37) were moved up from Later: they read the time log and
-change how the calendar is drawn, but write nothing new to the vault.
+change how the calendar is drawn, but write nothing new to the vault. Step 06e (T18 b,
+item 38) is display only too.
 Not in this milestone (item 32, T15): estimate, status, `updated:`, a `spent` snapshot
 (decision 22).
 
@@ -110,5 +112,8 @@ Everything already works from the keyboard (Tab, Enter, Escape); this milestone 
 ## Later (unordered)
 Reorder tasks on the calendar by dragging a bar up or down (Lucas, 6 dec; today the
 sidebar does it, with drag and Alt+↑/↓) ·
+Status write-back (inbox T18 c, item 38; after milestone 3): ▶ on a `todo` task offers to
+set `status: in-progress` in its note, with the same journal and Undo as dates; a new write
+type, so it needs its own step and checks ·
 Favicon (the browser asks for one; 404 today) · neon theme · unify notes to `status:`
 · milestone review follow-ups: `docs/reviews/m1.md`, `docs/reviews/m2.md`.
