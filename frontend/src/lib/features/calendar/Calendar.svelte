@@ -10,7 +10,8 @@
   import { groupByProject } from "../../domain/group";
   import { isResting, orderProjects, pinColor } from "../../domain/sidebar";
   import { calendar } from "../../state/calendar.svelte";
-  import { dates, dropOnDay, openDates, TASK_MIME } from "../../state/dates.svelte";
+  import { dates, openDates, setTaskDates, TASK_MIME } from "../../state/dates.svelte";
+  import { dayDelta, dragDates, keyStep, type DragMode } from "../../domain/resize";
   import { colAt, dropDates, labelCarry, labelWidth } from "../../domain/drop";
   import { describeDates } from "../../domain/dateedit";
   import { editMarks, rowTasks } from "../../domain/notplanned";
@@ -33,7 +34,13 @@
   const keys = $derived(projects.map((p) => p.key));
   const order = $derived(orderProjects(keys, sidebar.order));
   const tasksByProject = $derived(groupByProject(tasks));
-  const layouts = $derived(new Map(tasks.map((t) => [t.id, layoutTask(t, span, today)] as const)));
+  // Step 06: a bar being dragged or moved with the keys is drawn at its new dates.
+  let preview: { taskId: string; start: string | null; end: string | null } | null = $state(null);
+  const shownTask = (t: Task): Task =>
+    preview && preview.taskId === t.id ? { ...t, start: preview.start, end: preview.end } : t;
+  const layouts = $derived(
+    new Map(tasks.map((t) => [t.id, layoutTask(shownTask(t), span, today)] as const)),
+  );
   const anyDated = $derived(tasks.some((t) => t.start !== null || t.end !== null));
 
   const monthName = $derived(
@@ -112,6 +119,77 @@
   const icon = (t: Task): string =>
     t.status === "done" ? "✓ " : t.status === "in-progress" ? "▸ " : "";
 
+  // --- step 06: drag a bar's start, its end, or the whole bar (item 34) ---
+  // A press turns into a drag after 4 px; a press without a drag stays a click (the editor).
+  let press: { task: Task; mode: DragMode; x0: number; moved: boolean } | null = $state(null);
+  let swallowClick = false;
+  function edgeMode(ev: PointerEvent): DragMode {
+    const r = (ev.currentTarget as HTMLElement).getBoundingClientRect();
+    const x = ev.clientX - r.left;
+    const edge = Math.min(8, r.width / 4);
+    return x <= edge ? "start" : x >= r.width - edge ? "end" : "move";
+  }
+  function setPreview(t: Task, next: { start: string | null; end: string | null } | null): void {
+    preview =
+      next && (next.start !== t.start || next.end !== t.end) ? { taskId: t.id, ...next } : null;
+  }
+  function onBarDown(ev: PointerEvent, t: Task): void {
+    swallowClick = false;
+    if (ev.button !== 0) return;
+    press = { task: t, mode: edgeMode(ev), x0: ev.clientX, moved: false };
+  }
+  function onPointerMove(ev: PointerEvent): void {
+    if (!press) return;
+    const dx = ev.clientX - press.x0;
+    if (!press.moved && Math.abs(dx) < 4) return;
+    press.moved = true;
+    const delta = dayDelta(dx, bodyWidth / Math.max(1, days.length));
+    setPreview(press.task, dragDates(press.task, today, press.mode, delta));
+  }
+  function onPointerUp(): void {
+    const p = press;
+    press = null;
+    if (!p?.moved) return;
+    // The click that follows a drag is not "open the editor". If the drag ended off the bar
+    // no click comes, so the flag goes once this input event is over.
+    swallowClick = true;
+    setTimeout(() => (swallowClick = false), 0);
+    const next = preview;
+    preview = null;
+    if (next) void setTaskDates(p.task, next.start, next.end);
+  }
+  function onPointerCancel(): void {
+    press = null;
+    preview = null;
+  }
+  function onBarClick(t: Task): void {
+    if (swallowClick) {
+      swallowClick = false;
+      return;
+    }
+    openDates(t);
+  }
+  // The keyboard way (WCAG 2.5.7): arrows change the drawn bar, Enter saves, Escape cancels.
+  function onBarKey(ev: KeyboardEvent, t: Task): void {
+    const mine = preview?.taskId === t.id ? preview : null;
+    if (mine && (ev.key === "Escape" || ev.key === "Enter")) {
+      ev.preventDefault();
+      preview = null;
+      if (ev.key === "Enter") void setTaskDates(t, mine.start, mine.end);
+      return;
+    }
+    const step = keyStep(ev.key, ev.shiftKey, ev.ctrlKey);
+    if (!step) return;
+    ev.preventDefault();
+    const base = mine ? { start: mine.start, end: mine.end } : t;
+    const next = dragDates(base, today, step.mode, step.delta);
+    if (next) setPreview(t, next);
+  }
+  function onBarBlur(t: Task): void {
+    if (!press && preview?.taskId === t.id) preview = null; // left without Enter: nothing saved
+  }
+  const KEY_HELP = "Arrows move it, Shift+arrows its end, Ctrl+arrows its start, Enter saves.";
+
   // --- step 05: drop a "not planned yet" card on a day ---
   let dropCol: number | null = $state(null);
   $effect(() => {
@@ -142,7 +220,7 @@
     const day = col === null ? undefined : days[col];
     if (!task || !day) return;
     const d = dropDates(day.iso, view.dropLength);
-    void dropOnDay(task, d.start, d.end);
+    void setTaskDates(task, d.start, d.end);
   }
   const dropHint = $derived.by(() => {
     const day = dropCol === null ? undefined : days[dropCol];
@@ -152,7 +230,18 @@
   });
 </script>
 
-<section class="calendar" aria-label="Calendar, {monthName}" style:--days={days.length}>
+<svelte:window
+  onpointermove={onPointerMove}
+  onpointerup={onPointerUp}
+  onpointercancel={onPointerCancel}
+/>
+
+<section
+  class="calendar"
+  class:dragging-bar={press?.moved}
+  aria-label="Calendar, {monthName}"
+  style:--days={days.length}
+>
   <div class="head" aria-hidden="true">
     {#each days as d (d.day)}
       <div class="day" class:weekend={d.weekend} class:today={d.day === today}>
@@ -250,15 +339,24 @@
                       {icon(t)}{t.title}
                     </span>
                   {/if}
-                  <!-- step 04: a bar is a button that opens the date editor (click path) -->
+                  {@const moving = preview?.taskId === t.id}
+                  <!-- step 04: a bar is a button that opens the date editor (click path);
+                       step 06: drag its ends or its body, or use the arrow keys on it -->
                   <button
                     type="button"
                     class="slot {lay.bar.shape}"
                     class:carry={carry !== null}
+                    class:moving
                     style={place(lay.bar.from, lay.bar.to, lay.bar.clipStart, lay.bar.clipEnd)}
-                    aria-label="{describe(t, lay)}. Change dates"
-                    title="{describe(t, lay)} · click to change dates"
-                    onclick={() => openDates(t)}
+                    aria-label="{describe(shownTask(t), lay)}. Click to change dates. {KEY_HELP}"
+                    title="{describe(
+                      t,
+                      lay,
+                    )} · click to change dates, drag to move, drag an end to stretch"
+                    onclick={() => onBarClick(t)}
+                    onpointerdown={(ev) => onBarDown(ev, t)}
+                    onkeydown={(ev) => onBarKey(ev, t)}
+                    onblur={() => onBarBlur(t)}
                   >
                     <ProjectBar
                       {color}
@@ -266,7 +364,21 @@
                       state={carry ? "idle" : barState(t)}
                       fade={fadesInside(t, lay)}
                     />
+                    <span class="grip start" aria-hidden="true"></span>
+                    <span class="grip end" aria-hidden="true"></span>
                   </button>
+                  {#if moving}
+                    <span
+                      class="move-hint"
+                      style={lay.bar.to < days.length - 7
+                        ? `left: calc(${((lay.bar.to + 1) / days.length) * 100}% + 4px);`
+                        : `right: calc(${((days.length - lay.bar.from) / days.length) * 100}% + 4px);`}
+                      role="status"
+                    >
+                      {describeDates(preview?.start ?? null, preview?.end ?? null)}
+                      {#if !press}<span class="keys">· Enter saves · Esc cancels</span>{/if}
+                    </span>
+                  {/if}
                 {/if}
               </div>
             {/each}
@@ -377,6 +489,52 @@
     border: none;
     border-radius: var(--radius-bar);
     cursor: pointer;
+  }
+  /* step 06: the body moves the bar, the ends stretch it */
+  .slot {
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+  }
+  .grip {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: min(8px, 25%);
+    cursor: ew-resize;
+  }
+  .grip.start {
+    left: 0;
+  }
+  .grip.end {
+    right: 0;
+  }
+  .dragging-bar,
+  .dragging-bar .slot {
+    cursor: grabbing;
+    user-select: none;
+  }
+  .slot.moving {
+    z-index: 4;
+    filter: drop-shadow(0 2px 4px rgb(0 0 0 / 0.25));
+  }
+  .move-hint {
+    position: absolute;
+    top: 50%;
+    z-index: 5;
+    padding: 1px 8px;
+    font-size: var(--text-xs);
+    font-weight: 600;
+    white-space: nowrap;
+    color: #fff;
+    background: var(--accent);
+    border-radius: var(--radius-pill);
+    pointer-events: none;
+    transform: translateY(-50%);
+  }
+  .move-hint .keys {
+    font-weight: 400;
+    opacity: 0.9;
   }
   .slot:focus-visible {
     outline: 2px solid var(--accent);

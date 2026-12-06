@@ -269,6 +269,23 @@ vault never creates it. The frontend's `putDates` / `undoWrite` (`lib/api/client
 - Checked 6 dec on a scratch copy of the dev vault (8768/5181): one-day drop, start-only drop
   (only `start:` added), Undo of a drop, the day marker.
 
+### Drag a bar (step 06: `lib/domain/resize.ts`, `features/calendar`)
+- **Where you grab** a bar decides what moves: its first or last 8 px (a quarter of a short
+  bar) move its start or its end; anywhere else moves the whole bar, length kept (item 34).
+- A press becomes a drag after 4 px. While dragging, the bar is lifted and a pill beside it
+  shows the dates it will get. Letting go writes them; a press without a drag stays a click
+  (the editor), and the click that ends a drag does not open it.
+- **Rules:** whole days, to the nearest column. Moving the whole bar keeps a missing date
+  missing. The start never passes the end (one day is the shortest). Dragging the faded side
+  of a start-only or end-only bar gives it that date, from where it is drawn.
+- **Keyboard** (WCAG 2.5.7, on a focused bar): ← / → move the bar a day, Shift+arrows its end,
+  Ctrl+arrows its start. The bar redraws as you go; Enter saves, Escape or leaving the bar
+  drops the change. The keyboard shortcuts milestone may remap these.
+- Same write, refusals and Undo as the editor; based on the task as the page showed it.
+- Checked 6 dec on a scratch copy of the dev vault (8768/5181): whole-bar move, end and start
+  grips, Undo, keyboard move / Shift / Ctrl with Enter and Escape, a click still opens the
+  editor, a drag out of the month; the note diff shows only `start:` / `end:` lines.
+
 ## Time entries (milestone 2; built in step 01: `backend/timebender/store/`)
 TimeBender's own data, not the vault's. Decisions (vault foundation note): 16, 17, 19–25.
 
