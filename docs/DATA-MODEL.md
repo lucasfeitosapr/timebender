@@ -188,6 +188,7 @@ time request: starting the server alone creates nothing.
 | Method and path | Body | Does |
 |---|---|---|
 | `GET /api/time/day?date=YYYY-MM-DD&tz_offset=m` | | entries touching that local day, every running entry, `spent` that day |
+| `GET /api/time/range?start=…&end=…&tz_offset=m` | | step 06b: entries touching those local days (both included, at most 366), `spent` clipped to them, `by_day` seconds on tasks per day |
 | `POST /api/time/entries` | `kind`, `start`, `stop`, `task_id`, `project`, `note` (all optional) | start now; with `stop`, a past entry; `kind: "session"` = the outer timer |
 | `POST /api/time/entries/{id}/stop` | `at` (optional) | stop now, or "stopped at…" |
 | `POST /api/time/entries/{id}/attach` | `task_id` or `project`; empty detaches | attach later; a task brings its title and project from the vault |

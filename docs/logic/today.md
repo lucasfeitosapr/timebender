@@ -1,6 +1,8 @@
 # Today
 
 Source: `frontend/src/lib/features/timers/Today.svelte` (the panel),
+`features/timers/EntryRow.svelte`, `EntryFields.svelte`, `SpentChips.svelte` (shared with
+[History](history.md) since step 06b),
 `features/timers/AttachSelect.svelte` (the attach dropdown, shared with the strip),
 `lib/domain/today.ts` (`retimeBody`, `pastEntryBody`, `liveSpent`, `spentList`,
 `newestFirst`), `lib/state/timers.svelte.ts` (`retimeTimer`, `noteTimer`, `continueTimer`,
@@ -41,7 +43,7 @@ A running entry only takes a new start; it is stopped from the strip.
 ```mermaid
 flowchart TD
   CO[Continue on a stopped entry] --> CN[POST continue: a new running entry,<br/>same kind, task, project, note]
-  DE[Delete] --> DL[POST delete] --> U[Deleted ... Undo<br/>offered until the next action]
+  DE[Delete] --> DL[POST delete] --> U[Deleted ... Undo in the strip<br/>offered until the next action]
   U -- Undo --> RS[POST restore]
   AD[+ Add a past entry: from, to, attach, note] --> PB{pastEntryBody: real times,<br/>not equal, not in the future?}
   PB -- no --> X2[Message, nothing sent]

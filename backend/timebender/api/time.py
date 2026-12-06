@@ -20,6 +20,7 @@ from timebender.api.schemas import (
     DayOut,
     EntryOut,
     NoteIn,
+    RangeOut,
     RetimeIn,
     SpentOut,
     StartIn,
@@ -28,13 +29,20 @@ from timebender.api.schemas import (
 from timebender.config import Settings
 from timebender.store.entries import Entry, EventKind, LogError
 from timebender.store.log import TimeLog, new_entry_id
-from timebender.store.spent import clip, duration, spent_by_project, spent_by_task
+from timebender.store.spent import (
+    clip,
+    duration,
+    spent_by_day,
+    spent_by_project,
+    spent_by_task,
+)
 from timebender.vault import scan_vault
 
 Clock = Callable[[], dt.datetime]
 
 LOG_FILE = "timebender.db"
 FUTURE_SLACK = dt.timedelta(minutes=1)  # clocks drift a little between browser and server
+MAX_RANGE_DAYS = 366  # History asks for a week; a year is the most one request reads
 
 
 def _iso(t: dt.datetime) -> str:
@@ -43,6 +51,30 @@ def _iso(t: dt.datetime) -> str:
 
 def _seconds(td: dt.timedelta) -> int:
     return int(td.total_seconds())
+
+
+def _spent(entries: list[Entry], now: dt.datetime) -> SpentOut:
+    """Totals over entries already clipped to a window."""
+
+    def total(kind: str) -> int:
+        return _seconds(sum((duration(e, now) for e in entries if e.kind == kind), dt.timedelta()))
+
+    return SpentOut(
+        tasks=total("task"),
+        session=total("session"),
+        by_task={k: _seconds(v) for k, v in spent_by_task(entries, now).items()},
+        by_project={k: _seconds(v) for k, v in spent_by_project(entries, now).items()},
+    )
+
+
+def _touching(
+    entries: list[Entry], lo: dt.datetime, hi: dt.datetime, now: dt.datetime
+) -> list[Entry]:
+    """Entries with any time inside [lo, hi), oldest first."""
+    return sorted(
+        (e for e in entries if e.start < hi and (e.stop if e.stop is not None else now) >= lo),
+        key=lambda e: (e.start, e.id),
+    )
 
 
 def time_router(settings: Settings, clock: Clock) -> APIRouter:
@@ -95,27 +127,41 @@ def time_router(settings: Settings, clock: Clock) -> APIRouter:
         hi = lo + dt.timedelta(days=1)
         with open_log() as log:
             entries = [e for e in log.entries().values() if not e.deleted]
-        touching = sorted(
-            (e for e in entries if e.start < hi and (e.stop if e.stop is not None else now) >= lo),
-            key=lambda e: (e.start, e.id),
-        )
         running = sorted((e for e in entries if e.is_running), key=lambda e: (e.start, e.id))
-        clipped = clip(entries, lo, hi, now)
         return DayOut(
             date=date,
             now=now,
-            entries=[EntryOut.of(e, now) for e in touching],
+            entries=[EntryOut.of(e, now) for e in _touching(entries, lo, hi, now)],
             running=[EntryOut.of(e, now) for e in running],
-            spent=SpentOut(
-                tasks=_seconds(
-                    sum((duration(e, now) for e in clipped if e.kind == "task"), dt.timedelta())
-                ),
-                session=_seconds(
-                    sum((duration(e, now) for e in clipped if e.kind == "session"), dt.timedelta())
-                ),
-                by_task={k: _seconds(v) for k, v in spent_by_task(clipped, now).items()},
-                by_project={k: _seconds(v) for k, v in spent_by_project(clipped, now).items()},
-            ),
+            spent=_spent(clip(entries, lo, hi, now), now),
+        )
+
+    @router.get("/range")
+    def range_(
+        start: dt.date,
+        end: dt.date,
+        tz_offset: Annotated[int, Query(ge=-14 * 60, le=14 * 60)] = 0,
+    ) -> RangeOut:
+        """Local days `start` to `end` (both included): the History tab, a week by default."""
+        if end < start:
+            raise HTTPException(422, "end is before start")
+        if (end - start).days + 1 > MAX_RANGE_DAYS:
+            raise HTTPException(422, f"at most {MAX_RANGE_DAYS} days at once")
+        now = clock()
+        tz = dt.timezone(dt.timedelta(minutes=tz_offset))
+        lo = dt.datetime.combine(start, dt.time(), tzinfo=tz)
+        hi = dt.datetime.combine(end + dt.timedelta(days=1), dt.time(), tzinfo=tz)
+        with open_log() as log:
+            entries = [e for e in log.entries().values() if not e.deleted]
+        clipped = clip(entries, lo, hi, now)
+        days = spent_by_day(clipped, now, tz, kind="task")
+        return RangeOut(
+            start=start,
+            end=end,
+            now=now,
+            entries=[EntryOut.of(e, now) for e in _touching(entries, lo, hi, now)],
+            spent=_spent(clipped, now),
+            by_day={d: _seconds(v) for d, v in sorted(days.items()) if start <= d <= end and v},
         )
 
     @router.post("/entries")

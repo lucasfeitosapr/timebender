@@ -2,12 +2,15 @@
      first (at most one), then every running task timer, oldest first. Calm: "since 09:14 ·
      1 h 5 min", updated every 15 s, no ticking seconds. Stop now, or "Stopped at…" for a
      forgotten one. Step 04: "Attach…" puts a task or a project on a running timer (or takes
-     it off); the dot takes the project colour. Diagrams: docs/logic/timers-ui.md,
-     docs/logic/start-anywhere.md -->
+     it off); the dot takes the project colour. Step 06b: pinned timers stay here after they
+     stop, one ▶ away (Unpin when done); "Deleted … Undo" shows here. Diagrams:
+     docs/logic/timers-ui.md, docs/logic/start-anywhere.md, docs/logic/history.md -->
 <script lang="ts">
   import { onMount } from "svelte";
   import type { Entry, Project, Task } from "../../api/types";
   import { bodyOf, choiceOf } from "../../domain/attach";
+  import { pinOf, startBodyOf, stripRows, type Pin } from "../../domain/pins";
+  import { isPinned, pins, togglePinFor, unpin } from "../../state/pins.svelte";
   import { pinColor } from "../../domain/sidebar";
   import { liveSpent } from "../../domain/today";
   import { setView, view } from "../../state/view.svelte";
@@ -26,9 +29,11 @@
     loadTimers,
     serverNow,
     startTimer,
+    startWith,
     stopTimer,
     tick,
     timers,
+    undoDelete,
   } from "../../state/timers.svelte";
   import Button from "../../ui/Button.svelte";
   import AttachSelect from "./AttachSelect.svelte";
@@ -44,20 +49,40 @@
 
   const titles = $derived(new Map(projects.map((p) => [p.key, p.title])));
   const projectTitle = (key: string): string => titles.get(key) ?? key;
-  // Today's time on tasks, still counting while timers run (the panel itself: Today.svelte).
-  const todayTasks = $derived(
+  // Today's time, still counting while timers run (the panel itself: Today.svelte).
+  const todaySpent = $derived(
     timers.day
       ? liveSpent(
           timers.day.spent,
           timers.day.running,
           (serverNow() - Date.parse(timers.day.now)) / 1000,
-        ).tasks
-      : 0,
+        )
+      : null,
   );
+  const todayTasks = $derived(todaySpent?.tasks ?? 0);
+  const taskTitles = $derived(new Map(tasks.map((t) => [t.id, t.title])));
+
+  /** A pin's name: the task's current title (it may have been renamed), the project, the note. */
+  const pinLabel = (p: Pin): string =>
+    p.task_id
+      ? (taskTitles.get(p.task_id) ?? p.label)
+      : p.project
+        ? projectTitle(p.project)
+        : p.label;
+  /** Time on what the pin is about today; null for a note pin (no total kept for notes). */
+  const pinToday = (p: Pin): number | null => {
+    if (!todaySpent) return null;
+    if (p.task_id) return todaySpent.by_task[p.task_id] ?? 0;
+    if (p.project) return todaySpent.by_project[p.project] ?? 0;
+    return null;
+  };
+  const pinDot = (p: Pin): string | undefined =>
+    p.project ? pinColor(sidebar.pins.projects[p.project]) : undefined;
   const dotColor = (e: Entry): string | undefined =>
     e.kind === "task" && e.project ? pinColor(sidebar.pins.projects[e.project]) : undefined;
 
   const split = $derived(splitRunning(timers.day?.running ?? []));
+  const rows = $derived(stripRows(pins.list, split.timers));
   const now = $derived(new Date(serverNow()));
 
   // "Stopped at…" or "Attach…": one entry at a time gets the field.
@@ -165,7 +190,41 @@
           {e.task_id || e.project ? "Change…" : "Attach…"}
         </button>
       {/if}
+      {#if pinOf(e)}
+        {@const pinned = isPinned(e)}
+        <button
+          type="button"
+          class="link"
+          aria-pressed={pinned}
+          title={pinned ? "Take it off the strip" : "Keep it here after it stops, one ▶ away"}
+          onclick={() => togglePinFor(e)}
+        >
+          {pinned ? "Unpin" : "Pin"}
+        </button>
+      {/if}
     {/if}
+  </li>
+{/snippet}
+
+{#snippet idle(p: Pin)}
+  {@const spentToday = pinToday(p)}
+  <li class="timer idle">
+    <span class="dot hollow" aria-hidden="true" style:--dot={pinDot(p)}></span>
+    <span class="what" class:noted={!p.task_id && !p.project}>{pinLabel(p)}</span>
+    {#if p.task_id && p.project}<span class="proj">{projectTitle(p.project)}</span>{/if}
+    {#if spentToday !== null}
+      <span class="since">
+        {spentToday >= 60 ? `today ${formatDuration(spentToday)}` : "not today yet"}
+      </span>
+    {/if}
+    <Button
+      disabled={timers.busy}
+      aria-label="Continue {pinLabel(p)}"
+      onclick={() => startWith(startBodyOf(p))}
+    >
+      ▶ Continue
+    </Button>
+    <button type="button" class="link" onclick={() => unpin(p)}>Unpin</button>
   </li>
 {/snippet}
 
@@ -174,10 +233,14 @@
     {#if split.session}
       {@render row(split.session)}
     {/if}
-    {#each split.timers as e (e.id)}
-      {@render row(e)}
+    {#each rows as r (r.entry?.id ?? `pin:${r.pin ? pinLabel(r.pin) : ""}`)}
+      {#if r.entry}
+        {@render row(r.entry)}
+      {:else if r.pin}
+        {@render idle(r.pin)}
+      {/if}
     {/each}
-    {#if timers.day && !split.session && split.timers.length === 0}
+    {#if timers.day && !split.session && rows.length === 0}
       <li class="calm">Nothing running.</li>
     {/if}
   </ul>
@@ -192,6 +255,12 @@
   </div>
   {#if timers.error}
     <p class="err" role="alert">{timers.error}</p>
+  {/if}
+  {#if timers.undo}
+    <p class="undo" role="status">
+      Deleted “{timers.undo.label}”.
+      <button type="button" class="link undo-link" onclick={() => undoDelete()}>Undo</button>
+    </p>
   {/if}
 </section>
 
@@ -295,6 +364,32 @@
     background: var(--surface-content);
     border: 1px solid var(--button-border);
     border-radius: var(--radius-sm);
+  }
+  .idle .what {
+    font-weight: 400;
+    color: var(--text-ink);
+  }
+  .what.noted {
+    font-style: italic;
+  }
+  .dot.hollow {
+    background: transparent;
+    border: 2px solid var(--dot, var(--accent));
+    box-shadow: none;
+    width: 10px;
+    height: 10px;
+  }
+  .link[aria-pressed="true"] {
+    color: var(--accent);
+  }
+  .undo {
+    flex-basis: 100%;
+    margin: 0;
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+  }
+  .undo-link {
+    color: var(--accent);
   }
   .calm {
     min-height: 30px;

@@ -6,6 +6,7 @@ import {
   deleteEntry,
   getHealth,
   getTimeDay,
+  getTimeRange,
   getVault,
   noteEntry,
   restoreEntry,
@@ -70,6 +71,12 @@ describe("time API", () => {
     const { calls, fetchFn } = recorder();
     await getTimeDay("2026-12-05", -180, fetchFn);
     expect(calls[0]?.url).toBe("/api/time/day?date=2026-12-05&tz_offset=-180");
+  });
+
+  it("asks for a range of local days, both ends included", async () => {
+    const { calls, fetchFn } = recorder();
+    await getTimeRange("2026-11-30", "2026-12-06", -180, fetchFn);
+    expect(calls[0]?.url).toBe("/api/time/range?start=2026-11-30&end=2026-12-06&tz_offset=-180");
   });
 
   it("starts an entry with a JSON POST", async () => {

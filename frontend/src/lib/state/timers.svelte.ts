@@ -32,6 +32,8 @@ interface TimersState {
   skewMs: number;
   /** The entry just deleted, offered back until the next action (step 05). */
   undo: { id: string; label: string } | null;
+  /** Goes up after every change to the log, so other views (History) know to reload. */
+  version: number;
 }
 
 export const timers: TimersState = $state({
@@ -41,6 +43,7 @@ export const timers: TimersState = $state({
   now: Date.now(),
   skewMs: 0,
   undo: null,
+  version: 0,
 });
 
 function reason(err: unknown): string {
@@ -81,6 +84,7 @@ async function act(run: () => Promise<unknown>): Promise<boolean> {
     return false;
   } finally {
     await loadTimers();
+    timers.version += 1;
     timers.busy = false;
   }
 }
@@ -93,6 +97,11 @@ export function startTimer(kind: EntryKind): Promise<boolean> {
 /** Start now on a task (▶ on a card or a sidebar row, step 04). */
 export function startOnTask(taskId: string): Promise<boolean> {
   return act(() => startEntry({ task_id: taskId }));
+}
+
+/** Start now on whatever the body says (a pinned timer's ▶, step 06b). */
+export function startWith(body: StartBody): Promise<boolean> {
+  return act(() => startEntry(body));
 }
 
 /** Start now on a project alone (▶ on a sidebar project row). */

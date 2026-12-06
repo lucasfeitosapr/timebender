@@ -51,3 +51,5 @@ sequenceDiagram
   API->>API: clip to the day, then spent: tasks, session, by task, by project
   API-->>B: seconds, counted until the server's now
 ```
+
+A range of days (week, month) works the same way: `GET /api/time/range`, see [history](history.md).

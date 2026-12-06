@@ -87,6 +87,19 @@ export interface TimeDay {
   spent: Spent;
 }
 
+/** Several local days (step 06b, History): `start` to `end`, both included. */
+export interface TimeRange {
+  start: IsoDate;
+  end: IsoDate;
+  now: IsoDateTime;
+  /** Entries touching the range, oldest first; deleted ones left out. */
+  entries: Entry[];
+  /** Clipped to the range. */
+  spent: Spent;
+  /** Seconds on tasks per local day; only days with time. */
+  by_day: Record<IsoDate, number>;
+}
+
 export interface StartBody {
   kind?: EntryKind;
   /** Default: now. */
