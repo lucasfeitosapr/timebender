@@ -10,7 +10,7 @@ Obsidian vault (read-only)
       ▼
 backend (Python)  ──  GET /api/vault  ──▶  frontend (Svelte 5 + Vite)
       │                                         │
-      └── time log (SQLite) ◀───────────────────┘  timers (milestone 2)
+      └── time log (SQLite) ◀─ /api/time/* ────┘  timers, today, history
           %LOCALAPPDATA%\TimeBender\, outside vault and repo
           (backups\ inside it: a copy a day, 14 days kept)
 ```
@@ -48,7 +48,7 @@ Version notes:
 
 ## Repo layout
 
-As of milestone 1 (5 dec). Marked _later_: planned, not there yet.
+As of milestone 2 (6 dec). Marked _later_: planned, not there yet.
 
 ```
 timebender/
@@ -57,8 +57,9 @@ timebender/
     timebender/
       vault/        scan.py · frontmatter.py · normalize.py · models.py  (pure core)
       api/          app.py · schemas.py · time.py             (HTTP shell)
-      store/        time log: SQLite event log, events → entries (milestone 2)
-      config.py     vault path, port, data folder (milestone 2)
+      store/        time log: log.py (SQLite event log) · entries.py (events → entries)
+                    · spent.py (totals) · backup.py · export.py (CSV)
+      config.py     vault path, port, data and backups folders
       launch.py     double-click start: build if needed, start once, open the page
       docs_sync.py  dev tool: repo docs → read-only copies in the vault
     tests/
@@ -68,7 +69,8 @@ timebender/
   frontend/
     src/
       lib/domain/    pure TS: dates, grouping, bars, sidebar colours, not-planned,
-                     board columns, view prefs        (unit-tested, no Svelte)
+                     board columns, view prefs, timers, attach, today, history,
+                     pins, vault refresh, backups     (unit-tested, no Svelte)
       lib/api/       client.ts: the only place that calls fetch
       lib/state/     *.svelte.ts: shared reactive state (runes)
       lib/features/  sidebar/ · calendar/ · notplanned/ · board/ · timers/
