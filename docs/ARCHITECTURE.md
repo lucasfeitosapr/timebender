@@ -69,7 +69,7 @@ timebender/
                      board columns, view prefs        (unit-tested, no Svelte)
       lib/api/       client.ts: the only place that calls fetch
       lib/state/     *.svelte.ts: shared reactive state (runes)
-      lib/features/  sidebar/ · calendar/ · notplanned/ · board/ · timer/ (later)
+      lib/features/  sidebar/ · calendar/ · notplanned/ · board/ · timers/
       lib/theme/     theme prefs (validated, saved)
       lib/ui/        primitives: GlassWindow, Panel, Button, ButtonGroup, Swatch, ProjectBar
       styles/        primitives.css · base.css · themes/eco.css · themes/neon.css (later)

@@ -1,0 +1,78 @@
+// Running timers (step 03). Components read from here; only this module calls the time API.
+// The server's "now" sets a clock offset, so elapsed times tick locally without polling.
+import { ApiError, getTimeDay, startEntry, stopEntry } from "../api/client";
+import type { EntryKind, IsoDateTime, TimeDay } from "../api/types";
+import { todayIso } from "../domain/dates";
+
+interface TimersState {
+  day: TimeDay | null;
+  /** Why the last action failed, in the server's words when it gave them. */
+  error: string | null;
+  busy: boolean;
+  /** Local clock, moved forward by `tick()`; plus `skewMs` it is the server's clock. */
+  now: number;
+  skewMs: number;
+}
+
+export const timers: TimersState = $state({
+  day: null,
+  error: null,
+  busy: false,
+  now: Date.now(),
+  skewMs: 0,
+});
+
+function reason(err: unknown): string {
+  if (err instanceof ApiError) return err.detail ?? `the server answered ${err.status}`;
+  return err instanceof Error ? err.message : String(err);
+}
+
+/** The server's idea of now, from the local clock. */
+export function serverNow(): number {
+  return timers.now + timers.skewMs;
+}
+
+export function tick(): void {
+  timers.now = Date.now();
+}
+
+export async function loadTimers(): Promise<void> {
+  const asked = new Date();
+  try {
+    const day = await getTimeDay(todayIso(asked), -asked.getTimezoneOffset());
+    timers.day = day;
+    timers.now = Date.now();
+    timers.skewMs = Date.parse(day.now) - timers.now;
+  } catch (err) {
+    timers.error = reason(err);
+  }
+}
+
+async function act(run: () => Promise<unknown>): Promise<boolean> {
+  timers.busy = true;
+  timers.error = null;
+  try {
+    await run();
+    return true;
+  } catch (err) {
+    timers.error = reason(err);
+    return false;
+  } finally {
+    await loadTimers();
+    timers.busy = false;
+  }
+}
+
+/** Start now with nothing attached (attach comes in step 04), or the session timer. */
+export function startTimer(kind: EntryKind): Promise<boolean> {
+  return act(() => startEntry({ kind }));
+}
+
+/** Stop now, or at an earlier instant ("stopped at…"). */
+export function stopTimer(id: string, at?: IsoDateTime): Promise<boolean> {
+  return act(() => stopEntry(id, at));
+}
+
+export function clearTimerError(): void {
+  timers.error = null;
+}
