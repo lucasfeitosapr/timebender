@@ -38,8 +38,8 @@ Data: `docs/DATA-MODEL.md`, "Time entries".
 
 | Step | Branch | What | Status |
 |---|---|---|---|
-| 00 | `docs/m2-00-timers-plan` | this plan; time-entry model in DATA-MODEL; store in ARCHITECTURE | review |
-| 01 | `feat/m2-01-time-log` | SQLite event log in `%LOCALAPPDATA%\TimeBender\` (`--data`); events → entries (pure, tests first); `spent` per task / project / day | todo |
+| 00 | `docs/m2-00-timers-plan` | this plan; time-entry model in DATA-MODEL; store in ARCHITECTURE | done |
+| 01 | `feat/m2-01-time-log` | SQLite event log in `%LOCALAPPDATA%\TimeBender\` (`--data`); events → entries (pure, tests first); `spent` per task / project / day | review |
 | 02 | `feat/m2-02-time-api` | API: start (task optional), stop (at a chosen time), attach, note, retime, continue, add past entry, delete, undo; session timer | todo |
 | 03 | `feat/m2-03-timers-ui` | running timers: several at once, session timer on top, start with nothing attached, calm "running since…", stop with "stopped at…" | todo |
 | 04 | `feat/m2-04-start-anywhere` | ▶ on board cards, list cards, sidebar task rows; attach a task or project to a running entry | todo |
