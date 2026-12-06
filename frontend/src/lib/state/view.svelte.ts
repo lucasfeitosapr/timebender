@@ -23,7 +23,9 @@ function save(): void {
 }
 
 export function setView(
-  patch: Partial<Pick<ViewPrefs, "mode" | "notPlanned" | "lastEdited" | "boardDoneOpen">>,
+  patch: Partial<
+    Pick<ViewPrefs, "mode" | "notPlanned" | "lastEdited" | "boardDoneOpen" | "todayOpen">
+  >,
 ): void {
   Object.assign(view, patch);
   save();
