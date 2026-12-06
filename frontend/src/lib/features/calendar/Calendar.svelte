@@ -11,7 +11,7 @@
   import { isResting, orderProjects, pinColor } from "../../domain/sidebar";
   import { calendar } from "../../state/calendar.svelte";
   import { dates, dropOnDay, openDates, TASK_MIME } from "../../state/dates.svelte";
-  import { colAt, dropDates, labelSide, labelWidth } from "../../domain/drop";
+  import { colAt, dropDates, labelCarry, labelWidth } from "../../domain/drop";
   import { describeDates } from "../../domain/dateedit";
   import { editMarks, rowTasks } from "../../domain/notplanned";
   import { isCollapsed, sidebar } from "../../state/sidebar.svelte";
@@ -75,12 +75,35 @@
   const barState = (t: Task): "idle" | "active" | "done" =>
     t.status === "done" ? "done" : t.status === "in-progress" ? "active" : "idle";
 
-  // --- step 05: names beside narrow bars (item 35) ---
+  // --- step 05: a name longer than its bar carries on past it and fades (Lucas, 6 dec) ---
   let bodyWidth = $state(0);
-  const sideOf = (t: Task, lay: TaskLayout): "inside" | "after" | "before" =>
-    lay.bar && lay.bar.shape !== "open-start" // an end-only bar ends right-aligned on its name
-      ? labelSide(lay.bar.from, lay.bar.to, days.length, bodyWidth, labelWidth(t.title))
-      : "inside";
+  // The name's real width (canvas measureText with the label's font), plus its padding;
+  // the rough estimate until fonts are ready.
+  let labelFont = $state("");
+  let measureCtx: CanvasRenderingContext2D | null = null;
+  $effect(() => {
+    void document.fonts.ready.then(() => {
+      const root = getComputedStyle(document.documentElement);
+      const size = root.getPropertyValue("--text-xs").trim() || "12px";
+      labelFont = `600 ${size} ${getComputedStyle(document.body).fontFamily}`;
+    });
+  });
+  function nameWidth(title: string): number {
+    if (!labelFont) return labelWidth(title);
+    measureCtx ??= document.createElement("canvas").getContext("2d");
+    if (!measureCtx) return labelWidth(title);
+    measureCtx.font = labelFont;
+    // the bar's padding (8 each side) and the icon's gap, so "fits inside" means no "..."
+    return Math.ceil(measureCtx.measureText(title).width) + 22;
+  }
+  const carryOf = (t: Task, lay: TaskLayout): { box: number; cut: boolean } | null => {
+    if (!lay.bar) return null;
+    const label = nameWidth(icon(t) + t.title);
+    const c = labelCarry(lay.bar.from, lay.bar.to, days.length, bodyWidth, label);
+    return c ? { box: c.box, cut: c.box < label } : null;
+  };
+  const icon = (t: Task): string =>
+    t.status === "done" ? "✓ " : t.status === "in-progress" ? "▸ " : "";
 
   // --- step 05: drop a "not planned yet" card on a day ---
   let dropCol: number | null = $state(null);
@@ -206,24 +229,25 @@
                   ></span>
                 {/if}
                 {#if lay?.bar}
-                  {@const side = sideOf(t, lay)}
-                  {#if side !== "inside"}
-                    <!-- step 05: the name beside a bar too narrow to hold it -->
+                  {@const carry = carryOf(t, lay)}
+                  {#if carry}
+                    <!-- step 05: the name starts in the bar, carries on past it, fades -->
                     <span
-                      class="side-label {side}"
-                      style={side === "after"
-                        ? `left: calc(${((lay.bar.to + 1) / days.length) * 100}% + 2px);`
-                        : `right: calc(${((days.length - lay.bar.from) / days.length) * 100}% + 2px);`}
+                      class="carry-label"
+                      class:cut={carry.cut}
+                      style="left: calc({(lay.bar.from / days.length) * 100}% + {lay.bar.clipStart
+                        ? 0
+                        : 3}px); width: {carry.box}px;"
                       aria-hidden="true"
                     >
-                      {t.title}
+                      {icon(t)}{t.title}
                     </span>
                   {/if}
                   <!-- step 04: a bar is a button that opens the date editor (click path) -->
                   <button
                     type="button"
                     class="slot {lay.bar.shape}"
-                    class:bare={side !== "inside"}
+                    class:carry={carry !== null}
                     style={place(lay.bar.from, lay.bar.to, lay.bar.clipStart, lay.bar.clipEnd)}
                     aria-label="{describe(t, lay)}. Change dates"
                     title="{describe(t, lay)} · click to change dates"
@@ -231,8 +255,8 @@
                   >
                     <ProjectBar
                       {color}
-                      label={side === "inside" ? t.title : ""}
-                      state={barState(t)}
+                      label={carry ? "" : t.title}
+                      state={carry ? "idle" : barState(t)}
                     />
                   </button>
                 {/if}
@@ -346,14 +370,6 @@
     border-radius: var(--radius-bar);
     cursor: pointer;
   }
-  /* name drawn beside: the bar is only its color, and never wider than its days */
-  .slot.bare {
-    overflow: hidden;
-  }
-  .slot.bare :global(.bar) {
-    padding: 0;
-    justify-content: center;
-  }
   .slot:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
@@ -373,6 +389,18 @@
   .slot.open-start :global(.bar) {
     justify-content: flex-end;
   }
+  /* step 05, a name longer than its bar (Lucas, 6 dec: a fade, not "..."): the bar is its
+     color only, never wider than its days, and fades out over its second half */
+  .slot.carry {
+    overflow: hidden;
+  }
+  /* a full bar fades out; start-only already does; end-only keeps its fade-in */
+  .slot.carry.full {
+    mask-image: linear-gradient(90deg, #000 45%, transparent);
+  }
+  .slot.carry :global(.bar) {
+    padding: 0;
+  }
   /* soft tail: work that continued past its horizon. Information, not an alarm. */
   .tail {
     position: absolute;
@@ -390,20 +418,27 @@
     border-left: none;
     z-index: 1;
   }
-  /* step 05: the name beside a narrow bar, in the lane's free space */
-  .side-label {
+  /* step 05: the name starts in the bar and carries on into the lane's free space; a halo
+     keeps it readable on the bar and off it. When it is cut, its last stretch fades. */
+  .carry-label {
     position: absolute;
     top: 50%;
-    z-index: 2;
+    z-index: 3;
     transform: translateY(-50%);
-    max-width: 180px;
+    padding-left: var(--space-2);
+    box-sizing: border-box;
     overflow: hidden;
-    text-overflow: ellipsis;
     white-space: nowrap;
     font-size: var(--text-xs);
     font-weight: 600;
     color: color-mix(in srgb, var(--c) 55%, var(--text-ink));
+    text-shadow:
+      0 0 2px var(--surface-content),
+      0 0 4px var(--surface-content);
     pointer-events: none;
+  }
+  .carry-label.cut {
+    mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent);
   }
   /* step 05: while a card is dragged, the day under the pointer */
   .body.receiving {

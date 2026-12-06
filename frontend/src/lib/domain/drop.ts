@@ -18,31 +18,31 @@ export function dropDates(
   return { start: day, end: length === "day" ? day : null };
 }
 
-/** A rough width for a bar's name at the calendar's small text size, in px. */
+/** A rough width for a bar's name at the calendar's small text size, in px (generous). */
 export function labelWidth(title: string): number {
-  return Math.min(180, 24 + Math.round(title.length * 6.2));
+  return Math.min(260, 20 + Math.round(title.length * 7));
 }
 
-export type LabelSide = "inside" | "after" | "before";
+/** How far a name may run on past the end of its bar before it has faded out, in px. */
+export const CARRY_PX = 120;
 
 /**
- * Where a bar's name goes: inside when it fits, else beside the bar (each open task has
- * its own lane, so the space is free), after it unless the month ends first.
+ * A bar too narrow for its name (Lucas, 6 dec: a fade instead of "..."): the name starts
+ * inside the bar and carries on past its end into the task's own lane; the bar fades out,
+ * and the name's last stretch fades too. `box` is the name's width from the bar's left
+ * edge. null: the name fits inside the bar (or the calendar's width isn't known yet).
  */
-export function labelSide(
+export function labelCarry(
   from: number,
   to: number,
   days: number,
   width: number,
   label: number,
-): LabelSide {
-  if (width <= 0 || days <= 0) return "inside";
+): { box: number } | null {
+  if (width <= 0 || days <= 0) return null;
   const col = width / days;
   const barPx = (to - from + 1) * col - 6;
-  if (barPx >= label) return "inside";
-  const after = (days - to - 1) * col;
-  const before = from * col;
-  if (after >= label) return "after";
-  if (before >= label) return "before";
-  return "inside";
+  if (barPx >= label) return null;
+  const room = (days - from) * col - 4;
+  return { box: Math.round(Math.min(label, barPx + CARRY_PX, room)) };
 }

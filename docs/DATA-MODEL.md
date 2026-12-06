@@ -119,10 +119,12 @@ or daylight-saving shift can move a bar. "Today" is the local calendar date.
 A bar that crosses the month edge runs under it (no rounded corner on that side).
 A collapsed project shows its tasks as thin ribbons on the project row.
 
-**The name of a narrow bar** (M3 step 05, item 35; `lib/domain/drop.ts` `labelSide`): when
-a bar (full or start-only) is too narrow for its name, the name sits beside it in the
-task's own lane: after the bar, or before it when the month ends first; inside (cut short)
-only when neither side has room. End-only bars keep the name inside, right-aligned.
+**The name of a narrow bar** (M3 step 05, items 35–36; `lib/domain/drop.ts` `labelCarry`):
+a fade instead of "…" (Lucas). When a bar is too narrow for its name (measured with the
+real font), the name starts inside the bar and carries on past its end into the task's own
+lane, up to 120 px further or the month's edge; a full bar fades out over its second half,
+and a name that still doesn't fit fades over its last stretch. A soft halo keeps the name
+readable on the bar and off it. No gap between bar and name, no "…".
 
 ## Not planned yet (`frontend/src/lib/domain/notplanned.ts`)
 A task with neither `start` nor `end` is **undated**. With the "Not planned yet" list on

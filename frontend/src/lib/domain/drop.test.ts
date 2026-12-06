@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { colAt, dropDates, labelSide, labelWidth } from "./drop";
+import { CARRY_PX, colAt, dropDates, labelCarry, labelWidth } from "./drop";
 
 describe("colAt", () => {
   it("turns a pointer x into the day column under it", () => {
@@ -33,33 +33,33 @@ describe("dropDates", () => {
 
 describe("labelWidth", () => {
   it("grows with the title, within bounds", () => {
-    expect(labelWidth("")).toBe(24);
+    expect(labelWidth("")).toBe(20);
     expect(labelWidth("Compost bin")).toBeGreaterThan(labelWidth("Bin"));
-    expect(labelWidth("x".repeat(200))).toBe(180);
+    expect(labelWidth("x".repeat(200))).toBe(260);
   });
 });
 
-describe("labelSide", () => {
+describe("labelCarry (Lucas, 6 dec: fade instead of '...')", () => {
   // 31 days over 620 px: 20 px a day
-  const at = (from: number, to: number, label = 60) => labelSide(from, to, 31, 620, label);
+  const at = (from: number, to: number, label = 100) => labelCarry(from, to, 31, 620, label);
 
-  it("inside when the bar holds the name", () => {
-    expect(at(2, 6)).toBe("inside"); // 100 px
+  it("nothing to carry when the bar holds the name", () => {
+    expect(at(2, 7)).toBeNull(); // 120 px bar
   });
 
-  it("after a narrow bar when there is room to its right", () => {
-    expect(at(7, 7)).toBe("after"); // 20 px
+  it("a narrow bar: the name starts inside and carries on past it, up to its own length", () => {
+    expect(at(7, 7, 80)).toEqual({ box: 80 }); // 20 px bar, room to spare
   });
 
-  it("before a narrow bar at the month's right edge", () => {
-    expect(at(29, 30)).toBe("before");
+  it("carries at most CARRY_PX past the bar's end, then fades", () => {
+    expect(at(7, 7, 400)).toEqual({ box: 20 - 6 + CARRY_PX });
   });
 
-  it("inside when neither side has room (a very wide name)", () => {
-    expect(labelSide(15, 15, 31, 620, 400)).toBe("inside");
+  it("stops at the month's edge", () => {
+    expect(at(29, 30, 200)).toEqual({ box: 40 - 4 });
   });
 
-  it("inside until the width is known", () => {
-    expect(labelSide(7, 7, 31, 0, 60)).toBe("inside");
+  it("nothing until the calendar's width is known", () => {
+    expect(labelCarry(7, 7, 31, 0, 60)).toBeNull();
   });
 });
