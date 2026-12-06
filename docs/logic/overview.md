@@ -41,7 +41,8 @@ flowchart LR
   VW -->|history view| HI
 ```
 
-- The vault is never written (milestone 1).
+- Through milestone 2 the vault is never written. Milestone 3 adds card-date writes
+  (ADR 0001); they join this diagram in the step that builds them.
 - Components never fetch: they read state, and only `lib/state` loads through `lib/api`.
 - Sidebar and Calendar compute the same rows from the same state, which is why they line up.
 - Every view orders projects the same way (sidebar order, project colours from the same pins).

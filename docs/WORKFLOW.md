@@ -35,9 +35,11 @@ If something here conflicts with a habit, this file wins. Change it on a `docs/`
 ## 3. Rules
 - Never commit on `main` (a local pre-commit hook blocks it).
   Exception: the empty root commit that created the repo.
-- The vault is read-only for the app until Lucas approves a write-back design. Approved
-  writes so far (by hand or by tool, never by the server): session handoffs and project notes
-  and docs copies via `docs_sync` (both 5 dec).
+- The app writes to the vault only as ADR 0001 says (milestone 3, approved 6 dec): a card's
+  `start` / `end`, when Lucas asks, journaled. Anything more needs a new decision.
+  Approved writes by Claude (by hand or by tool): session handoffs and project notes, docs
+  copies via `docs_sync` (both 5 dec), questions in the inbox. During development, writes are
+  tested on scratch copies of the dev vault, never on the real vault.
 - New dependency = a line in ARCHITECTURE (what, why) and Lucas's OK.
 - Real choices: give options, recommend one, let Lucas pick. "I like this" from Lucas = accepted.
 - Wording in the UI follows VISION principle 1 (no deadline language).

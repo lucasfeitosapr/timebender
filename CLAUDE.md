@@ -9,6 +9,7 @@ You are working on TimeBender, Lucas's personal tool. Before any change:
 
 Hard rules (details in WORKFLOW):
 - Never commit on `main`. One branch per roadmap step.
-- The vault is read-only until Lucas approves write-back.
+- The vault: the app writes only card dates (ADR 0001); Claude writes only the notes
+  WORKFLOW §3 lists, and never tests writes on the real vault.
 - Check current state before any command that changes something; name side effects.
 - Real choices go to Lucas as options. Do not decide them silently.
