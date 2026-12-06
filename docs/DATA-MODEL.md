@@ -325,6 +325,22 @@ vault never creates it. The frontend's `putDates` / `undoWrite` (`lib/api/client
   Today after a scroll, Month ↔ Week ↔ 2 weeks landing on the right week, a panel opening
   without moving the days, a bar drag in a scrolled week.
 
+### Hour ruler (step 06d: `lib/domain/hours.ts`, `features/calendar`; item 35)
+- Lucas picked "inside the task rows" (6 dec) over a separate hours grid.
+- A **Day** zoom joins Month / 2 weeks / Week: one day a screen, scrolling sideways like
+  the weeks; ‹ › move a day; label "Sun 6 Dec 2026".
+- In **Week** and **Day**, each day in the header shows its hours (week: 0 6 12 18; day:
+  every 3 h) and faint hour lines run down the rows (week: every 6 h; day: every hour).
+- Under each task's bar, the worked strip becomes **blocks at the real hours** of each
+  timer entry (split at local midnight); hover: "Tue 8 Dec, 09:05–11:35 · 2 h 30 min".
+  A running entry is in today's colour, glows, and ends at now, so it grows on each tick.
+- The today line sits at the current time instead of mid-day.
+- Month and 2 weeks keep the per-day fill strip (their columns are too narrow for hours).
+- Display only, same data as the worked strip.
+- Checked 6 dec on 8768/5181 with scratch data: Week ticks, lines and blocks; Day blocks
+  08:00–09:30 and a running one ending at the now line, growing on a tick, turning plain
+  after Stop; ‹ › by a day.
+
 ## Time entries (milestone 2; built in step 01: `backend/timebender/store/`)
 TimeBender's own data, not the vault's. Decisions (vault foundation note): 16, 17, 19–25.
 

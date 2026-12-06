@@ -31,9 +31,7 @@
   });
 
   const shownLabel = $derived(calendarLabel());
-  const stepName = $derived(
-    view.calendarZoom === "month" ? "month" : view.calendarZoom === "week" ? "week" : "two weeks",
-  );
+  const stepName = $derived(view.calendarZoom === "2weeks" ? "two weeks" : view.calendarZoom);
 </script>
 
 <GlassWindow title="TimeBender" subtitle={vault.data?.vault_name ?? "…"}>

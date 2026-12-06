@@ -72,8 +72,8 @@ Data: `docs/DATA-MODEL.md`, "Write-back".
 | 05 | `feat/m3-05-drag-to-day` | drag a card from "not planned yet" onto a day; a narrow bar shows its name beside it; drop length 1 day or start only, both shown to Lucas (item 35) | done |
 | 06 | `feat/m3-06-drag-bar-ends` | drag a bar's start or end, or the whole bar (length kept, item 34); keyboard equivalent on a focused bar | done |
 | 06b | `feat/m3-06b-worked-strip` | short bars and live time (item 35; Lucas, 6 dec: bumped up from Later): a "worked" strip under each bar from the time log, growing while its timer runs. Reads the time log only, writes nothing | done |
-| 06c | `feat/m3-06c-zoom` | zoom levels: month / 2 weeks / week, a saved view pref; bars, drags and drops keep working at every level (also covers the old "week view" idea) | review |
-| 06d | `feat/m3-06d-hour-ruler` | an hour ruler in the week (and a day) view: timer entries as blocks on the hours, growing live while running. Reads only | todo |
+| 06c | `feat/m3-06c-zoom` | zoom levels: month / 2 weeks / week, a saved view pref; bars, drags and drops keep working at every level (also covers the old "week view" idea); Week / 2 weeks scroll sideways | done |
+| 06d | `feat/m3-06d-hour-ruler` | an hour ruler in the week (and a day) view: timer entries as blocks on the hours, growing live while running. Reads only. Lucas picked "inside the task rows"; adds a Day zoom | review |
 | 07 | `docs/m3-07-wrap` | screenshots, docs pass, milestone review, docs sync | todo |
 
 Rules for the whole milestone: only `start` / `end` of `type: card` notes are written;

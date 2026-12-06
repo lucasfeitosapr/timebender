@@ -31,6 +31,14 @@
   import { loadWorked, worked } from "../../state/worked.svelte";
   import { cellFill, workedCells, workedSummary, type WorkedCell } from "../../domain/worked";
   import { formatDuration } from "../../domain/timers";
+  import {
+    blockLabel,
+    dayFraction,
+    hourTicks,
+    isHourly,
+    workedBlocks,
+    type WorkedBlock,
+  } from "../../domain/hours";
   import ProjectBar from "../../ui/ProjectBar.svelte";
 
   interface Props {
@@ -176,6 +184,22 @@
   const cellsOf = (t: Task): WorkedCell[] => cellsByTask.get(t.id) ?? NO_CELLS;
   const cellTitle = (c: WorkedCell): string =>
     `${short(days[c.col]?.iso ?? null)}: worked ${formatDuration(c.seconds)}${c.running ? ", running" : ""}`;
+
+  // Step 06d (Lucas picked "inside the task rows"): Week and Day show hours inside each day;
+  // timer entries become blocks at their real hours, the running one growing; the today
+  // line sits at the current time.
+  const hourly = $derived(isHourly(view.calendarZoom));
+  const ticks = $derived(hourTicks(view.calendarZoom));
+  const blocksByTask = $derived.by(() => {
+    void timers.now;
+    return hourly ? workedBlocks(worked.entries, serverNow(), span) : new Map();
+  });
+  const NO_BLOCKS: WorkedBlock[] = [];
+  const blocksOf = (t: Task): WorkedBlock[] => blocksByTask.get(t.id) ?? NO_BLOCKS;
+  const nowCol = $derived.by(() => {
+    void timers.now;
+    return hourly ? todayCol + dayFraction(serverNow()) : todayCol + 0.5;
+  });
 
   const anyDated = $derived(tasks.some((t) => t.start !== null || t.end !== null));
 
@@ -375,11 +399,21 @@
   class:dragging-bar={press?.moved}
   aria-label="Calendar, {monthName}"
   style:--days={days.length}
+  class:hourly
+  style:--hour-parts={24 / ticks.every}
 >
   <div class="head" aria-hidden="true">
     {#each days as d (d.day)}
-      <div class="day" class:weekend={d.weekend} class:today={d.day === today}>
-        <span>{weekday(d.weekday)}</span><b>{d.date}</b>
+      <div class="day" class:hourly class:weekend={d.weekend} class:today={d.day === today}>
+        {#if hourly}
+          <!-- step 06d: the day on one line, its hours under it -->
+          <span class="date-line"><span>{weekday(d.weekday)}</span> <b>{d.date}</b></span>
+          <span class="ticks">
+            {#each ticks.labels as h (h)}<i style:left="{(h / 24) * 100}%">{h}</i>{/each}
+          </span>
+        {:else}
+          <span>{weekday(d.weekday)}</span><b>{d.date}</b>
+        {/if}
       </div>
     {/each}
   </div>
@@ -403,7 +437,7 @@
       </div>
     {/if}
     {#if todayCol >= 0}
-      <div class="today-line" style:left="{((todayCol + 0.5) / days.length) * 100}%"></div>
+      <div class="today-line" style:left="{(nowCol / days.length) * 100}%"></div>
     {/if}
 
     <ul class="projects">
@@ -459,16 +493,30 @@
                   ></span>
                 {/if}
                 <!-- step 06b: the days with logged time, under the bar (the bar's label says it) -->
-                {#each cellsOf(t) as c (c.col)}
-                  <span
-                    class="worked"
-                    class:running={c.running}
-                    style:left="calc({(c.col / days.length) * 100}% + 1px)"
-                    style:--fill={cellFill(c.seconds)}
-                    title={cellTitle(c)}
-                    aria-hidden="true"
-                  ></span>
-                {/each}
+                {#if hourly}
+                  <!-- step 06d: Week / Day: each timer entry at its real hours -->
+                  {#each blocksOf(t) as b (b.start)}
+                    <span
+                      class="block"
+                      class:running={b.running}
+                      style:left="{(b.from / days.length) * 100}%"
+                      style:width="max(2px, {((b.to - b.from) / days.length) * 100}%)"
+                      title={blockLabel(b)}
+                      aria-hidden="true"
+                    ></span>
+                  {/each}
+                {:else}
+                  {#each cellsOf(t) as c (c.col)}
+                    <span
+                      class="worked"
+                      class:running={c.running}
+                      style:left="calc({(c.col / days.length) * 100}% + 1px)"
+                      style:--fill={cellFill(c.seconds)}
+                      title={cellTitle(c)}
+                      aria-hidden="true"
+                    ></span>
+                  {/each}
+                {/if}
                 {#if lay?.bar}
                   {@const carry = carryOf(t, lay)}
                   {#if carry}
@@ -591,6 +639,60 @@
     background: var(--today);
     border-radius: var(--radius-pill);
     padding: 0 6px;
+  }
+  /* step 06d: Week / Day, the hour ruler. Same 46 px as the sidebar's head, so rows line up. */
+  .day.hourly {
+    position: relative;
+    justify-content: flex-start;
+    padding-top: 5px;
+    border-left: 1px solid var(--grid-line);
+  }
+  .date-line {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+  }
+  .ticks {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 3px;
+    height: 13px;
+  }
+  .ticks i {
+    position: absolute;
+    padding-left: 3px;
+    font-size: 10px;
+    font-style: normal;
+    line-height: 13px;
+    color: color-mix(in srgb, var(--text-muted) 80%, transparent);
+    border-left: 1px solid var(--grid-line);
+  }
+  /* faint hour lines across the rows, under the day lines */
+  .calendar.hourly .lane {
+    background-image:
+      linear-gradient(90deg, transparent calc(100% - 1px), var(--grid-line) 0),
+      linear-gradient(
+        90deg,
+        transparent calc(100% - 1px),
+        color-mix(in srgb, var(--grid-line) 45%, transparent) 0
+      );
+    background-size:
+      calc(100% / var(--days)) 100%,
+      calc(100% / var(--days) / var(--hour-parts)) 100%;
+  }
+  /* a timer entry at its real hours, under the bar; the running one glows and grows */
+  .block {
+    position: absolute;
+    top: 27px;
+    z-index: 2;
+    height: 4px;
+    border-radius: 2px;
+    background: color-mix(in srgb, var(--c) 75%, var(--text-ink));
+  }
+  .block.running {
+    background: var(--today);
+    box-shadow: 0 0 4px color-mix(in srgb, var(--today) 70%, transparent);
   }
   .body {
     position: relative;
